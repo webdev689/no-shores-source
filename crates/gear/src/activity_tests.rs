@@ -63,6 +63,16 @@ fn a_later_builds_keys_and_tiers_are_kept_through_a_rollback_or_left_out_never_f
 }
 
 #[test]
+fn a_save_whose_day_paid_a_heroic_chests_essence_reads_as_the_days_essence_paid() {
+    let saved = serde_json::json!({ "today": { "day": 20_778, "heroic_chest": true } });
+    let mut read: Activity = serde_json::from_value(saved).expect("read");
+    assert!(read.today(20_778).waves_essence, "paid today");
+    assert!(!read.today(20_779).waves_essence, "the next day's to pay");
+    let written = serde_json::to_value(&read).expect("written");
+    assert!(written["today"].get("heroic_chest").is_none(), "no key of a chest kept");
+}
+
+#[test]
 fn the_prologue_is_marked_played_by_its_ask_anywhere_and_again_changes_nothing() {
     let mut character = Character::starting();
     let afield = Here { social: false, day: 0, week: 0, ..Here::default() };

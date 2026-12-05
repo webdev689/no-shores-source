@@ -5,6 +5,7 @@ use crate::activities::Weekly;
 use crate::asks::{Ask, Done, Here};
 use crate::character::{At, CARRIED_MOST, Character, VAULT_MOST, Vestige};
 use crate::dice::Dice;
+use crate::finds::Find;
 use crate::item::Item;
 use crate::kinds::{Kind, Slot};
 use crate::mail::Source as MailSource;
@@ -97,26 +98,19 @@ fn a_normal_item_with_no_room_goes_to_the_mail_as_itself() {
 }
 
 #[test]
-fn a_chest_holds_its_normal_roll_as_an_item_and_never_a_normal_vestige() {
+fn a_found_chest_holds_its_normal_roll_as_an_item_and_never_a_normal_vestige() {
+    // A chest on the open land holds no item as itself, so each new item is a Vestige roll that came out Normal.
     let (mut items, mut vestiges) = (0, 0);
     for tick in 0..400 {
         let mut character = Character::starting();
-        let chest = character
-            .open_chest(1, (12, Difficulty::Normal, 0), None, &Dice { tick, ..dice(7) })
-            .expect("a chest of tier 1");
+        let found =
+            character.find(Find::Chest, (12, Difficulty::Normal), None, Source::World, &Dice { tick, ..dice(7) });
         no_normal_vestige(&character, "a chest");
-        match chest.vestige {
-            Some(vestige) => {
-                assert!(vestige.rarity > Rarity::Normal);
-                vestiges += 1;
-            }
-            None => {
-                let found = new_items(&character);
-                assert_eq!(found.len(), 1, "tick {tick}");
-                assert_eq!((found[0].rarity, found[0].level), (Rarity::Normal, 12));
-                items += 1;
-            }
-        }
+        assert!(found.vestiges.iter().all(|vestige| vestige.rarity > Rarity::Normal));
+        let kept = new_items(&character);
+        assert!(kept.iter().all(|item| (item.rarity, item.level) == (Rarity::Normal, 12)), "tick {tick}");
+        vestiges += found.vestiges.len();
+        items += kept.len();
     }
     assert!(items > 0 && vestiges > 0, "{items} items, {vestiges} Vestiges");
 }

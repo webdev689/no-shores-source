@@ -63,9 +63,10 @@ pub struct Today {
     pub elite_playlist: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub abyss_playlist: bool,
-    /// Whether a heroic chest has paid its Essence today (`chests::FIRST_HEROIC_ESSENCE`).
-    #[serde(skip_serializing_if = "std::ops::Not::not")]
-    pub heroic_chest: bool,
+    /// Whether waves beaten have paid their Essence today (`forest_rewards::WAVES_ESSENCE`); read too from the key
+    /// the day's first heroic chest kept, which paid the same, so a day's Essence is never paid twice.
+    #[serde(alias = "heroic_chest", skip_serializing_if = "std::ops::Not::not")]
+    pub waves_essence: bool,
     /// What a later build kept here, kept as it was through a rollback.
     #[serde(flatten)]
     pub unknown: crate::character::UnknownKeys,

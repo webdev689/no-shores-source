@@ -312,10 +312,11 @@ need to keep all our content within this band", [[Passages Web Out From the Patr
   for one player, as XP, Aurem, Vestiges and items as themselves by colour, materials (fragments, the island's
   resources, the ship's materials) and Essence: an hour of open-land fighting (`open_land`, the floor every other is
   held to: bands of the Tithe fought and resource nodes gathered while each group waits to stand again, four public
-  events an hour and their chests, the day's first heroic chest; its numbers those a patrol zone's hour was measured
-  at, kept as the measure), a patrol's dungeons, the Elite and Abyss Playlists, the week's Elite and Abyss Dungeons run
-  again, and the sea (its ships sighted, fought and sunk, their salvage). Each is reckoned from the rules' own pay, on
-  average, never by dice; the day's and the week's rewards are spread over fourteen hours of play a week.
+  events an hour and their chests (`CHEST_XP` and its fellows), the day's first waves' Essence; its numbers those a
+  patrol zone's hour was measured at, kept as the measure), a patrol's dungeons, the Elite and Abyss Playlists, the
+  week's Elite and Abyss Dungeons run again, and the sea (its ships sighted, fought and sunk, their salvage). Each is
+  reckoned from the rules' own pay, on average, never by dice; the day's and the week's rewards are spread over fourteen
+  hours of play a week.
 - **A node gathered** gives its skill's yield ([[Life Skills]], "How many") at skill level 0, as no skill's level
   follows a player's, with no clean act but a fish's, always landed clean: a resource node over the nine islands'
   resources, each as likely, 2.43. Forager's and a Rich Seam's one more are not counted.

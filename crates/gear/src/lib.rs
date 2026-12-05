@@ -22,7 +22,6 @@ pub mod catches;
 pub mod character;
 mod character_json;
 mod character_traits;
-pub mod chests;
 pub mod clears;
 pub mod clock;
 pub mod compendium;

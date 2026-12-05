@@ -5,7 +5,7 @@
 //! more and better. Loot weighs each colour twice the one below, as each drops half as often or less. What is counted
 //! and the table are in `Activities` ("The band").
 
-use crate::chests::{CHEST_AUREM, CHEST_FRAGMENTS, CHEST_RESOURCE, CHEST_XP, FIRST_HEROIC_ESSENCE};
+use crate::forest_rewards::WAVES_ESSENCE;
 use crate::playlist::Playlist;
 use crate::power::gap;
 use crate::rewards::{Clear, Foe, at_level, worth};
@@ -46,6 +46,12 @@ pub const EVENT_SECONDS: f64 = 210.0;
 /// How often an event's chest is of each tier (won, with its bonus, heroic, heroic with its bonus):
 /// evenly, for no code fixes how often a bonus or a heroic is met.
 pub const CHEST_TIER_SHARES: [f64; 4] = [0.25, 0.25, 0.25, 0.25];
+/// What an event's chest of each tier holds: XP and Aurem at level 5, growing with the level as a kill's worth does;
+/// Fragments of each stock and the island's resource as they stand. The band's floor is measured with them.
+pub const CHEST_XP: [u32; 4] = [1_500, 2_200, 3_200, 4_500];
+pub const CHEST_AUREM: [u32; 4] = [120, 180, 260, 360];
+pub const CHEST_FRAGMENTS: [u16; 4] = [2, 3, 5, 7];
+pub const CHEST_RESOURCE: [u16; 4] = [3, 4, 6, 8];
 
 /// A patrol's dungeon: its foes but its Reeve, and the seconds a scripted player takes for each, its rooms walked
 /// (`measure_the_pace`, nine dungeons: 7 to 22 foes, 17 on average; 21 to 38 s a foe, 28 over them all); with its
@@ -252,7 +258,7 @@ fn slowed(level: u8, foes_at: u8) -> f64 {
 }
 
 /// An hour of open-land fighting at `level`, at Normal: public events, then bands of the Tithe fought and resource
-/// nodes gathered while each group waits to stand again; and the day's first heroic chest's Essence.
+/// nodes gathered while each group waits to stand again; and the day's first waves' Essence.
 #[must_use]
 pub fn open_land(level: u8) -> Hour {
     let tier = Difficulty::Normal;
@@ -268,8 +274,7 @@ pub fn open_land(level: u8) -> Hour {
     let gathers = STAND_AGAIN_SECONDS / (NODE_APART_M / RUN_M_A_SECOND + GATHER_SECONDS);
     let round = open_land_kill(level, tier).times(OPEN_LAND_FOES);
     let round = Hour { materials: gathers * resource_node_yield(), ..round };
-    let heroic = CHEST_TIER_SHARES[2] + CHEST_TIER_SHARES[3] > 0.0;
-    let essence = if heroic { 2.0 * f64::from(FIRST_HEROIC_ESSENCE) } else { 0.0 };
+    let essence = 2.0 * f64::from(WAVES_ESSENCE);
     chest.times(EVENTS_AN_HOUR).plus(round.times(fighting / cycle)).plus(daily(Hour { essence, ..Hour::default() }))
 }
 

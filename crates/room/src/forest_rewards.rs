@@ -1,9 +1,9 @@
 //! What a hub town's forest gives beyond its own pay: a barren block's waves beaten count for every player in it
-//! toward the triumphs, the Atheric quests' steps and the forest's dye (`gear::forest_rewards`); a cache opened there,
-//! a questline's or a block's dungeon's, is where an Atheric quest's find or piece may drop; a thunderstorm over the
-//! forest, as the page draws its sky at its hub town's region (`forestGame.ts` `air`), strings a quest's storm step
-//! of that forest; and a ruined village's chapel holds Widow's Walk's chest, the hidden mission's crossbow, for a
-//! character of its level who has not had it.
+//! toward the triumphs, the Atheric quests' steps, the forest's dye and the day's Essence (`gear::forest_rewards`); a
+//! cache opened there, a questline's or a block's dungeon's, is where an Atheric quest's find or piece may drop; a
+//! thunderstorm over the forest, as the page draws its sky at its hub town's region (`forestGame.ts` `air`), strings
+//! a quest's storm step of that forest; and a ruined village's chapel holds Widow's Walk's chest, the hidden
+//! mission's crossbow, for a character of its level who has not had it.
 
 use crate::forest_room::Forest;
 use crate::{PlayerId, Room};
@@ -33,12 +33,12 @@ impl Room {
     pub(crate) fn beat_forest_waves(&mut self) {
         let Some(block) = self.forest_block() else { return };
         let (hub, depth) = (block.hub.clone(), block.depth);
-        let tier = crate::forest_dungeon::dungeon_tier(depth);
+        let (tier, day) = (crate::forest_dungeon::dungeon_tier(depth), self.day());
         let players: Vec<PlayerId> = self.players.keys().copied().collect();
         for player in players {
             let dice = self.dice(player);
             let Some(found) = self.players.get_mut(&player) else { continue };
-            found.character.beat_waves((&hub, depth), tier, &dice);
+            found.character.beat_waves((&hub, depth), (tier, day), &dice);
             found.gear_changed = true;
             self.quest_drop(player, At::Waves { forest: &hub, depth });
         }

@@ -1,7 +1,7 @@
 //! Underbough's forest gives what the Downs and the passages gave: a village's chapel holds Widow's Walk's crossbow;
 //! its waves beaten count the Saltwarden's triumphs and hold the Old Boss; its dungeons' caches past depth 10 hold
 //! the Keeper's Lens and count Under the Downs; its questlines' caches hold the cold lantern; its foes drop Pale Gold;
-//! and a thunderstorm over it strings the Gullwing.
+//! a thunderstorm over it strings the Gullwing; and the day's first waves beaten pay Essence.
 
 use super::{CHAPEL_NUMBER, chapel_of};
 use crate::forest_dead::CACHE_NUMBER;
@@ -99,14 +99,8 @@ fn a_villages_chapel_holds_widows_walks_crossbow_for_one_of_its_level_once() {
     assert!(chapel_of(&tract_at(first_from(1, |key, _| key != "village"))).is_none(), "a village's alone");
 }
 
-#[test]
-fn waves_beaten_deeper_than_depth_ten_count_the_saltwardens_two_and_hold_the_old_boss_for_every_player_in_the_block() {
-    let depth = first_from(11, barren);
-    let mut room = Room::forest(&tract_at(depth), (HUB, WEEK, depth));
-    room.set_minute(MINUTE);
-    let mut seeker = high();
-    seeker.atheric_bounties.held.insert("the_reefwall".to_owned(), (0, 0));
-    let players = [joined(&mut room, &seeker), joined(&mut room, &Character::starting())];
+/// Each of the block's waves at `depth` felled as it stands, and the tick after the last.
+fn beat_the_waves(room: &mut Room, depth: u32) {
     for _ in 0..crate::waves_at(depth) {
         for _ in 0..10 {
             room.tick();
@@ -117,6 +111,38 @@ fn waves_beaten_deeper_than_depth_ten_count_the_saltwardens_two_and_hold_the_old
         }
     }
     room.tick();
+}
+
+#[test]
+fn the_days_first_waves_beaten_pay_every_player_in_the_block_one_essence_of_each_stock_and_the_second_none() {
+    use gear::kinds::Stock;
+    let essence = |character: &Character| [Stock::Weapon, Stock::Armor].map(|stock| character.materials.essence(stock));
+    let depth = first_from(1, barren);
+    let starting = essence(&Character::starting());
+    let mut room = Room::forest(&tract_at(depth), (HUB, WEEK, depth));
+    room.set_minute(MINUTE);
+    let players = [joined(&mut room, &Character::starting()), joined(&mut room, &Character::starting())];
+    beat_the_waves(&mut room, depth);
+    let once = starting.map(|held| held + gear::forest_rewards::WAVES_ESSENCE);
+    for player in players {
+        assert_eq!(essence(character(&room, player)), once, "the day's first");
+    }
+    let mut again = Room::forest(&tract_at(depth), (HUB, WEEK, depth));
+    again.set_minute(MINUTE + 60);
+    let player = joined(&mut again, character(&room, players[0]));
+    beat_the_waves(&mut again, depth);
+    assert_eq!(essence(character(&again, player)), once, "the same day's second pays none");
+}
+
+#[test]
+fn waves_beaten_deeper_than_depth_ten_count_the_saltwardens_two_and_hold_the_old_boss_for_every_player_in_the_block() {
+    let depth = first_from(11, barren);
+    let mut room = Room::forest(&tract_at(depth), (HUB, WEEK, depth));
+    room.set_minute(MINUTE);
+    let mut seeker = high();
+    seeker.atheric_bounties.held.insert("the_reefwall".to_owned(), (0, 0));
+    let players = [joined(&mut room, &seeker), joined(&mut room, &Character::starting())];
+    beat_the_waves(&mut room, depth);
     for player in players {
         let character = character(&room, player);
         assert_eq!(progress_of(character, "public-service"), 1);
