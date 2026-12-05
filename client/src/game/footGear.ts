@@ -27,7 +27,8 @@ import { turnBetween } from './skills/contact.ts';
 export const NODE_REACH_M = 2.5;
 /** How near a chapter of the lore lying in the world a player stands to find it, as the room has it (`lore.rs`). */
 export const LORE_REACH_M = 2.5;
-export const GATHER_STIR_M = 0.3;
+/** How far the body may stir while E is held to open a find or cut colours, as the room has it (`asks.rs`). */
+export const HOLD_STIR_M = 0.3;
 /** Each life skill's act and name, as the room numbers them: Forestry, Quarrying, Gathering then Fishing. */
 const ACTS = [
   ['Fell', 'Forestry'],

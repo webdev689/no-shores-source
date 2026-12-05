@@ -99,11 +99,6 @@ impl Character {
         (trek.from, trek.depth) = (trek.depth, trek.from);
         true
     }
-
-    /// Ends the trip, as joining any room but a block of it does.
-    pub fn end_trek(&mut self) {
-        self.trek = None;
-    }
 }
 
 #[cfg(test)]

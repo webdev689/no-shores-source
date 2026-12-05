@@ -1,5 +1,5 @@
 // Into a room of a kind joined copy by copy (a block of a hub town's forest): its first public copy with room for the
-// player, or a company's own room; a way on that fails taken back to the room left, or home; and the foot stood on
+// player; a way on that fails taken back to the room left, or home; and the foot stood on
 // the room's ground once it is laid.
 import type { GearState } from '../../network/gearMessages.ts';
 import { RoomConnection, type RoomLink, type Snapshot } from '../../network/roomConnection.ts';
@@ -27,11 +27,9 @@ export interface Copies {
 export type Joining = (name: string) => Promise<{ readonly link: RoomLink; readonly full: boolean }>;
 
 /** The first public copy of `base`'s room (of `rooms`' kind) with room for the player (`--2`, `--3` after the first),
- *  or a company's route's own room (`base` holding its `--run-` already), as the server keeps them; a copy that shuts
- *  on the player for another reason fails with its words. */
+ *  as the server keeps them; a copy that shuts on the player for another reason fails with its words. */
 export async function joinCopies(base: string, join: Joining, rooms: Copies): Promise<RoomLink> {
-  const route = base.includes('--run-');
-  for (let copy = 1; copy <= (route ? 1 : rooms.most); copy++) {
+  for (let copy = 1; copy <= rooms.most; copy++) {
     // A copy at its most sockets turns the player away before it welcomes them: full, as one at its most accounts.
     const joined = await join(copy > 1 ? `${base}--${copy}` : base).catch((error: unknown) => {
       if (error instanceof Error && error.message.includes(rooms.full)) return null;

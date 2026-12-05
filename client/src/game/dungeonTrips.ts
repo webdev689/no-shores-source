@@ -15,7 +15,7 @@ import { BEFORE_DOOR_M, beforeDoor, type Entrance } from './entrances.ts';
 import type { AtEntrance, InLandRun } from './footPlace.ts';
 import { delveBase, delveLaid } from './guild/delveRoom.ts';
 import { gateOut } from './guild/outpostHere.ts';
-import { weekOf } from './guild/guildLaw.ts';
+import { weekOf } from './weekClock.ts';
 import { type InDungeon, type Trips, seaPlace } from './footTrips.ts';
 import type { Opened } from './companyJoin.ts';
 import type { Happening } from './flow.ts';

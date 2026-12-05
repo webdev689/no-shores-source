@@ -203,13 +203,14 @@ pub extern "C" fn room_activities(minute: u32) -> u64 {
 }
 
 /// What the gates shut to a character of `level`, past the prologue or not, each the reason or null where it is
-/// open: the dungeon of the day at each tier, an Elite Dungeon at Normal, the week's two at their tiers, the seas
+/// open: the dungeon of the day at each tier (a forest dungeon's run, gated as its room is: by its seas alone), an
+/// Elite Dungeon at Normal, the week's two at their tiers, the seas
 /// at each tier, which ask the level alone, and each playlist's run for the character's band.
 #[must_use]
 pub fn gates_json(level: u8, prologue: bool) -> String {
     let reason = |place, tier| shut_at(level, prologue, place, tier).map(|shut| shut.reason());
     json!({
-        "day": Difficulty::ALL.map(|tier| reason(Place::PatrolDungeon, tier)),
+        "day": Difficulty::ALL.map(|tier| reason(Place::Node, tier)),
         "eliteDungeon": reason(Place::EliteDungeon, Difficulty::Normal),
         "weekElite": reason(Place::Week(Weekly::Elite), Difficulty::Elite),
         "weekAbyss": reason(Place::Week(Weekly::Abyss), Difficulty::Abyss),
@@ -417,9 +418,9 @@ mod tests {
         );
         let before = gates(30, false);
         let prologue = "Opens after the prologue.";
-        assert_eq!(before["day"], json!([prologue, prologue, prologue]));
         assert_eq!(before["eliteDungeon"], json!(prologue));
         assert_eq!(before["seas"], json!([null, null, null]), "the seas ask the level alone");
+        assert_eq!(before["day"], before["seas"], "a forest dungeon's run asks its seas alone, as its room does");
         assert_eq!([&gates(24, true)["weekElite"], &gates(28, true)["weekAbyss"]], [&json!(null), &json!(null)]);
     }
 }

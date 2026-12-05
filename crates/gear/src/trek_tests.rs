@@ -86,8 +86,6 @@ fn a_trip_is_kept_with_the_character_and_a_save_without_one_reads() {
     assert!(!Character::starting().to_json().contains("trek"), "none written outside a trip");
     let bare: Trek = serde_json::from_str(r#"{"hub":"underbough","week":2900}"#).expect("reads");
     assert_eq!((bare.depth, bare.from), (0, 0));
-    character.end_trek();
-    assert!(character.trek.is_none());
 }
 
 #[test]

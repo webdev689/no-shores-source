@@ -42,6 +42,8 @@ test("the Fish tab lists every kind under its waters, dark until caught, the gea
   const squid = entries.find((entry) => entry.name === 'Lantern Squid');
   assert.deepEqual([squid?.found, squid?.words, squid?.source], [false, 'Not caught yet.', 'Off the deck, at night']);
   assert.equal(entries.filter((entry) => entry.found).length, 2);
+  const everywhere = sections.at(-1)?.entries[0];
+  assert.equal(everywhere?.source.split(',')[0], 'Every water', 'its card names its waters as its heading does');
 });
 
 test('a kind once caught stays lit after every one of it is traded to the Angler', () => {

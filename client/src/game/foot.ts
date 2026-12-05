@@ -32,7 +32,7 @@ import { WORLD_CLOCK } from '../sky/worldClock.ts';
 import { CAMERA_CLEARANCE_M, WALK_LENS, shotOfOrbit } from './camera.ts';
 import { FallWatch } from './fallWatch.ts';
 import { armsOf, type Use, gearInRoom, shownDrops, tellPrologue } from './footGear.ts';
-import { footHold } from './gatherHold.ts';
+import { footHold } from './openingHold.ts';
 import { isleGround } from './footAct.ts';
 import type { IsleShown } from '../islands/islePlan.ts';
 import { FootHorses } from './footHorses.ts';

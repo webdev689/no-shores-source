@@ -106,4 +106,12 @@ test("the Explore tile names its forest's dungeons of the day, the block and dep
     (entry) => entry.id === 'underbough',
   );
   assert.deepEqual([none?.rows, none?.glyphs], [[], []], 'nothing drawn yet, nothing said');
+  const normal = { ...activities, ofTheDay: ofTheDay.slice(0, 1) };
+  const plain = entriesOf(islandPanelOf(SALTMERE as never, false, { ...FACTS, activities: normal } as never, BEACON));
+  const alone = plain.find((entry) => entry.id === 'underbough');
+  assert.deepEqual(
+    [alone?.rows.map(([name]) => name), alone?.glyphs.map((glyph) => glyph.icon)],
+    [['Dungeons'], ['dungeon']],
+    'a Normal dungeon alone carries no modifier',
+  );
 });

@@ -250,14 +250,19 @@ export function timersNode(
       mark.short !== undefined && words(mark.short, size, mark.boxed ? INK.brassLit : INK.faint),
     ],
   });
+  // Its whole name wraps within its column, so its depth and tier are read at three columns and on a phone.
   const dayDungeonNode = (row: WeekRow, id: string): Node => ({
-    id: say(id, `${row.name}: ${row.about}${row.yours ? ' Your level is in its band.' : ''}`),
+    id: say(
+      id,
+      `${row.name}: ${row.state ? `${row.state} ` : ''}${row.about}${row.yours ? ' Your level is in its band.' : ''}`,
+    ),
     width: 'grow',
     gap: 6,
     padding: [2, 6],
     ...(row.yours && { fill: 'rgba(243,207,134,0.08)' }),
     children: [
-      { width: 'grow', ...words(row.name, size, row.yours ? INK.brassLit : INK.word, { ellipsis: true }) },
+      row.standing === 'shut' && iconNode('locked', 12 * size),
+      { width: 'grow', ...words(row.name, size, row.yours ? INK.brassLit : INK.word, { wrap: true }) },
       row.band && words(`${row.band[0]}–${row.band[1]}`, size, INK.faint),
     ],
   });

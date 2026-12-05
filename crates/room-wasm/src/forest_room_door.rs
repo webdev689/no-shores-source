@@ -88,7 +88,7 @@ mod tests {
     }
 
     fn ask(depth: u32, minute: u64) -> String {
-        format!(r#"{{ "hub": "underbough", "week": 2900, "depth": {depth}, "route": "public", "minute": {minute} }}"#)
+        format!(r#"{{ "hub": "underbough", "week": 2900, "depth": {depth}, "minute": {minute} }}"#)
     }
 
     #[test]

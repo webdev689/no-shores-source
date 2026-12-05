@@ -18,29 +18,20 @@ test("each swung tool's move plays through as fast as the player's own swing, th
     [0, 1, 2, 3],
     "through in a swing of the player's own",
   );
-  assert.ok(frames.every((shown) => shown?.move === 'fell' && shown.prop === 'prop_woodaxe'));
+  assert.ok(frames.every((shown) => shown?.move === 'fell'));
   const frameAt = (skill: 'forestry' | 'gathering', seconds: number) => skillMove({ skill, seconds }, published)?.frame;
   assert.equal(frameAt('forestry', SWING_S + 0.01), 0, 'at rest after it');
   assert.equal(frameAt('forestry', SWING_SECONDS.forestry - 0.01), 0, 'until the next blow');
   assert.equal(frameAt('forestry', SWING_SECONDS.forestry + within(2.5)), 2, 'which swings again');
-  assert.deepEqual(skillMove({ skill: 'quarrying', seconds: 0 }, published), {
-    move: 'quarry',
-    frame: 0,
-    prop: 'prop_pickaxe',
-  });
+  assert.deepEqual(skillMove({ skill: 'quarrying', seconds: 0 }, published), { move: 'quarry', frame: 0 });
   assert.equal(frameAt('gathering', (2.5 / 4) * REAP.swingS), 2, "a reap as fast as the player's own");
-  assert.equal(skillMove({ skill: 'gathering', seconds: 0 }, published)?.prop, 'prop_sickle');
 });
 
-test("the rod shows a frame for each of the line's states, bowed while a fish pulls", () => {
+test("the rod shows a frame for each of the line's states", () => {
   const shown = ROD_PHASES.map((phase) => skillMove({ skill: 'fishing', phase }, published));
   assert.deepEqual(
     shown.map((rod) => rod?.frame),
     [0, 1, 2, 3, 4, 5],
-  );
-  assert.deepEqual(
-    shown.map((rod) => rod?.prop),
-    ['prop_rod', 'prop_rod', 'prop_rod', 'prop_rod', 'prop_rod_bent', 'prop_rod_bent'],
   );
 });
 

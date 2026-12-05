@@ -5,7 +5,7 @@
 //! `GATHER_GRACE_TICKS` stops it. Every goal met, the crew left give up: they stand at rest, no foe fights them and
 //! nothing touches them, and the deck is won.
 
-use crate::asks::{GATHER_GRACE_TICKS, GATHER_STIR_M, OUT_OF_REACH};
+use crate::asks::{GATHER_GRACE_TICKS, HOLD_STIR_M, OUT_OF_REACH};
 use crate::{PlayerId, Room, Standing};
 use ::foes::Rank;
 use combat::fighter::FighterId;
@@ -211,7 +211,7 @@ impl Room {
             let stirred = libm::hypot(fighter.body.x - cutting.at[0], fighter.body.y - cutting.at[1]);
             let broken = self.cut_refused(player).is_some() || fighter.health < cutting.health;
             let left = (cutting.since + CUT_TICKS).saturating_sub(self.clock);
-            let ended = cutting.let_go || stirred > GATHER_STIR_M;
+            let ended = cutting.let_go || stirred > HOLD_STIR_M;
             let done = !broken && (left == 0 || (ended && left <= GATHER_GRACE_TICKS));
             let Some(goals) = self.goals.as_mut() else { return };
             if done {

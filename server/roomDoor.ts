@@ -21,8 +21,9 @@ export interface RoomDoor {
    *  crates/room-wasm/src/run_door.rs reads it), and a patrol's dungeon's from its patrol's node file's text, whose
    *  lock it keeps; false for an ask that does not read, a dungeon no rule lays, or a patrol's without its file. */
   openRun(ask: string, patrolText?: string): boolean;
-  /** Opens a block of a hub town's forest's room from its ask (JSON: its hub town, week, depth, route and the Unix
-   *  minute it opens, as crates/room-wasm/src/forest_room_door.rs reads it); false for a hub with no forest. */
+  /** Opens a block of a hub town's forest's room from its ask (JSON: its hub town, week, depth, whether it is the
+   *  block's dungeon's run, and the Unix minute it opens, as crates/room-wasm/src/forest_room_door.rs reads it); false
+   *  for a hub with no forest. */
   openForest(ask: string): boolean;
   /** Opens a Breach's run from its ask (JSON: its gate's zone, its tier 0 Normal or 1 Hard and the Unix minute
    *  it opens, as crates/room-wasm/src/breach_door.rs reads it); false for an ask naming no Breach or tier. */

@@ -6,7 +6,8 @@
  */
 
 import { type Banner, bannerFrom, bannerOfName, bannerRefusal } from '../../client/src/game/guild/bannerLaw.ts';
-import { levelOf, nextLevelXp, LEVELS, weekOf, weekStart } from '../../client/src/game/guild/guildLaw.ts';
+import { levelOf, nextLevelXp, LEVELS } from '../../client/src/game/guild/guildLaw.ts';
+import { weekOf, weekStart } from '../../client/src/game/weekClock.ts';
 import type { Db } from './database.ts';
 import { type Answer, done, said } from './friends.ts';
 import { guildKey } from './outpostStores.ts';

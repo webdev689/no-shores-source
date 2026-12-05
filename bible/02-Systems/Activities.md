@@ -57,8 +57,9 @@ them.
 - **Gates kept by the rooms.** No client can skip a level gate or take a reward twice. The prologue's end is the page's
   word, since the story plays in the page alone and may be passed over ([[Prologue]]).
 
-**Not now:** sea Breaches ([[Breaches Drop the Best, at Sea Too, for a Fleet of Eight]]), and the story's missions and
-side quests past the prologue. The houses' roads are the quests there are ([[Quests]]); the Journal shows them.
+**Not now:** sea Breaches ([[Breaches Drop the Best, at Sea Too, for a Fleet of Eight]]), the story's missions past its
+first two, and its side quests. The houses' quests and the story's first two missions are the quests there are
+([[Quests]]); the Journal shows them.
 
 **Must not happen:** a second clock; a reward taken twice in its period by leaving and coming back; an activity a
 player cannot tell is on, or cannot tell why it is shut; Destiny's own words on screen
@@ -366,7 +367,7 @@ holds every level from 5 to 30 in fives:
 
 The bounties count what the rooms see happen on an engine of their own (`gear::objectives`), which a guild's week
 counts toward its guild bounties too ([[Guilds]]). The quests are the
-houses' roads, judged by their own events ([[Quests]]): the owner chose that the Journal shows them and the bounties
+houses' quests, judged by their own events ([[Quests]]): the owner chose that the Journal shows them and the bounties
 keep their engine ([[The Journal Holds the Quests, the Bounties at Its Side and the Timers at Its Top]]).
 
 - **An objective** (`Objective`) is a count of something the room sees happen: foes of a faction or rank felled on an
@@ -441,11 +442,11 @@ keep their engine ([[The Journal Holds the Quests, the Bounties at Its Side and 
 
 - **The story's progress is kept with the account** (`Character.story`), not only in the browser: the prologue's
   end, which the room records, and each Breach won at each tier (`breaches`, "drowned-vale/normal"), which opens
-  its Hard; the houses' roads keep their own place ([[Quests]]). A new character starts short of
+  its Hard; the houses' quests keep their own place ([[Quests]]). A new character starts short of
   the prologue. The gear message says whether it is done. On foot the story is behind the page, so it asks each room
   on land whose word says not done to mark it (`Ask::FinishPrologue`): no one is kept out by a prologue that did not
   run.
-- **After the prologue:** the board, the patrols, the dungeon of the day and the Elite Dungeons.
+- **After the prologue:** the board, the patrols and the Elite Dungeons; the dungeon of the day asks its seas alone.
 - **The campaign** is the nine missions that follow the prologue, which is not one of them; finishing the ninth is its
   end. Which island each mission reaches is written with the missions. Until they exist, the prologue stands in for
   the campaign's end, so the week's dungeons open too, each by its level.
@@ -460,8 +461,9 @@ keep their engine ([[The Journal Holds the Quests, the Bounties at Its Side and 
   before it gives a player their kept character, with the story they already hold in the room carried forward
   (`Story::merged`, which never goes back), and a new one is judged as it starts. The reasons read "Opens after the
   prologue.", "Opens at level 24." (or 28), "A Breach at Normal opens at level 25." (or Hard at 29), "Win it at Normal
-  to open Hard.", "Elite seas open at level 10." and "Abyss seas open at level 20.". The sea's room, a sea island's room
-  and a sea island's dungeon are gated by their seas alone (`Sea::shut`, an island's room `Place::Node`), the one sea at
+  to open Hard.", "Elite seas open at level 10." and "Abyss seas open at level 20.". The sea's room, a sea island's
+  room, a sea island's dungeon and a forest's dungeon are gated by their seas alone (`Sea::shut`, an island's room and a
+  forest dungeon's `Place::Node`), the one sea at
   Normal, and the voyage's card never sets out at a tier it shuts, whose places a node's room keeps below the tier's
   level off. The screens show what is shut and why: the Journal's timers, an entrance's card and the voyage's card. The
   page reads every gate's reason for a level from the rules (`room_gates`), so it never judges a gate itself.
@@ -469,18 +471,18 @@ keep their engine ([[The Journal Holds the Quests, the Bounties at Its Side and 
 ## The screen
 
 - **The Journal** is the menu's ([[Menu]]). Its timers hold the dungeon of the day and its pay, the
-  day's modifier with what it does, each tier's seas taken or not today, each dungeon of the day named as the forest's
-  blocks are shown with its tier ("Hartswood · Depth 4, Normal dungeon"), with its hub town's forest and its levels,
-  then the week's two with their levels, rules, modifiers and pay, taken or not, and the Abyss boon while held, each
-  counting to its reset. A shut line says why in its gate's words. "Taken" is the character's record as their gear last
-  carried it, judged against the page's own day and week, so yesterday's clear reads as not taken today. Its right
-  column holds the day's bounties taken, as the gear last carried them, as the board's tiles with no press, a slot for
-  each bounty the board shows the player (the town's six, the pledged faction's three and any other faction's held
-  that day), each tile's card floated beside it while it is pointed at or holds the keys; or before the prologue the
-  board's shut line alone. Gear of another day than the page's (a word heard before the reset, as at sea, where the
-  character is sent only as it changes) shows no bounty, only "Posted each day on the board in Overlook’s plaza.", as
-  before any room sent one. Its middle holds the houses' roads as story missions: the one the player walks at its task,
-  and each done.
+  day's modifier with what it does, each tier's dungeon taken or not today ("Normal dungeon"), each dungeon of the day
+  named as the forest's blocks are shown with its tier ("Hartswood · Depth 4, Normal dungeon"), with its hub town's
+  forest and its levels, then the week's two with their levels, rules, modifiers and pay, taken or not, and the Abyss
+  boon while held, each counting to its reset. A shut line says why in its gate's words, a dungeon of the day's under
+  its lock. "Taken" is the character's record as their gear last carried it, judged against the page's own day and week,
+  so yesterday's clear reads as not taken today. Its right column holds the day's bounties taken, as the gear last
+  carried them, as the board's tiles with no press, a slot for each bounty the board shows the player (the town's six,
+  the pledged faction's three and any other faction's held that day), each tile's card floated beside it while it is
+  pointed at or holds the keys; or before the prologue the board's shut line alone. Gear of another day than the page's
+  (a word heard before the reset, as at sea, where the character is sent only as it changes) shows no bounty, only
+  "Posted each day on the board in Overlook’s plaza.", as before any room sent one. Its middle holds the houses' quests
+  as story missions: the one the player walks at its task, and each done.
 - **At the bounty board**, E opens its screen in the menu ([[Counters]]), after
   Destiny's Bounty Tracker and laid as a keeper's: the board drawn on its lit stage under its mark and title; "Bounties
   from Overlook and its factions.", the player's Aurem and their faction's rank; "Available bounties" with the town's

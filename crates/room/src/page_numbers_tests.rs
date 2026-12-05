@@ -68,7 +68,7 @@ fn the_rooms_numbers_are_written_for_the_page() {
     let mut written = serde_json::json!({
         "nodeReach": crate::asks::NODE_REACH,
         "gatherTicks": [crate::gather::FELL.least_ticks, crate::gather::MINE.least_ticks, crate::gather::REAP.least_ticks],
-        "gatherStirM": crate::asks::GATHER_STIR_M,
+        "holdStirM": crate::asks::HOLD_STIR_M,
         "chestOffWallM": crate::finds::OFF_WALL_M,
         "chestHalfDeepM": crate::finds::CHEST_HALF_DEEP_M,
         "chestReach": crate::find_holds::CHEST_REACH,
@@ -122,8 +122,10 @@ fn the_life_skills_numbers_are_written_for_the_page() {
     std::fs::create_dir_all(folder).expect("the folder");
     std::fs::write(format!("{folder}/skill_levels.json"), serde_json::Value::from(numbers).to_string())
         .expect("written");
-    // The card's chances of a gather's finds (`client/src/game/gearCards.test.ts`): each at level 0 and what 100 adds.
+    // The card's chances of a gather's finds (`client/src/game/gearCards.test.ts`): each at level 0 and what 100 adds;
+    // and Fishing's catch zone either side of the look at level 0 and 100.
     let (aurem, vestige, item) = (skills::AUREM_CHANCE, skills::VESTIGE_CHANCE, skills::ITEM_CHANCE);
-    let chances = serde_json::json!({ "aurem": aurem, "vestige": vestige, "item": item });
+    let zone = [fishing::tuning::zone_deg(0), fishing::tuning::zone_deg(100)];
+    let chances = serde_json::json!({ "aurem": aurem, "vestige": vestige, "item": item, "catchZone": zone });
     std::fs::write(format!("{folder}/skill_chances.json"), chances.to_string()).expect("written");
 }

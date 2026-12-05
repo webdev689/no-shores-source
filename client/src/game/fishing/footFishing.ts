@@ -13,6 +13,7 @@ import type { ToolHeld } from '../../firstperson/toolPictures.ts';
 import type { Cards } from '../../player/cards.ts';
 import type { Dress } from '../../player/dressing.ts';
 import { NODE_REACH_M, type Use } from '../footGear.ts';
+import { answerText } from '../../player/gear.ts';
 import { reachesStanding } from '../reach.ts';
 import { type ForgeMoves, ROD_PHASES, skillMove } from '../skillMoves.ts';
 import { type ActView, type LineBeat, actView, lineBeats } from './fishAct.ts';
@@ -41,8 +42,10 @@ export const ROD_HELD = 1;
 export const ROD_PUT_AWAY = 2;
 /** Fishing's number among the life skills, as a node names its skill. */
 const FISHING = SKILLS.indexOf('fishing');
-/** How long a line's end is told, seconds. */
+/** How long a line's end is told, seconds; and how long after a line is put away the room's answer to its cast is
+ *  still heard as the cast's, a line on dry ground being put away as it is answered. */
 const TOLD_S = 3;
+const CAST_HEARD_S = 1;
 /** The cue (content/audio/freesound.json) each beat of a line plays, silent until the owner picks its recording; null
  *  for none. */
 export const LINE_SOUNDS: Readonly<Record<LineBeat, string | null>> = {
@@ -58,7 +61,8 @@ export const LINE_SOUNDS: Readonly<Record<LineBeat, string | null>> = {
 
 /** Where the player stands this frame, as the page judges a cast: their feet, whether they may use E at all, ride or
  *  have a menu open, whether they stand on a sea island's ground or in a social space or a home, the room's word on
- *  their gear (the nodes they may gather, those their bag is full for, the rod's skin worn), and whether E is held. */
+ *  their gear (the nodes they may gather, those their bag is full for, the rod's skin worn, how many asks it has
+ *  answered and its last answer), and whether E is held. */
 export interface AnglerHere {
   readonly feet: Point;
   readonly able: boolean;
@@ -70,6 +74,8 @@ export interface AnglerHere {
     readonly nodes: readonly GearNode[];
     readonly full?: readonly number[];
     readonly rodSkin?: number;
+    readonly answered?: number;
+    readonly answer?: number;
   } | null;
   readonly held: boolean;
 }
@@ -90,7 +96,7 @@ export function lineDeed(view: ActView): { readonly words: string; readonly held
 
 /** A node of water within reach of `feet` that the player may still fish, as the room finds the first: its foot (its
  *  water) on their level with nothing solid between but the water's own (`reach.ts`). */
-export function pondAt(feet: Point, nodes: readonly GearNode[], full: readonly number[]): GearNode | null {
+export function waterNodeAt(feet: Point, nodes: readonly GearNode[], full: readonly number[]): GearNode | null {
   const near = (node: GearNode) =>
     Math.hypot(node.x - feet[0], node.y - feet[1]) <= NODE_REACH_M && reachesStanding(feet, [node.x, node.y, node.z]);
   return nodes.find((node) => node.skill === FISHING && near(node) && !full.includes(node.index)) ?? null;
@@ -135,6 +141,12 @@ export class FootFishing implements Angling {
   /** The dice of the player's last line whose end was told. */
   private toldOf = '';
   private told: { readonly words: string; readonly until: number } | null = null;
+  /** The room's count of answers when the player last cast, until it answers or the line ends: a cast it refuses, or
+   *  a line it puts away on dry ground, is answered (`gather/fishing.rs`), the answer heard up to `CAST_HEARD_S` after
+   *  the line put away is told. Until when it is watched for, and the clock last heard. */
+  private castAnswered: number | null = null;
+  private castUntil = Infinity;
+  private clock = 0;
   /** Each line as last drawn, by its angler, and what the lines sounded since: the cast and a line lost at the rod's
    *  tip, the rest at the float. */
   private readonly views = new Map<number, ActView>();
@@ -171,6 +183,7 @@ export class FootFishing implements Angling {
     if (!this.line.out && pressed && (this.pond || this.sea)) {
       this.line.cast(sequence, swing, yaw);
       this.castNode = this.pond?.index ?? null;
+      [this.castAnswered, this.castUntil] = [here?.gear?.answered ?? null, Infinity];
     } else if (this.line.out) this.line.step(sequence, held, swing, yaw);
     const away = here?.menu && this.line.out ? ROD_PUT_AWAY : 0;
     return { rod: (held ? ROD_HELD : 0) | away, out: this.line.out };
@@ -178,6 +191,7 @@ export class FootFishing implements Angling {
 
   /** The room's word on the lines, once each word: the player's own sets the page's. */
   heard(lines: LinesHeard, player: number, clock: number): void {
+    this.clock = clock;
     if (lines === this.lines && player === this.player) return;
     [this.lines, this.player] = [lines, player];
     const own = lines.anglers.find((angler) => angler.player === player) ?? null;
@@ -188,6 +202,7 @@ export class FootFishing implements Angling {
     const fresh = own !== null && view?.phase === 'done' && this.toldOf !== key;
     const words = fresh && view ? endWords(view.ending) : null;
     if (fresh) this.toldOf = key;
+    if (fresh) this.castUntil = view?.ending === 'putAway' ? clock + CAST_HEARD_S : clock;
     if (words) this.told = { words, until: clock + TOLD_S };
     // What came up is told once: a weapon as a line lost is, a fish as the obtained notice.
     const caught = fresh && own && view?.ending === 'landed' ? own.caught : null;
@@ -200,10 +215,11 @@ export class FootFishing implements Angling {
    *  the rod while its Use is the one offered. */
   frame(here: AnglerHere, other: Use | null): Use | null {
     this.here = here;
+    this.refusedHeard(here);
     const nodes = here.gear?.nodes ?? [];
     if (nodes !== this.nodes) for (const node of nodes) if (node.skill === FISHING) this.ponds.set(node.index, node);
     this.nodes = nodes;
-    const pond = free(here) ? pondAt(here.feet, this.nodes, here.gear?.full ?? []) : null;
+    const pond = free(here) ? waterNodeAt(here.feet, this.nodes, here.gear?.full ?? []) : null;
     this.pond = pond;
     if (!this.line.out) this.castFrom = here.feet;
     const act = this.line.act;
@@ -215,6 +231,17 @@ export class FootFishing implements Angling {
     // A bite is struck by a press, so a phone's cap says Hold for the cast and the reel only.
     const holds = deed?.words !== STRIKE;
     return { words: deed?.words ?? '', run: () => undefined, holds, ...where, ...this.ringOf(deed) };
+  }
+
+  /** The room's answer to the player's last cast, told in its words (as the deck's are) when it refuses: once, and
+   *  only before a menu opens, whose asks have answers of their own. */
+  private refusedHeard(here: AnglerHere): void {
+    const answered = here.gear?.answered;
+    if (here.menu || answered === undefined || this.clock > this.castUntil) this.castAnswered = null;
+    if (this.castAnswered === null || answered === this.castAnswered) return;
+    const answer = here.gear?.answer ?? 0;
+    if (answer !== 0) this.told = { words: answerText(answer), until: this.clock + TOLD_S };
+    this.castAnswered = null;
   }
 
   /** The prompt's ring for a deed: its share, where it has one. */

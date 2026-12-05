@@ -46,7 +46,7 @@ export function noteAt(dead: readonly ForestDead[], x: number, y: number): numbe
 }
 
 /** The depth of the block a questline's step stands in. */
-export const questlineAt = (quest: ForestQuestState): number =>
+const questlineAt = (quest: ForestQuestState): number =>
   quest.from + (quest.step === 'marked' ? MARKED_DEEPER : CACHE_DEEPER);
 
 /** A questline as the tracker shows it, in a block of its forest's week at `depth`: reaching its step's depth, then

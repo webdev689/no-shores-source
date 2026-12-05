@@ -9,7 +9,15 @@ import angler from '../../../../content/fishing/angler.json' with { type: 'json'
 import { ACT_NUMBERS, type FishingRules } from '../../rules/fishingRules.ts';
 import type { Use } from '../footGear.ts';
 import { CAST, REEL, STRIKE } from './fishWords.ts';
-import { type AnglerHere, FootFishing, LINE_SOUNDS, ROD_HELD, ROD_PUT_AWAY, lineDeed, pondAt } from './footFishing.ts';
+import {
+  type AnglerHere,
+  FootFishing,
+  LINE_SOUNDS,
+  ROD_HELD,
+  ROD_PUT_AWAY,
+  lineDeed,
+  waterNodeAt,
+} from './footFishing.ts';
 import { actView } from './fishAct.ts';
 import { rodTip } from '../../firstperson/rodFrames.ts';
 
@@ -57,8 +65,8 @@ test('E offers a cast at a node of water within reach, never past a fuller one o
   const fishing = new FootFishing(RULES);
   const offered = fishing.frame(HERE, null);
   assert.deepEqual([offered?.words, offered?.holds, offered?.at], [CAST, true, [2, 0]]);
-  assert.equal(pondAt([0, 0, 0], [POND, ORE], [2]), null, 'a bag full for it');
-  assert.equal(pondAt([9, 0, 0], [POND], []), null, 'out of reach');
+  assert.equal(waterNodeAt([0, 0, 0], [POND, ORE], [2]), null, 'a bag full for it');
+  assert.equal(waterNodeAt([9, 0, 0], [POND], []), null, 'out of reach');
   const other: Use = { words: 'Gather', run: () => undefined };
   assert.equal(fishing.frame(HERE, other), other, 'anything else within reach comes first');
   assert.equal(fishing.frame({ ...HERE, mounted: true }, null), null, 'not riding');
@@ -89,6 +97,37 @@ test('a press casts with its input, the rod held; the line flies once let go and
   assert.equal(actView(fishing.line.act ?? []).phase, 'fly');
   assert.equal(fishing.frame(HERE, null)?.words, '', 'nothing said while the line is in the air');
   assert.equal(fishing.frame(HERE, { words: 'Gather', run: () => undefined })?.words, '', 'the line keeps E');
+});
+
+test("a cast the room refuses says why in its answer's words: a full stock, a line on dry ground", () => {
+  const fishing = new FootFishing(RULES);
+  const gear = (answered: number, answer: number) => ({ ...DRY, gear: { nodes: [], answered, answer } });
+  fishing.frame(gear(4, 0), null);
+  fishing.tick(1, 0, 0, false);
+  fishing.frame({ ...gear(4, 0), held: true }, null);
+  fishing.tick(2, 0, 0, false);
+  fishing.heard({ anglers: [], acknowledged: 2 }, 1, 10);
+  fishing.frame(gear(5, 102), null);
+  assert.deepEqual(fishing.said(11), ['No room for more.'], 'a full stock');
+  assert.deepEqual(fishing.said(14), [], 'told for three seconds');
+  fishing.tick(3, 0, 0, false);
+  fishing.frame({ ...gear(5, 102), held: true }, null);
+  fishing.tick(4, 0, 0, false);
+  // The line on dry ground is put away as it lands: the room's put-away line comes before its answer.
+  fishing.heard(lines(actAt(5, { 1: 4, 45: 1 }), 4), 1, 20);
+  fishing.frame(gear(6, 120), null);
+  assert.deepEqual(fishing.said(20), ['Cast at the water.'], 'a line on dry ground');
+  fishing.frame(gear(7, 102), null);
+  assert.deepEqual(fishing.said(21), ['Cast at the water.'], 'an answer after the cast was told is not its');
+  // A line put away with no answer (the angler struck): a refusal heard well after is another ask's.
+  fishing.tick(5, 0, 0, false);
+  fishing.frame({ ...gear(7, 102), held: true }, null);
+  fishing.tick(6, 0, 0, false);
+  const struck = lines(actAt(5, { 1: 4, 45: 2 }), 6);
+  fishing.heard(struck, 1, 40);
+  fishing.heard(struck, 1, 45);
+  fishing.frame(gear(8, 102), null);
+  assert.deepEqual(fishing.said(45), [], 'not told as the cast’s');
 });
 
 test("the room's word sets the line: the bite says Strike, the fight Reel with its ring, and the meter shows", () => {

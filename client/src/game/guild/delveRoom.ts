@@ -30,7 +30,7 @@ export function delveBase(key: string, site: string, tier: number): string {
   return `node-${site}--guild-${key}${marked}`;
 }
 
-/** The guild dungeon a guild's companies delve in a week (`guildLaw.ts` `weekOf`): its seed and its style's key. */
+/** The guild dungeon a guild's companies delve in a week (`weekClock.ts` `weekOf`): its seed and its style's key. */
 export function delveLaid(key: string, week: number): { readonly seed: number; readonly style: string } {
   const seed = named(`delve:${key}:${week}`);
   const style = DELVE_STYLES[named(`delve-style:${key}:${week}`) % DELVE_STYLES.length] ?? DELVE_STYLES[0];

@@ -90,7 +90,6 @@ test('a block stands the player at its arrival, or come back just inside its way
     hub: 'underbough',
     week: 2900,
     depth: 3,
-    route: 'public',
     minute: 29_230_000,
   });
 });

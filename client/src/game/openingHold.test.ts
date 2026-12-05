@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { GearState } from '../network/gearMessages.ts';
 import type { HeldUse } from './footGear.ts';
-import { GatherHold, type Holder } from './gatherHold.ts';
+import { OpeningHold, type Holder } from './openingHold.ts';
 
 /** A player's gear standing chest 3 for them, or none; the room's answers so far and its last. */
 const standing = (stands: boolean, answered = 0, answer = 0) =>
@@ -16,7 +16,7 @@ const holding = () => {
   /** Chest 3 opened, said done once held through. */
   const NODE: HeldUse = { kind: 'find', index: 3, seconds: GATHER_S, done: () => said.done++ };
   let body: Holder = { at: [0, 0], health: 100 };
-  const hold = new GatherHold(
+  const hold = new OpeningHold(
     () => said.letGo++,
     () => body,
   );

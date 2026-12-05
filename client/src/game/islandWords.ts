@@ -305,11 +305,13 @@ function exploreEntry(town: NodeInfo, facts: IslandFacts): IslandEntry {
         ],
       ]
     : [];
+  // The day's modifier is carried at Elite and Abyss: it stands only beside a dungeon of either.
+  const modified = drawn && today.some((one) => one.tier !== 'normal');
   const glyphs: IslandGlyph[] = [
     ...detailGlyphs(rows),
-    ...(today.length && drawn ? modifierGlyphs(facts, [drawn.dayModifier], 'Today') : []),
+    ...(modified ? modifierGlyphs(facts, [drawn.dayModifier], 'Today') : []),
   ];
-  if (today.length && drawn) rows.push(['Today', modifierNames(facts, [drawn.dayModifier])]);
+  if (modified) rows.push(['Today', modifierNames(facts, [drawn.dayModifier])]);
   return { ...words, levels: null, rows, glyphs, shut, act: { words: KIND_WORDS.explore, does: 'land' } };
 }
 

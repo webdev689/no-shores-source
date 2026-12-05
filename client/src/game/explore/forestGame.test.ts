@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import type { TrekState } from '../../network/forestMessages.ts';
 import { startForestDoors } from '../../rules/forestRules.ts';
 import { Foot } from '../foot.ts';
-import { weekOf } from '../guild/guildLaw.ts';
+import { weekOf } from '../weekClock.ts';
 import { forestDungeonBase, forestRoomName } from '../rooms.ts';
 import type { NodeInfo } from '../worldData.ts';
 import { TURNED } from './forestWays.ts';
@@ -172,6 +172,26 @@ test('a block’s dungeon’s door offers nothing once its week has turned, as i
   assert.notEqual(offered()?.words, TURNED, 'its week standing, the door opens');
   state.now += 7 * 24 * 3_600_000;
   assert.deepEqual([offered()?.words, offered()?.idle], [TURNED, true]);
+});
+
+test('a block’s dungeon’s door at seas shut to the character offers nothing, saying why, as its room refuses it', async () => {
+  const { game, inner, state, settled } = forest();
+  const week = weekOf(state.now);
+  const depths = Array.from({ length: 30 }, (_unused, depth) => depth + 1);
+  const depth = depths.find((each) => (doors.tract(HUB.id, week, each)?.door?.tier ?? 'normal') !== 'normal');
+  const door = depth && doors.tract(HUB.id, week, depth)?.door;
+  if (!depth || !door) return assert.fail('a block of Underbough’s forest has a dungeon past Normal');
+  inner.into(trek(depth, depth - 1), HUB, null);
+  await settled();
+  const room = forestRoomName(HUB.id, week, depth);
+  const offered = (level: number) => {
+    state.foot = { node: { id: room }, held: { gear: { level, prologueDone: false } } };
+    return game.uses()?.(door.at[0], door.at[1], () => undefined);
+  };
+  const young = offered(1);
+  assert.equal(young?.idle, true, 'its seas shut at level 1');
+  assert.match(young?.under ?? '', /seas open at level (10|20)\.$/);
+  assert.deepEqual([offered(30)?.idle, offered(30)?.under], [undefined, undefined], 'open at level 30');
 });
 
 test('a block whose ground fails to load after the room’s yes leaves the player where they stand, told so', async () => {

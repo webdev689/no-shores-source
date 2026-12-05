@@ -36,9 +36,9 @@ test('This Week says what is on, what each pays, and what this character has tak
   assert.deepEqual(
     board.today.tiers.map((row) => [row.name, row.state]),
     [
-      ['Normal seas', 'Not taken'],
-      ['Elite seas', 'Taken'],
-      ['Abyss seas', 'Not taken'],
+      ['Normal dungeon', 'Not taken'],
+      ['Elite dungeon', 'Taken'],
+      ['Abyss dungeon', 'Not taken'],
     ],
   );
   // Friday's in Underbough's forest of week 2,968: its Normal at depth 2 and its Abyss at 22, no block at Elite's
@@ -60,8 +60,25 @@ test('This Week says what is on, what each pays, and what this character has tak
   assert.deepEqual(await yoursAt(5), [], 'Abyss’s band holds a level 5, but Abyss is shut to it');
   const shut = thisWeekOf(drawn, gatesAt(await module, 5, true), record, named, 5).today.dungeons;
   assert.deepEqual(
-    shut.map((row) => row.shut),
-    [false, true],
+    shut.map((row) => [row.shut, row.standing, row.state]),
+    [
+      [false, null, null],
+      [true, 'shut', 'Abyss seas open at level 20.'],
+    ],
+    "a shut one says why in its gate's words",
+  );
+  // Before the prologue the day's dungeons stand as their run rooms let the character in: by their seas alone.
+  const young = thisWeekOf(drawn, gatesAt(await module, 3, false), record, named, 3);
+  assert.deepEqual(
+    young.today.dungeons.map((row) => [row.shut, row.yours]),
+    [
+      [false, true],
+      [true, false],
+    ],
+  );
+  assert.deepEqual(
+    young.today.tiers.map((row) => row.state),
+    ['Not taken', 'Elite seas open at level 10.', 'Abyss seas open at level 20.'],
   );
   assert.deepEqual(
     board.today.tiers.map((row) => row.standing),
@@ -119,10 +136,11 @@ test('an earlier day’s or week’s record is not taken now, and a character no
     ['Not taken', 'Not taken', 'Not taken'],
   );
   assert.deepEqual([stale.week.dungeons[0]?.state, stale.week.boon], ['Not taken', null]);
+  // Before the prologue the day's dungeons ask their seas alone, as their run rooms do.
   const before = thisWeekOf(drawn, gatesAt(await module, 9, false), null, named);
   assert.deepEqual(
     before.today.tiers.map((row) => row.state),
-    Array(3).fill('Opens after the prologue.'),
+    [null, 'Elite seas open at level 10.', 'Abyss seas open at level 20.'],
   );
   assert.deepEqual(
     thisWeekOf(drawn, null, null, named).today.tiers.map((row) => row.state),

@@ -278,6 +278,10 @@ export const GATHER_CHANCES = [
   ['gear', 0.005, 0.015],
 ] as const;
 
+/** The catch zone either side of the look, degrees, at Fishing level 0 and 100 (crates/fishing/src/tuning.rs
+ *  `ZONE_DEG`, `ZONE_MASTER_DEG`). */
+export const CATCH_ZONE_DEG = [5, 8] as const;
+
 /** Words named in a list: "A", "A and B", "A, B and C". */
 const listed = (names: readonly string[]): string =>
   names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1) ?? ''}` : (names[0] ?? '');
@@ -310,6 +314,7 @@ export function skillsOf(skillXp: readonly number[]): SkillShown[] {
     const gives = GIVEN[place] ?? [];
     const share = level / LEVEL_MOST;
     const likely = (tier: number) => (1 + tier * share).toFixed(2);
+    const zone = CATCH_ZONE_DEG[0] + (CATCH_ZONE_DEG[1] - CATCH_ZONE_DEG[0]) * share;
     const chances = GATHER_CHANCES.map(
       ([what, least, more]) => `${what} ${((least + more * share) * 100).toFixed(1)}%`,
     );
@@ -330,6 +335,7 @@ export function skillsOf(skillXp: readonly number[]): SkillShown[] {
       ].filter(Boolean),
       helps: [
         `Gives ${level}% more.`,
+        name === 'Fishing' ? `Widens the catch zone to ${zone.toFixed(1)} degrees either side of the look.` : '',
         gives.length > 1 ? `Rarer finds ${likely(1)} times as likely, the rarest ${likely(2)} times.` : '',
         `Each gather: ${listed(chances)}.`,
       ].filter(Boolean),

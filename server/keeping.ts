@@ -11,7 +11,7 @@
 
 import type { Claimed, Characters as Kept } from './accounts/characters.ts';
 import { guildKey } from './accounts/outpostStores.ts';
-import { weekOf } from '../client/src/game/guild/guildLaw.ts';
+import { weekOf } from '../client/src/game/weekClock.ts';
 import { NO_WAY_HERE, fillsAmmo } from './arrival.ts';
 import { askedAgain, carriedOf } from './outpostHost.ts';
 import { nodeRoom, runFull } from './roomNames.ts';

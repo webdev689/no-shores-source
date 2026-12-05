@@ -8,7 +8,7 @@
 
 use super::Sea;
 use crate::PlayerId;
-use crate::asks::{FIGHTING, answer_code};
+use crate::asks::answer_code;
 use crate::coast::on_land;
 use crate::gather::catches::{climate_of, keep_catch, waters_at};
 use crate::gather::fishing::{AnglerSeen, Angling, LINGER_TICKS, NO_WATER, ROD_HELD, ROD_PUT_AWAY, STRAY_M};
@@ -83,13 +83,12 @@ impl Sea {
         sailing.is_some_and(|sailing| sailing.course.is_empty())
     }
 
-    /// Why a player aboard may not cast now along `yaw`, as the answer's number, or none: their ship at sea at rest
-    /// and in no fight, and the cast's point `CAST_AHEAD_M` along the look off their deck.
+    /// Why a player aboard may not cast now along `yaw`, as the answer's number, or none: their ship at sea at rest,
+    /// and the cast's point `CAST_AHEAD_M` along the look off their deck. A player walking their deck is in no fight:
+    /// a fight calls them to the helm (`heave_to`), and the helm is not left while one goes on (`leave_helm`).
     fn deck_cast_refused(&self, player: PlayerId, yaw: f64) -> Option<u8> {
         let aboard = self.aboard.get(&player)?;
-        if self.fights().any(|(fighting, _)| fighting == player) {
-            Some(FIGHTING)
-        } else if !self.at_rest(player) {
+        if !self.at_rest(player) {
             Some(answer_code(Err(gear::Refusal::ShipNotAtRest)))
         } else if !looks_off_deck(self.deck_of(player), [aboard.body.x, aboard.body.y], yaw) {
             Some(NO_WATER)

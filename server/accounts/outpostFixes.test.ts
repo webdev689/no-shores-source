@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { weekOf } from '../../client/src/game/guild/guildLaw.ts';
+import { weekOf } from '../../client/src/game/weekClock.ts';
 import { STORES_TAKE_A_DAY, TREASURY_MOST, kindOf } from '../../client/src/game/guild/outpostLaw.ts';
 import { accounts, slowly } from './accountsForTests.ts';
 import { characters } from './characters.ts';

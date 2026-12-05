@@ -24,7 +24,7 @@ import type { ShipPlace } from '../ships/shipView.ts';
 import type { EventProp } from '../city/eventProps.ts';
 import type { Use } from './footGear.ts';
 import { rulesOf } from './footRoom.ts';
-import { DeckFishing, type DeckFishingRoom, fishesAt } from './fishing/deckFishing.ts';
+import { DeckFishing, type DeckFishingRoom, deckTip, fishesAt } from './fishing/deckFishing.ts';
 import { movesOf } from './fishing/footFishing.ts';
 import { schoolProps, schoolWords } from './fishing/schoolLook.ts';
 import { MARK_FLOATS } from '../combat/marks.ts';
@@ -288,17 +288,21 @@ export class Aboard {
     walker.rod = fishing.fishing.held(movesOf(forge, walker.shownDress));
   }
 
-  /** Every deck line near and every school told, laid into the world for an eye at `eye` at `now` seconds: the
-   *  lines' marks, measured from the eye, and the schools' props; and the reel meter for the player's own line. None
+  /** Every deck line near and every school told, laid into the world for the eye of `shot` at `now` seconds, the
+   *  picture `aspect` wide to its height: the lines' marks, measured from the eye, the player's own tied at the rod's
+   *  tip the hand draws in the first person; the schools' props; and the reel meter for the player's own line. None
    *  before the sea's word, or before the ship is drawn. */
   fishingWorld(
-    eye: readonly [number, number, number],
+    shot: Pick<Shot, 'eye' | 'yaw' | 'pitch'>,
     now: number,
+    aspect: number,
   ): { readonly marks: number[]; readonly props: EventProp[]; readonly meter: Node | null } {
+    const { eye } = shot;
     const [fishing, room, lying] = [this.fishing, this.heard, this.lying];
     if (!fishing || !room || !lying) return { marks: [], props: [], meter: null };
     const drawnOf = (player: number) => this.ships.drawnOf(player);
-    const marks = fishing.marks(room, eye, now, lying, drawnOf);
+    const tipAt = this.firstPerson ? deckTip(shot, lying, aspect) : null;
+    const marks = fishing.marks(room, eye, now, lying, drawnOf, tipAt);
     for (let start = 0; start < marks.length; start += MARK_FLOATS)
       for (let axis = 0; axis < 3; axis += 1) marks[start + axis] = (marks[start + axis] ?? 0) - eye[axis];
     const props = (room.schools ?? []).flatMap((school) => schoolProps(school, now, lying.scale));
