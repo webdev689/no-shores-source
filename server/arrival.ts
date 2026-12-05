@@ -4,8 +4,7 @@
  * with its ship off the node's island and region, comes through a gate from a node whose gate leads there, comes out
  * of the node's own dungeon, or comes back to the social space it last stood in; a dungeon's room or a run takes one
  * from its node's room, a guild dungeon's run from its guild's outpost alone. A join to the company in the room is the
- * keeper's (`keeping.ts`). A passage zone's room takes one on its kept dive (`intoPassage`), a patrol zone one that lit
- * a lamp in the zone it comes from, a forest's block one on its trip, its hub town one come home (`forestArrival.ts`),
+ * keeper's (`keeping.ts`). A forest's block takes one on its trip, its hub town one come home (`forestArrival.ts`),
  * and a region's dungeon's run one from the sea with its ship off that region's coast.
  */
 
@@ -18,7 +17,6 @@ import {
   forestRoom,
   isleRoom,
   nodeRoom,
-  passageRoom,
   regionDungeonRoom,
   seaDungeonRoom,
   seaRoom,
@@ -156,7 +154,6 @@ export function arrives(
   kept: KeptBody | null = null,
   stood: string | null = null,
 ): boolean | string {
-  if (passageRoom(room)) return withWebs(kept) && intoPassage(room, from, kept);
   if (forestRoom(room)) return kept !== null && intoForest(room, from, kept.body, kept.week);
   const region = room === from ? null : regionDungeonRoom(room);
   if (region) return offRegion(region, from, ship, reach);
@@ -165,8 +162,6 @@ export function arrives(
   if (stood !== null && room === `node-${stood}` && reach?.social === true) return true;
   const [to, was] = [nodeOf(room), nodeOf(from)];
   if (!to) return false;
-  const left = passageRoom(from);
-  if (left) return withWebs(kept) && !inside(to) && to.guild === null && litHome(left, to, kept);
   if (forestRoom(from)) return kept !== null && homeFromForest(room, from, kept.body);
   // A run started at sea (from the Playlist, beside any port, or an Elite Dungeon's at Normal) is entered from the
   // sea alone; one at Normal, from its island's tile, with the ship off that island's coast. The week's run, launched
@@ -273,17 +268,14 @@ function behindIsle(cave: string, isle: string | null): boolean {
 /** Whether a kept character arriving in `room` from `from`, the room that held it before (null for none), comes in
  *  with its ammunition full: in any place but the one it left, unless it goes into a dungeon by its door or back out
  *  of it, as a patrol's dungeons, a story mission's cave, an Elite Dungeon's door, a guild's Delve Gate, the Breach's
- *  gate, a sea island's door and a forest block's are gone into; another copy of the passage zone or the forest block
- *  it was in is no other place. */
+ *  gate, a sea island's door and a forest block's are gone into; another copy of the forest block it was in is no
+ *  other place. */
 export function fillsAmmo(room: string, from: string | null): boolean {
   if (room === from || behindIsle(room, from) || (seaDungeonRoom(from ?? '') !== null && seaRoom(room) !== null))
     return false;
   const [block, left] = [forestRoom(room), forestRoom(from)];
   const sameBlock = block && left && block.hub === left.hub && block.week === left.week && block.depth === left.depth;
   if (sameBlock) return false;
-  const [here, there] = [passageRoom(room), passageRoom(from)];
-  if (here && there && here.island === there.island && here.week === there.week && here.zone === there.zone)
-    return false;
   const [to, was] = [nodeOf(room), nodeOf(from)];
   return !to || !was || to.id !== was.id || inside(to) === inside(was);
 }
@@ -347,118 +339,4 @@ export function joinPlace(
   if (across) return { at: across.at, door: across.name };
   const landed = landingAsked(request, places.landings);
   return landed && { at: landed.at, door: null };
-}
-
-/** What the arrivals read of an island's passages' web for a week (`web_json`): its patrol zone, the zone behind each
- *  of its mouths, and each zone's number, the zones its ways on lead to and its lamp's number (null for none). */
-export interface PassageWeb {
-  readonly patrol: string;
-  readonly mouths: readonly { readonly zone: number }[];
-  readonly zones: readonly {
-    readonly number: number;
-    readonly onward: readonly number[];
-    readonly lamp: number | null;
-  }[];
-}
-
-/** What a passage's arrivals are judged by: the kept body and the week (`KeptBody`), and an island's passages' web for
- *  a week, null for none. */
-export interface Passages extends KeptBody {
-  readonly web: (island: string, week: number) => PassageWeb | null;
-}
-
-/** Whether what arrivals are judged by holds the passages' webs. */
-function withWebs(kept: KeptBody | null): kept is Passages {
-  return kept !== null && 'web' in kept;
-}
-
-/** The dive of a kept character's body, as `gear::dive::Dive` keeps it; empty for a body that does not read. */
-interface Diving {
-  readonly passage?: {
-    readonly island?: unknown;
-    readonly week?: unknown;
-    readonly route?: unknown;
-    readonly mouth?: unknown;
-    readonly zone?: unknown;
-    readonly depth?: unknown;
-    readonly began?: unknown;
-    readonly lamp?: unknown;
-    readonly homeward?: unknown;
-    readonly seas?: unknown;
-    /** The zone it went on from, its number first, until it comes into the zone it went on to. */
-    readonly from?: unknown;
-  } | null;
-}
-
-function divingOf(body: string | null): Diving {
-  try {
-    const read: unknown = JSON.parse(body ?? 'null');
-    return typeof read === 'object' && read !== null ? (read as Diving) : {};
-  } catch {
-    return {};
-  }
-}
-
-/** Whether a kept character may come into the passage zone's room `room` from `from`: on a dive of its island, week
- *  and zone, by its route (a company's route's room for a company's dive, a public room for a public one); from the
- *  island's patrol zone, at the seas the dive began at, where it begins at the mouth leading to the zone or at the
- *  zone's lamp; from a passage zone of the same web and route whose ways on lead to it, as the dive went
- *  on from it once its deal was done there; or from another public copy of its zone. A dive gone on but not yet come
- *  into the zone it went to comes back into the zone it went on from, from that zone's room or a public copy of it,
- *  as a way on that fails stands the player where they were (`step_back`). */
-function intoPassage(room: string, from: string | null, passages: Passages): boolean {
-  const to = passageRoom(room);
-  const diving = divingOf(passages.body);
-  const dive = diving.passage;
-  const back = Array.isArray(dive?.from) && dive.from[0] === to?.zone && dive?.homeward !== true;
-  if (!to || !dive || dive.island !== to.island || dive.week !== to.week || (dive.zone !== to.zone && !back))
-    return false;
-  // Once the week turns, the web's ways lead elsewhere: no dive goes on into last week's.
-  if ((dive.route === 'company') !== (to.run !== null) || to.week !== passages.week) return false;
-  if (room === from) return true;
-  const was = passageRoom(from);
-  // Back into the zone gone on from: from its room, above, or another public copy of it.
-  if (dive.zone !== to.zone)
-    return was !== null && was.island === to.island && was.week === to.week && was.zone === to.zone && to.run === null;
-  const web = passages.web(to.island, to.week);
-  const zone = web?.zones.find((each) => each.number === to.zone);
-  if (!web || !zone) return false;
-  if (was)
-    return (
-      was.island === to.island &&
-      was.week === to.week &&
-      (was.run === null) === (to.run === null) &&
-      // Another public copy of the dive's own zone, as a full one sends it on, or a zone its ways lead to.
-      ((was.zone === to.zone && to.run === null) ||
-        web.zones.some((each) => each.number === was.zone && each.onward.includes(to.zone)))
-    );
-  const patrol = nodeOf(from);
-  if (!patrol || patrol.id !== web.patrol || inside(patrol) || patrol.guild !== null || patrol.seas !== seasOf(dive))
-    return false;
-  const lamp = typeof dive.lamp === 'number' ? dive.lamp : 0;
-  if (lamp === 0) return typeof dive.mouth === 'number' && web.mouths[dive.mouth]?.zone === to.zone;
-  // Begun at the zone's lamp, still at the depth it began at: the rules begin a dive there only at a lamp lit this
-  // week or one whose zone's foes stand at or under the player's level (`begin_dive`), as only they can judge.
-  return zone.lamp === lamp && typeof dive.began === 'number' && dive.began === dive.depth;
-}
-
-/** Whether a kept character comes home to the patrol zone `to` out of the passage zone `left`, as the rules sent it
- *  (`go_home`): its dive homeward from that very zone, whose lamp it lit this dive, to its island's patrol zone at the
- *  seas it began at. The dive is judged, not this week's lamps, which a week turned since may have cleared. */
-function litHome(
-  left: NonNullable<ReturnType<typeof passageRoom>>,
-  to: NonNullable<ReturnType<typeof nodeOf>>,
-  passages: Passages,
-): boolean {
-  const web = passages.web(left.island, left.week);
-  const lamp = web?.zones.find((each) => each.number === left.zone)?.lamp ?? null;
-  const dive = divingOf(passages.body).passage;
-  if (web?.patrol !== to.id || lamp === null || !dive || dive.homeward !== true) return false;
-  const here = dive.island === left.island && dive.week === left.week && dive.zone === left.zone;
-  return here && typeof dive.lamp === 'number' && dive.lamp >= lamp && seasOf(dive) === to.seas;
-}
-
-/** The seas a dive began at, by their number (0 Normal, 1 Elite, 2 Abyss); a dive kept before it kept them, Normal. */
-function seasOf(dive: NonNullable<Diving['passage']>): number {
-  return Math.max(0, ['normal', 'elite', 'abyss'].indexOf(typeof dive.seas === 'string' ? dive.seas : 'normal'));
 }

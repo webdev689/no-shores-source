@@ -110,7 +110,7 @@ export class Keeper {
   /** Whether a character that came from a room, kept as it was claimed, may arrive here by a way that needs no one
    *  here (`arrival.ts`); null where the room judges no arrival. */
   private arrives: ((from: string | null, body: string | null) => boolean | string) | null = null;
-  /** Whether no one comes in by their company playing here alone, as a passage zone takes only its dives. */
+  /** Whether no one comes in by their company playing here alone, as a forest's block takes only its trips. */
   private alone = false;
   /** A gate the room keeps shut until another room says otherwise: why it is shut, '' once open. */
   private gate: ((account: string) => Promise<string>) | null = null;
@@ -345,7 +345,7 @@ export class Keeper {
     if (left && (await this.outsider(held.account, here)) && here()) this.lost(player, ANOTHER_GUILD);
   }
 
-  /** Why a run, or a public passage zone, is full with `account` kept too; null while it has room. It is full by the
+  /** Why a run, or a public forest block, is full with `account` kept too; null while it has room. It is full by the
    *  accounts it keeps, so a member's own older socket never counts against them. */
   private fullWith(account: string): string | null {
     const others = new Set([...this.held.values()].map((held) => held.account).filter((one) => one !== account));
@@ -444,7 +444,7 @@ export class Keeper {
     if (here() && !signed()) this.lost(player, this.unsigned, false);
   }
 
-  /** Whether this room keeps no one it has not judged: a run, a guild's outpost, a passage zone, or a room behind a
+  /** Whether this room keeps no one it has not judged: a run, a guild's outpost, a forest's block, or a room behind a
    *  gate (a home's, a cabin's, a Breach's run). */
   private get closed(): boolean {
     return this.company || this.guild !== null || this.alone || this.gate !== null;

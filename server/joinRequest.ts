@@ -8,7 +8,6 @@ import {
   forestRoom,
   isleRoom,
   nodeRoom,
-  passageRoom,
   regionDungeonRoom,
   seaDungeonRoom,
   seaRoom,
@@ -29,12 +28,12 @@ export function roomName(request: Request): string | null {
 }
 
 /** Whether a name is spelled as a room the host opens (`RoomHost.openRoom`): the sea, a node's, a sea island's or its
- *  dungeon's, a region's dungeon's run, a passage zone's, a block of a forest's, a fleet's, a home's or a cabin's, or
+ *  dungeon's, a region's dungeon's run, a block of a forest's, a fleet's, a home's or a cabin's, or
  *  the Test Ground's. Each object holds a room's WebAssembly, so a name of none is refused before an object is made for
  *  it. */
 function opens(name: string): boolean {
   if (name.startsWith('fleet-') || name.startsWith(TEST_GROUND) || dwellingOf(name) !== null) return true;
-  if (seaRoom(name) !== null || passageRoom(name) !== null || seaDungeonRoom(name) !== null) return true;
+  if (seaRoom(name) !== null || seaDungeonRoom(name) !== null) return true;
   if (regionDungeonRoom(name) !== null || forestRoom(name) !== null) return true;
   if (name.startsWith('isle-')) return isleRoom(name.slice('isle-'.length)) !== null;
   return name.startsWith('node-') && nodeRoom(name.slice('node-'.length)) !== null;

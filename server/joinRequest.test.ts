@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { entranceOf, joinedRoom, roomName, sessionHash } from './joinRequest.ts';
-import { passageRoomName } from './roomNames.ts';
 
 const asked = (path: string) => new Request(`https://rooms.example/${path}`);
 
@@ -21,7 +20,6 @@ test('only a name the rooms open is a room: any other is refused before an objec
     'node-tidewall--elite',
     'isle-7-0123456789abcdef--elite',
     'sea-dungeon-continent-1-crypt-0123abcd',
-    passageRoomName('continent-1', 3, 2),
     'fleet-editor',
     'test-room-launch-1',
     'home-west-1-0123456789abcdef',
@@ -37,6 +35,7 @@ test('only a name the rooms open is a room: any other is refused before an objec
     'isle-zz',
     'sea-dungeon-x',
     'passage-x',
+    'passage-continent-1-w3-z2',
     'node-',
     'fleet',
     'test',

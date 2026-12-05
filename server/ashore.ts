@@ -1,6 +1,6 @@
 /**
- * Who stands ashore, told to the sea. Every room on an island (a node's room, its dungeons' and runs', a passage
- * zone's, a sea island's room and its dungeon's) names its players to every sea (`SEAS`), each with their ship, level,
+ * Who stands ashore, told to the sea. Every room on an island (a node's room, its dungeons' and runs', a sea island's
+ * room and its dungeon's) names its players to every sea (`SEAS`), each with their ship, level,
  * username and guild tag as they have them now, as each one's account is known and every 15 seconds after, with the
  * host's time, as a sea room stops ticking while nobody sails it. The sea keeps each named player's parked ship seen
  * while it lies at that island (a run started at sea keeps it seen wherever it lies), holds a sea island named, and
@@ -9,7 +9,7 @@
  */
 
 import type { Reach } from './arrival.ts';
-import { nodeRoom, passageRoom, seaRoomName, startedAtSea } from './roomNames.ts';
+import { nodeRoom, seaRoomName, startedAtSea } from './roomNames.ts';
 
 /** How often a room names its players again: three times within the 45 s a naming keeps a ship seen. */
 export const ASHORE_EVERY_MS = 15_000;
@@ -21,8 +21,8 @@ const ANSWER_KEPT_MS = 45_000;
 const SEA_APART = 2 ** 30;
 
 /** Where a room stands ashore: the sea rooms it names its players to, its island as its word names it (none for a run
- *  started at sea), and whether its page draws the ships parked there: an island's own ground does, a dungeon, a run
- *  or a passage zone does not, so it is handed none to send. */
+ *  started at sea), and whether its page draws the ships parked there: an island's own ground does, a dungeon or a
+ *  run does not, so it is handed none to send. */
 export interface Place {
   readonly seas: readonly string[];
   readonly island: { readonly continent: string } | { readonly island: number; readonly seed: string } | null;
@@ -34,15 +34,13 @@ export interface Place {
 const SEAS = [seaRoomName(0)];
 
 /** Where the room `name` stands ashore: at the sea island it is on or behind (`isle`), at its node's island (`reach`,
- *  null where unknown) or a passage zone's, or anywhere for a run started at sea; null for a room on no island. */
+ *  null where unknown), or anywhere for a run started at sea; null for a room on no island. */
 export function placeOf(
   name: string,
   reach: Reach | null,
   isle: { readonly id: number; readonly seed: string } | null,
 ): Place | null {
   if (isle) return { seas: SEAS, island: { island: isle.id, seed: isle.seed }, draws: name.startsWith('isle-') };
-  const passage = passageRoom(name);
-  if (passage) return { seas: SEAS, island: { continent: passage.island }, draws: false };
   const node = name.startsWith('node-') ? nodeRoom(name.slice('node-'.length)) : null;
   if (!node) return null;
   if (startedAtSea(name)) return { seas: SEAS, island: null, draws: false };

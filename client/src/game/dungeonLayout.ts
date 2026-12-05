@@ -128,7 +128,7 @@ export interface DungeonLayout {
   /** What a hit breaks, as its room stands it: each its kind (0 a cracked wall, 1 a wooden prop, 2 a pot or an urn, 3 a
    *  barrel, 4 rubble, 5 to 8 a collapse's, 9 a Crossing's lever, 10 its wheel and 11 its flood risen), its box, and a
    *  prop's number among `props`, a collapse's among `collapses` or a Crossing's space's among `spaces`, in the order
-   *  the snapshot's bits name them; none in a passage zone. */
+   *  the snapshot's bits name them. */
   readonly breakables?: readonly (readonly [number, Box] | readonly [number, Box, number])[];
   /** What comes down when struck (crates/dungeon/src/collapses.rs); none from a module older than collapses. */
   readonly collapses?: readonly CollapseLaid[];

@@ -210,7 +210,7 @@ function findGains(before: GearState, after: GearState): Gain[] {
 }
 
 /** Each bounty taken from the day's board between two words of it, under its poster; each Atheric bounty newly held,
- *  under the passages' lamp, in its rarity; and the quest walked acquired from its keeper, under its banner: they go
+ *  under the lamp's icon, in its rarity; and the quest walked acquired from its keeper, under its banner: they go
  *  to the Journal as a piece goes to the inventory. */
 function takenGains(before: GearState, after: GearState): Gain[] {
   const held = new Set((before.bounties ?? []).filter((bounty) => bounty.held).map((bounty) => bounty.place));
@@ -229,14 +229,14 @@ function takenGains(before: GearState, after: GearState): Gain[] {
   const atheric = athericCards(after.athericBounties)
     .filter((card) => !kept.has(card.id))
     .map((card) => gain(`atheric-${card.id}`, card.name, 1, { rarity: ATHERIC, icon: LAMP_SVG, bare: true }));
-  // A quest's find and each piece of one, told as they come, as the cold lantern is in its passages.
+  // A quest's find and each piece of one, told as they come.
   const finds = athericFinds(before.athericBounties, after.athericBounties).map((found) =>
     gain(found.key, found.name, 1, { rarity: ATHERIC, icon: LAMP_SVG, bare: true, words: found.words }),
   );
   return [...quests, ...bounties, ...atheric, ...finds];
 }
 
-/** The Atheric rarity, and the passages' lamp an Atheric bounty is kept at. */
+/** The Atheric rarity, and the lamp's icon an Atheric bounty is told under. */
 const ATHERIC = 4;
 const LAMP_SVG = iconSvg('lamp');
 const CHEST_SVG = markSvg(CHEST_PICTURE.rows, CHEST_PICTURE.colours);

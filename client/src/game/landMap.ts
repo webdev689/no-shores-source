@@ -5,7 +5,7 @@ import resources from '../../../content/gear/resources.json' with { type: 'json'
 import { moduleParts } from '../city/modules.ts';
 import type { Solid } from '../city/plan.ts';
 import { insideRing } from '../editor/placeDrawing.ts';
-import { isGlyph, type KeeperGlyph, type LandGlyph, type MissionGlyph } from '../heldmap/landGlyphs.ts';
+import { isGlyph, type KeeperGlyph, type LandGlyph } from '../heldmap/landGlyphs.ts';
 import { boxPrint, type GroundKind, type LandMark, type LandSheet, type Quad, relief } from '../heldmap/landSheet.ts';
 import { layoutBounds, PATH_WIDTH_M } from '../layout/layouts.ts';
 import { chaikin } from '../nature/ground.ts';
@@ -43,18 +43,15 @@ const SHRUBS: ReadonlySet<string> = new Set([
   'understory',
 ]);
 /** What the table calls each site's glyph, and a stall's whose keeper deals with no one. */
-const SITE_WORDS: Readonly<Record<Exclude<LandGlyph, KeeperGlyph | MissionGlyph | 'resource'>, string>> = {
+const SITE_WORDS: Readonly<Record<Exclude<LandGlyph, KeeperGlyph | 'resource'>, string>> = {
   board: 'The Bounty Board',
   landing: 'Landing',
   event: 'Public event',
   gate: 'Gate',
   door: 'Sealed door',
-  passage: 'Way into the passages',
   dungeon: 'Dungeon',
   foes: 'Foes',
   beacon: 'Beacon',
-  lamp: 'Lamp',
-  litLamp: 'Lit lamp',
 };
 const KEEPER_WORDS: Readonly<Record<string, string>> = { chandler: 'The Chandler' };
 
@@ -71,10 +68,9 @@ type Piece = { readonly quad: Quad; readonly bottom: number; readonly top: numbe
 const BARE_REACH_M = 100;
 
 /** What the room says stands on the land beyond its layout: its dungeons' entrances, each where it stands and its
- *  dungeon's name once heard, and the runs whose sealed doors are the passages' mouths. */
+ *  dungeon's name once heard. */
 export interface LandHeld {
   readonly entrances?: readonly { readonly at: readonly [number, number]; readonly name?: string | undefined }[];
-  readonly mouths?: readonly string[];
 }
 
 /** The sheet of the land `node` stands on: its relief and the heights its pieces stand over read from `heightAt`. */
@@ -259,9 +255,7 @@ export function landSheetOf(
         if (site.kind === 'objective') return [];
         // A beacon is marked where it gives patrol tasks; elsewhere it is a landmark the map keeps quiet.
         if (site.kind === 'beacon' && !node.beacons?.length) return [];
-        // A run's sealed door the passages lead down from is their mouth.
-        const mouth = site.kind === 'door' && site.holds !== undefined && held.mouths?.includes(site.holds);
-        const glyph = mouth ? 'passage' : site.kind;
+        const glyph = site.kind;
         // Its beacons give patrol tasks (`patrolTasks.ts`).
         const word =
           glyph === 'beacon'

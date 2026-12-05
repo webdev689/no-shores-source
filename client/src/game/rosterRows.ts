@@ -1,7 +1,7 @@
 import type { Person, Roster } from '../network/accounts.ts';
 import { ISLANDS } from './hudLaw.ts';
 import { regionDungeonRoom } from '../../../server/roomNames.ts';
-import { nodeOfRoom, passageRoom } from './rooms.ts';
+import { nodeOfRoom } from './rooms.ts';
 
 /**
  * What the Roster's three columns hold, after Destiny 1's: Game (the company, then the players in the same room),
@@ -46,8 +46,6 @@ export const ROWS_LEAST = 6;
 export function placeWords(place: string | null): string {
   if (place === null) return 'Away';
   if (place === 'sea') return 'At sea';
-  const passage = passageRoom(place);
-  if (passage) return ['In the passages', ...(ISLANDS[passage.island] ? [ISLANDS[passage.island]] : [])].join(' · ');
   const region = regionDungeonRoom(place);
   if (region) {
     const tier = ['', 'Elite', 'Abyss'][region.seas] ?? '';

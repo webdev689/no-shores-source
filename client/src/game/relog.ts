@@ -42,10 +42,9 @@ export function placeOf(text: string | null): Resumed | null {
   return { kind: 'social', node: kept.node, ...spot, ...(isAngle(kept.facing) ? { facing: kept.facing } : {}) };
 }
 
-/** The accounts' word as a place to resume at; the rooms stand the player, so the page takes no spot from it. A
- *  passage zone's is none: no room stands one. */
+/** The accounts' word as a place to resume at; the rooms stand the player, so the page takes no spot from it. */
 export function placeHeard(heard: LastPlace | null | undefined): Resumed | null {
-  if (!heard || heard.kind === 'passage') return null;
+  if (!heard) return null;
   return heard.kind === 'sea' ? { kind: 'sea' } : { kind: 'social', node: heard.node, facing: heard.facing };
 }
 

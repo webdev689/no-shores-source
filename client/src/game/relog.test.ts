@@ -176,12 +176,6 @@ test('a join asks its room to stand the player before an entrance, or where they
   );
 });
 
-test('back from the title online, a player the accounts say a passage zone held last goes to Overlook', async () => {
-  const diving = game(true, { kind: 'passage', room: 'passage-continent-1-w2900-z12' });
-  await resume(diving.resuming);
-  assert.deepEqual(diving.went, ['overlook']);
-});
-
 test('the place is kept within a second of changing, and not again while it holds, as a closing page may not keep it', () => {
   mock.timers.enable({ apis: ['setInterval'] });
   const scope = { addEventListener: globalThis.addEventListener, document: globalThis.document };

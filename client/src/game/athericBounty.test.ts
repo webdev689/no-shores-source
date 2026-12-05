@@ -1,14 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { wordsIn } from '../ui/uiForTests.ts';
-import {
-  athericCardNode,
-  athericCards,
-  athericFinds,
-  athericOffered,
-  athericTalkAt,
-  lampCold,
-} from './athericBounty.ts';
+import { athericCardNode, athericCards, athericFinds, athericOffered, athericTalkAt } from './athericBounty.ts';
 
 test('Lanternfall’s bounty held on its third step: two done, the third under way with its count, the last to come', () => {
   const [card] = athericCards([{ id: 'lanternfall', step: 2, count: 37, finished: false }]);
@@ -37,12 +30,6 @@ test('a bounty finished shows every step done; one not held shows no card', () =
   assert.ok(card && wordsIn(athericCardNode(card)).includes('Lanternfall is yours'));
   assert.deepEqual(athericCards([]), []);
   assert.deepEqual(athericCards(undefined), []);
-});
-
-test('no lamp stands cold: Lanternfall’s last step is beaten in Underbough’s forest, no quest’s lights a lamp', () => {
-  const last = [{ id: 'lanternfall', step: 3, count: 0, finished: false }];
-  assert.equal(lampCold(last, 'continent-1', 4), false);
-  assert.equal(lampCold(undefined, 'continent-1', 4), false);
 });
 
 test('a keeper’s quest’s card says who gave it and ticks each piece held; a found one names its find', () => {

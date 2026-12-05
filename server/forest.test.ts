@@ -111,7 +111,7 @@ test('a trip comes into the first block from its hub town, and on or back a bloc
   assert.equal(arrives(block(4), block(2), null, null, trekking(4, 2)), false, 'no way leads two blocks on');
   assert.equal(arrives(block(3), block(2), null, null, trekking(3, 1)), false, 'not the way it came');
   assert.equal(arrives(block(3), block(2, 1, WEEK - 1), null, null, trekking(3, 2)), false, 'another week’s forest');
-  for (const from of ['sea', null, 'node-tidewall', 'passage-continent-1-w2900-z1'])
+  for (const from of ['sea', null, 'node-tidewall', 'passage-continent-1-w2900-z1', 'unknown-room'])
     assert.equal(arrives(block(1), from, null, null, trekking(1, 0)), false, String(from));
   assert.equal(arrives(block(1), HOME, null, null, trekking(1, 0, {}, MINUTE + 7 * 24 * 60)), false, 'week turned');
   assert.equal(arrives(block(1), HOME, null, null, { body: '{}', week: WEEK }), false, 'no trip');
