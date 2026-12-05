@@ -26,10 +26,7 @@ test('a public block full joins its next copy, letting go of the one that turned
   assert.deepEqual(closed, joined.slice(0, 2));
 });
 
-test('a company’s route is its own room alone: full, it is not copied, and every copy full says so', async () => {
-  const route = joins(1);
-  await assert.rejects(joinCopies(`${BLOCK}--run-a1b2c3d4`, route.join, BLOCKS), /Forest full/);
-  assert.equal(route.joined.length, 1);
+test('every copy full says so', async () => {
   await assert.rejects(joinCopies(BLOCK, joins(99).join, BLOCKS), /Forest full/);
 });
 

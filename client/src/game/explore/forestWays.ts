@@ -36,7 +36,7 @@ export const BEFORE_DOOR_M = 1.5;
 
 /** The ask a block's room is opened by, as room-wasm's `open_forest` and the server's host read it. */
 export function blockAsk(hub: string, week: number, depth: number, minute: number): string {
-  return JSON.stringify({ hub, week, depth, route: 'public', minute });
+  return JSON.stringify({ hub, week, depth, minute });
 }
 
 /** The veil's words going into a block: its name and its depth. */

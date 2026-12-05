@@ -1,4 +1,4 @@
-import { weekOf } from '../client/src/game/guild/guildLaw.ts';
+import { weekOf } from '../client/src/game/weekClock.ts';
 import { MISSIONS, mouthOf } from '../client/src/game/missions.ts';
 
 /** The difficulties a voyage sets out at, by the gear crate's numbers. */
@@ -306,10 +306,10 @@ export function passageAsk(name: string, minute: number): { readonly ask: string
 
 /** A block of a hub town's forest's room: its hub town's node id, the week whose forest it is (`gear::clock::week_of`),
  *  its depth (1 the first past the hub town), then `--<copy>` (2 to `FOREST_COPIES`) for a public room opened when the
- *  ones before it were full, or a company's `--run-<instance>`; or the run of the dungeon behind the block's door,
- *  `--dungeon--run-<instance>`, always a company's. Numbers are spelled without leading zeros. */
+ *  ones before it were full; or the run of the dungeon behind the block's door, `--dungeon--run-<instance>`, always a
+ *  company's. Numbers are spelled without leading zeros. */
 const FOREST =
-  /^forest-([a-z][a-z0-9]{0,23})-w([1-9][0-9]{0,5})-d([1-9][0-9]{0,5})(?:--([2-9])|(--dungeon)?--run-([a-z0-9]{8}))?$/;
+  /^forest-([a-z][a-z0-9]{0,23})-w([1-9][0-9]{0,5})-d([1-9][0-9]{0,5})(?:--([2-9])|--dungeon--run-([a-z0-9]{8}))?$/;
 
 /** The most public copies of a block's room, the first among them: the page tries each in turn, and no other copy
  *  opens. The name's pattern spells one digit, so it holds to 9. */
@@ -318,8 +318,8 @@ export const FOREST_COPIES = 9;
 export const FOREST_MOST = 8;
 
 /** A block of a hub town's forest's room by its whole name (`forest-...`): its hub town, week and depth, its copy (1
- *  for the first public room), its company's instance (null for a public room) and whether it is the run of the
- *  block's dungeon; null for any other spelling. */
+ *  for the first public room), and its dungeon's run's instance and whether it is that run (null and false for a
+ *  public room); null for any other spelling. */
 export function forestRoom(name: string | null): {
   readonly hub: string;
   readonly week: number;
@@ -328,7 +328,7 @@ export function forestRoom(name: string | null): {
   readonly run: string | null;
   readonly dungeon: boolean;
 } | null {
-  const [, hub = '', week = '', depth = '', copy, dungeon, run] = FOREST.exec(name ?? '') ?? [];
+  const [, hub = '', week = '', depth = '', copy, run] = FOREST.exec(name ?? '') ?? [];
   if (hub === '') return null;
   const [weekNumber, depthNumber, copyNumber] = [Number(week), Number(depth), copy === undefined ? 1 : Number(copy)];
   return {
@@ -337,14 +337,13 @@ export function forestRoom(name: string | null): {
     depth: depthNumber,
     copy: copyNumber,
     run: run ?? null,
-    dungeon: dungeon !== undefined,
+    dungeon: run !== undefined,
   };
 }
 
-/** A block's room's name: the first public room, a later copy, or a company's by its instance. */
-export function forestRoomName(hub: string, week: number, depth: number, after: number | string = 1): string {
-  const ending = typeof after === 'string' ? `--run-${after}` : after > 1 ? `--${after}` : '';
-  return `forest-${hub}-w${week}-d${depth}${ending}`;
+/** A block's room's name: the first public room, or a later copy. */
+export function forestRoomName(hub: string, week: number, depth: number, copy = 1): string {
+  return `forest-${hub}-w${week}-d${depth}${copy > 1 ? `--${copy}` : ''}`;
 }
 
 /** The name of the dungeon behind a block's door before its run's instance: a run of it is `<this>--run-<instance>`. */
@@ -360,9 +359,8 @@ export function forestAsk(name: string, minute: number): { readonly ask: string 
   const week = weekOf(minute * 60_000);
   if (named.week === week - 1) return { why: 'The forest has changed' };
   if (named.week !== week) return { why: "That week's forest is gone." };
-  const route = named.run === null ? 'public' : 'company';
   const { hub, depth, dungeon } = named;
-  return { ask: JSON.stringify({ hub, week: named.week, depth, route, minute, ...(dungeon ? { dungeon } : {}) }) };
+  return { ask: JSON.stringify({ hub, week: named.week, depth, minute, ...(dungeon ? { dungeon } : {}) }) };
 }
 
 /** The ask `open_breach` opens a Breach's run from, by its name and the Unix minute it opens: its gate's zone and its
@@ -418,11 +416,11 @@ export const TEST_GROUND = 'test-';
 export const RUN_MOST = 4;
 export const BREACH_MOST = 8;
 
-/** The most accounts a run holds: a Breach's eight (and its test's zone copy's) and a company's block of a forest's,
- *  any other's four, a block's dungeon's run as a sea island's. */
+/** The most accounts a run holds: a Breach's eight (and its test's zone copy's), any other's four, a block's
+ *  dungeon's run as a sea island's. */
 export function runMost(room: string): number {
   const zoneCopy = testRoom(room) && nodeRoom(room.slice('node-'.length))?.run === null;
-  return breachRun(room) === null && !zoneCopy && forestRoom(room)?.dungeon !== false ? RUN_MOST : BREACH_MOST;
+  return breachRun(room) === null && !zoneCopy ? RUN_MOST : BREACH_MOST;
 }
 
 /** The most sockets a room holds: a guard against one client opening sockets without end, since every snapshot
