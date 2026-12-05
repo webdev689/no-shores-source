@@ -100,7 +100,7 @@ fn the_rooms_numbers_are_written_for_the_page() {
         "dropTicks": crate::drops::DROP_TICKS,
         "nodeReach": crate::asks::NODE_REACH,
         "gatherTicks": [crate::gather::FELL.least_ticks, crate::gather::MINE.least_ticks, crate::gather::REAP.least_ticks],
-        "gatherStirM": crate::asks::HOLD_STIR_M,
+        "holdStirM": crate::asks::HOLD_STIR_M,
         "chestOffWallM": crate::finds::OFF_WALL_M,
         "chestHalfDeepM": crate::finds::CHEST_HALF_DEEP_M,
         "chestReach": crate::find_holds::CHEST_REACH,

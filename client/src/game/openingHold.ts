@@ -4,7 +4,7 @@
 // The room judges it all; this only shows how far it has been held, and sounds the hold's build-up as the menus'
 // holds do.
 import { ASKS, type GearAsk, type GearState } from '../network/gearMessages.ts';
-import { GATHER_STIR_M, type HeldUse } from './footGear.ts';
+import { HOLD_STIR_M, type HeldUse } from './footGear.ts';
 import { charge } from './uiSounds.ts';
 
 /** Where the body stands and its health, as a gather reads them each frame. */
@@ -30,7 +30,7 @@ function stands(gear: GearState, use: HeldUse): boolean {
   return finds.some((find) => find.number === use.index);
 }
 
-export class GatherHold {
+export class OpeningHold {
   private held: Held | null = null;
   /** The frames' clock as last read, and what stops the hold's sound. */
   private now = 0;
@@ -73,7 +73,7 @@ export class GatherHold {
     if (!held) return null;
     const share = (now - held.since) / held.use.seconds;
     const { at, health } = this.holder();
-    const stirred = Math.hypot(at[0] - held.at[0], at[1] - held.at[1]) > GATHER_STIR_M;
+    const stirred = Math.hypot(at[0] - held.at[0], at[1] - held.at[1]) > HOLD_STIR_M;
     const refused = gear !== null && gear.answered !== held.answered && gear.answer !== 0;
     const standing = held.use.stands?.() ?? (gear !== null && stands(gear, held.use));
     if (refused || !standing || share > 1.5) {
@@ -96,7 +96,7 @@ export function footHold(
     readonly fight: { askGear(asked: GearAsk): void; readonly own: { readonly health: number } | null };
     readonly body: { readonly x: number; readonly y: number };
   },
-): GatherHold {
+): OpeningHold {
   const letGo = () => now().fight.askGear({ kind: ASKS.stopGather });
-  return new GatherHold(letGo, () => ({ at: [now().body.x, now().body.y], health: now().fight.own?.health ?? 0 }));
+  return new OpeningHold(letGo, () => ({ at: [now().body.x, now().body.y], health: now().fight.own?.health ?? 0 }));
 }

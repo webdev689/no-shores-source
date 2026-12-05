@@ -94,7 +94,7 @@ export function lineDeed(view: ActView): { readonly words: string; readonly held
 
 /** A node of water within reach of `feet` that the player may still fish, as the room finds the first: its foot (its
  *  water) on their level with nothing solid between but the water's own (`reach.ts`). */
-export function pondAt(feet: Point, nodes: readonly GearNode[], full: readonly number[]): GearNode | null {
+export function waterNodeAt(feet: Point, nodes: readonly GearNode[], full: readonly number[]): GearNode | null {
   const near = (node: GearNode) =>
     Math.hypot(node.x - feet[0], node.y - feet[1]) <= NODE_REACH_M && reachesStanding(feet, [node.x, node.y, node.z]);
   return nodes.find((node) => node.skill === FISHING && near(node) && !full.includes(node.index)) ?? null;
@@ -215,7 +215,7 @@ export class FootFishing implements Angling {
     const nodes = here.gear?.nodes ?? [];
     if (nodes !== this.nodes) for (const node of nodes) if (node.skill === FISHING) this.ponds.set(node.index, node);
     this.nodes = nodes;
-    const pond = free(here) ? pondAt(here.feet, this.nodes, here.gear?.full ?? []) : null;
+    const pond = free(here) ? waterNodeAt(here.feet, this.nodes, here.gear?.full ?? []) : null;
     this.pond = pond;
     if (!this.line.out) this.castFrom = here.feet;
     const act = this.line.act;

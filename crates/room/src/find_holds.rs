@@ -5,7 +5,7 @@
 //! their account however often they rejoin, and pays them what it holds (`gear::finds`): a Vestige poured out of a
 //! chest as its lid opens, or thrown out of a container to their feet as a kill's drops are.
 
-use crate::asks::{GATHER_GRACE_TICKS, GATHER_STIR_M, MOUNTED, OUT_OF_REACH};
+use crate::asks::{GATHER_GRACE_TICKS, HOLD_STIR_M, MOUNTED, OUT_OF_REACH};
 use crate::finds::{Holder, Standing};
 use crate::{PlayerId, Room};
 use gear::finds::Find;
@@ -96,7 +96,7 @@ impl Room {
             let stirred = libm::hypot(fighter.body.x - opening.at[0], fighter.body.y - opening.at[1]);
             let broken = self.find_refused(player, opening.number).is_some() || fighter.health < opening.health;
             let left = (opening.since + held).saturating_sub(self.clock);
-            let ended = opening.let_go || stirred > GATHER_STIR_M;
+            let ended = opening.let_go || stirred > HOLD_STIR_M;
             let done = !broken && (left == 0 || (ended && left <= GATHER_GRACE_TICKS));
             if !(broken || ended || done) {
                 self.finds.opening.insert(player, Opening { health: fighter.health, ..opening });

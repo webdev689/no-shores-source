@@ -9,7 +9,15 @@ import angler from '../../../../content/fishing/angler.json' with { type: 'json'
 import { ACT_NUMBERS, type FishingRules } from '../../rules/fishingRules.ts';
 import type { Use } from '../footGear.ts';
 import { CAST, REEL, STRIKE } from './fishWords.ts';
-import { type AnglerHere, FootFishing, LINE_SOUNDS, ROD_HELD, ROD_PUT_AWAY, lineDeed, pondAt } from './footFishing.ts';
+import {
+  type AnglerHere,
+  FootFishing,
+  LINE_SOUNDS,
+  ROD_HELD,
+  ROD_PUT_AWAY,
+  lineDeed,
+  waterNodeAt,
+} from './footFishing.ts';
 import { actView } from './fishAct.ts';
 import { rodTip } from '../../firstperson/rodFrames.ts';
 
@@ -57,8 +65,8 @@ test('E offers a cast at a node of water within reach, never past a fuller one o
   const fishing = new FootFishing(RULES);
   const offered = fishing.frame(HERE, null);
   assert.deepEqual([offered?.words, offered?.holds, offered?.at], [CAST, true, [2, 0]]);
-  assert.equal(pondAt([0, 0, 0], [POND, ORE], [2]), null, 'a bag full for it');
-  assert.equal(pondAt([9, 0, 0], [POND], []), null, 'out of reach');
+  assert.equal(waterNodeAt([0, 0, 0], [POND, ORE], [2]), null, 'a bag full for it');
+  assert.equal(waterNodeAt([9, 0, 0], [POND], []), null, 'out of reach');
   const other: Use = { words: 'Gather', run: () => undefined };
   assert.equal(fishing.frame(HERE, other), other, 'anything else within reach comes first');
   assert.equal(fishing.frame({ ...HERE, mounted: true }, null), null, 'not riding');

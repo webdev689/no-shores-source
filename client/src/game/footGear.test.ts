@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { capOn } from './phoneRig.test.ts';
 import { ASKS, type GearAsk, type GearState } from '../network/gearMessages.ts';
 import {
-  GATHER_STIR_M,
+  HOLD_STIR_M,
   LORE_REACH_M,
   NODE_REACH_M,
   STORY_BEHIND_ON_FOOT,
@@ -139,13 +139,13 @@ test("the page's reach and hold are the room's", async () => {
     builtFile(new URL('../../../target/protocol/room-numbers.json', import.meta.url)),
     'utf8',
   );
-  const room = JSON.parse(written) as Record<'nodeReach' | 'gatherStirM', number> & { gatherTicks: number[] };
+  const room = JSON.parse(written) as Record<'nodeReach' | 'holdStirM', number> & { gatherTicks: number[] };
   assert.equal(room.nodeReach, NODE_REACH_M);
   const least = [leastSeconds('forestry', 0), leastSeconds('quarrying', 0), leastSeconds('gathering', PATCH.plants)];
   room.gatherTicks.forEach((ticks, skill) =>
     assert.ok(Math.abs(ticks / 60 - (least[skill] ?? 0)) < 1e-9, "a felling, a quarrying and a patch's reaping, least"),
   );
-  assert.equal(room.gatherStirM, GATHER_STIR_M);
+  assert.equal(room.holdStirM, HOLD_STIR_M);
 });
 
 test("Shape's offer is within a counter's reach of his week's spot, marked there, and gone with him", () => {
