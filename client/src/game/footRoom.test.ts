@@ -31,7 +31,7 @@ test("another player's work is shown by its skill's move where the forge draws i
   const drawn = new Set(['fell', 'angle']);
   const forge = { drawsWhole: (_dress: unknown, anim: string) => drawn.has(anim), frames: () => 8 } as unknown as Cards;
   const dress = plainDress('human', 0.6);
-  assert.deepEqual(otherWorking(0, 0, dress, forge), { move: 'fell', frame: 0, prop: 'prop_woodaxe' }, 'felling');
+  assert.deepEqual(otherWorking(0, 0, dress, forge), { move: 'fell', frame: 0 }, 'felling');
   assert.equal(otherWorking(0, SWING_S / 2, dress, forge)?.frame, 4, 'half a swing on');
   assert.equal(otherWorking(0, SWING_S + 0.1, dress, forge)?.frame, 0, 'at rest till the next blow');
   assert.equal(otherWorking(1, 0, dress, forge), null, 'a move the forge does not draw yet: none');

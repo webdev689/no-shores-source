@@ -12,16 +12,13 @@ export type SwungSkill = Exclude<LifeSkill, 'fishing'>;
 /** The line's states, in the order the forge draws a frame for each (angling.py `KEYS`). */
 export const ROD_PHASES = ['idle', 'wind', 'fly', 'wait', 'tug', 'haul'] as const;
 export type RodPhase = (typeof ROD_PHASES)[number];
-/** The states in which a fish bows the rod (angling.py `BOWED`). */
-const BOWED: readonly RodPhase[] = ['tug', 'haul'];
 
-/** Each skill's move (tools/forge/tools/sprite-forge: felling.py, quarrying.py, reaping.py, angling.py) and the prop
- *  layer its tool is drawn as. */
-export const SKILL_MOVES: Readonly<Record<LifeSkill, { readonly move: string; readonly prop: string }>> = {
-  forestry: { move: 'fell', prop: 'prop_woodaxe' },
-  quarrying: { move: 'quarry', prop: 'prop_pickaxe' },
-  gathering: { move: 'reap', prop: 'prop_sickle' },
-  fishing: { move: 'angle', prop: 'prop_rod' },
+/** Each skill's move (tools/forge/tools/sprite-forge: felling.py, quarrying.py, reaping.py, angling.py). */
+export const SKILL_MOVES: Readonly<Record<LifeSkill, { readonly move: string }>> = {
+  forestry: { move: 'fell' },
+  quarrying: { move: 'quarry' },
+  gathering: { move: 'reap' },
+  fishing: { move: 'angle' },
 };
 /** The seconds from one blow of each swung tool to the next on another's figure: the room tells only that the work
  *  goes on, not each blow. */
@@ -45,21 +42,20 @@ export interface ForgeMoves {
 export interface SkillShown {
   readonly move: string;
   readonly frame: number;
-  readonly prop: string;
 }
 
-/** The move, frame and tool a figure shows working; null where the forge does not draw the move whole for it. */
+/** The move and frame a figure shows working; null where the forge does not draw the move whole for it. */
 export function skillMove(working: Working, forge: ForgeMoves): SkillShown | null {
-  const { move, prop } = SKILL_MOVES[working.skill];
+  const { move } = SKILL_MOVES[working.skill];
   if (!forge.drawsWhole(move)) return null;
   const frames = forge.frames(move);
   if (working.skill === 'fishing') {
     const frame = Math.min(frames - 1, ROD_PHASES.indexOf(working.phase));
-    return { move, frame, prop: BOWED.includes(working.phase) ? 'prop_rod_bent' : prop };
+    return { move, frame };
   }
   const into = working.seconds % SWING_SECONDS[working.skill];
   const swing = into < SWUNG_S[working.skill] ? into / SWUNG_S[working.skill] : 0;
-  return { move, frame: Math.min(frames - 1, Math.floor(swing * frames)), prop };
+  return { move, frame: Math.min(frames - 1, Math.floor(swing * frames)) };
 }
 
 /** What another's figure working `skill` sounds as its work goes from `before` to `now` seconds: each swing as it
