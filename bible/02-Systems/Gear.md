@@ -319,7 +319,8 @@ number is one of [[Gear as Claude Shapes It]]; the traits that work on Grace are
   dungeon's chest and its vault's hold less of it than the open land's, so a dungeon run again is no easy farm of it
   ([[A Character Carries 999 of Each Material, and Dungeons Give Half the Island's Resource]]). A harder voyage raises
   the Aurem and the chances of a Vestige and an item by its reward, as a kill's. None pays XP or Essence. It is of the
-  island's band's middle, raised by the room's seas, and a full stock takes none of the resource while the rest is paid
+  place's levels' middle (a forest block's or its dungeon's depth's, a sea isle's own, else the island's band), raised
+  by the room's seas, and a full stock takes none of the resource while the rest is paid
   ([[Chests and Searchable Containers as Claude Builds Them]]). A chest's Vestige is poured out of it ("Drops", below);
   a container's is thrown to the searcher's feet.
 - **Asks.** Wearing, taking off, buying and choosing nodes, dismantling, identifying, feeding Fruit, and the vault;

@@ -303,3 +303,10 @@ fn a_wreck_is_never_scavenged_through_a_post_nor_from_a_storey_up() {
     room.set_fighter(player, there);
     assert_eq!(scavenged(&mut room, player, 0), 0, "in the open, beside it");
 }
+
+#[test]
+fn a_coves_finds_stand_at_the_middle_of_its_own_levels_as_its_wrecks_salvage_does() {
+    let cove = Room::island(&plan(Kind::Cove), AT, Some(GREY_TITHE), Some((5, 9)), None);
+    assert_eq!(cove.island, None, "a cove sets no island");
+    assert_eq!(cove.find_level(), cove.difficulty.raise(7));
+}

@@ -1,7 +1,7 @@
 //! A dive into an island's passages that a kept character holds: the game has no passages, so nothing goes on with
 //! the dive, ends it or pays it. Read, its haul is paid to the character once, as a haul taken home from a lit lamp
 //! is paid (items found as themselves kept, Vestiges kept, materials added), and the dive is let go. A cold lantern
-//! in it holds nothing: Lanternfall is found in Underbough's forest.
+//! in it is held as found: its quest at its first step, where the character holds it not and has not finished it.
 
 use crate::character::{Character, Stuff, Vestige};
 use crate::item::Item;
@@ -16,6 +16,8 @@ pub(crate) struct Haul {
     vestiges: Vec<Vestige>,
     items: Vec<Item>,
     materials: Option<Materials>,
+    /// The Atheric quest whose find the dive carried, by its id (Lanternfall's cold lantern).
+    lantern: Option<String>,
 }
 
 /// Takes a kept dive out of a character's JSON, with the lamps and finds its day and week kept of the passages, so
@@ -39,6 +41,9 @@ pub(crate) fn take(kept: &mut serde_json::Value) -> Haul {
 impl Haul {
     /// Pays the haul to the character read, its items made whole as the character's own are (`Item::kept`).
     pub(crate) fn pay(self, character: &mut Character, resources: usize) {
+        if let Some(quest) = self.lantern {
+            character.take_found(&crate::atheric_bounty::Found { quest, piece: None });
+        }
         for item in self.items {
             let level = item.level;
             let item = item.kept(0, resources);

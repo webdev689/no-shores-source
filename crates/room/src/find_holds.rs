@@ -154,13 +154,22 @@ impl Room {
         }
     }
 
-    /// The level a room's finds are of: its island's band's middle, else its garrison's highest, raised by its seas
-    /// as its foes are, and by its tier in a run whose foes stand as laid; at least 1.
+    /// The level a room's finds are of: the middle of a forest block's or its dungeon's depth's levels, else of a sea
+    /// isle's own levels, else of its island's band, else its garrison's highest; raised by its seas as its foes are,
+    /// and by its tier in a run whose foes stand as laid; at least 1.
     pub(crate) fn find_level(&self) -> u8 {
-        let band = self.island.and_then(gear::world::island_levels);
-        let middle = band.map(|(low, high)| low + high.saturating_sub(low) / 2);
+        use crate::forest_room::Forest;
+        let middle = |(low, high): (u8, u8)| low + high.saturating_sub(low) / 2;
+        let forest = match self.forest.as_ref() {
+            Some(Forest::Block(block)) => crate::forest_dead::forest_levels(&block.hub, block.depth),
+            Some(Forest::Dungeon { hub, depth, .. }) => crate::forest_dead::forest_levels(hub, *depth),
+            Some(Forest::Ride { .. }) | None => None,
+        };
+        let band = forest
+            .or_else(|| self.isle.as_ref().and_then(|isle| isle.levels))
+            .or_else(|| self.island.and_then(gear::world::island_levels));
         let garrisoned = self.garrison.iter().filter_map(|post| post.girds.first()).map(|&(level, _)| level).max();
-        let level = middle.or(garrisoned).unwrap_or(1);
+        let level = band.map(middle).or(garrisoned).unwrap_or(1);
         let as_laid = self.run.as_ref().is_some_and(|run| run.as_laid && run.foes_at.is_none());
         if as_laid { self.difficulty.raise(level).max(1) } else { self.at_seas(level).max(1) }
     }
