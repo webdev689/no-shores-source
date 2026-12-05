@@ -1,9 +1,10 @@
 // The keepers' marks, drawn pixel by pixel as the Arts' emblems are: each keeper's sign in brass in a diamond, as
 // Destiny marks a vendor beside their name (an eye for the Mage, a shield for the Armorsmith, a sword for the
 // Weaponsmith, a needle and thread for the Tailor, a horseshoe for the Tack, an anchor for the Harbourmaster, a sealed
-// letter for the Postmaster, a chair for the Cabinetmaker, and for Shape a shape that is no shape); the bounty board's
-// gold "!", as Destiny marks a bounty; and the glyph of Shapes, the currency only he takes. A faction's mark is its
-// emblem (npcScreen.ts). The same marks bob over the keepers and the board in the world (overheadMarks.ts).
+// letter for the Postmaster, a chair for the Cabinetmaker, a hook for the Angler, and for Shape a shape that is no
+// shape); the bounty board's gold "!", as Destiny marks a bounty; and the glyph of Shapes, the currency only he takes.
+// A faction's mark is its emblem (npcScreen.ts). The same marks bob over the keepers and the board in the world
+// (overheadMarks.ts).
 
 import type { PixelPicture } from '../../combat/dropPictures.ts';
 
@@ -29,6 +30,20 @@ const SIGNS: Readonly<Record<string, readonly string[]>> = {
     '.d.......d.',
     '.ddddddddd.',
     '...........',
+  ],
+  // The Angler's hook: its eye, its shank, its bend and its barbed point.
+  angler: [
+    '.....cc....',
+    '....c..c...',
+    '.....cc....',
+    '......d....',
+    '......d....',
+    '......d....',
+    '......d....',
+    '.d....d....',
+    '.dd...d....',
+    '..dd.dd....',
+    '...ddd.....',
   ],
   cabinetmaker: [
     '...........',
