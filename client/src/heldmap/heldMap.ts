@@ -29,7 +29,7 @@ import {
 } from './heldMapLaw.ts';
 import { askLines, MapAsk, type HoverSaid, type WaterJudge } from './heldMapAsk.ts';
 import { type Painted, SeaLettering } from './seaLettering.ts';
-import { heldCardNode } from './heldMapCard.ts';
+import { courseWords, heldCardNode } from './heldMapCard.ts';
 import { litCoins } from './landHeld.ts';
 import { Kept, layoutKey } from './heldMapKept.ts';
 import {
@@ -579,7 +579,7 @@ export class HeldMap {
     // A pick kept from an earlier voyage, or another character's, falls to the hardest tier open to this one.
     this.picked = seasChoices(this.picked, this.shut).picked;
     const ok = choice.course.ok;
-    const words = ok ? `Set a course for ${choice.name}` : choice.course.why;
+    const words = courseWords(choice.name, choice.course);
     const sail = [this.ask.asking ? 'Travel' : 'Set sail', this.sailKey()].filter(Boolean).join('  ');
     const card = { words, ok, picked: this.picked, shut: this.shut, lift: shown.lift, at: foot, sail };
     return heldCardNode(

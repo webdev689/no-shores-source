@@ -5,7 +5,9 @@ import { button } from '../ui/controls.ts';
 import type { Drawing, Node } from '../ui/node.ts';
 import { colourOf } from '../ui/quads.ts';
 import type { Interface } from '../ui/ui.ts';
+import { inSentence } from '../inSentence.ts';
 import type { Difficulty } from './heldMap.ts';
+import type { Course } from './heldMapScene.ts';
 import { seasChoices } from './heldMapLaw.ts';
 
 const DIFFICULTY_WORDS: readonly (readonly [Difficulty, string, string])[] = [
@@ -31,6 +33,11 @@ const cardGround: Drawing = (renderer, box, scale, clip, fade) => {
   ])
     renderer.quads.add(edge, gold, clip);
 };
+
+/** The card's words for a course to the place named `name`: "Set a course for" it, the place's name as it stands
+ *  mid-sentence, where it can be sailed; else why not. */
+export const courseWords = (name: string, course: Course): string =>
+  course.ok ? `Set a course for ${inSentence(name)}` : course.why;
 
 /** What the card shows: its words, whether the course can be sailed, the seas picked and why each is shut (by tier,
  *  null where open), how far up the map stands, where the card's foot stands on the screen, and the sail's words. */
