@@ -36,13 +36,14 @@ pub fn forest_quest_of<'built>(
 
 /// The forest's asks' numbers: set out from the hub town's ride's end; go on by a block's way on; go back by its way
 /// in; go home by it; go into its dungeon by its door; read the note beside a block's body, by its place among the
-/// block's dead in `node`.
+/// block's dead in `node`; turn back at the hub town's Pathway Gate.
 pub const FOREST_SET_OUT: u8 = 106;
 pub const FOREST_GO_ON: u8 = 107;
 pub const FOREST_GO_BACK: u8 = 108;
 pub const FOREST_GO_HOME: u8 = 109;
 pub const FOREST_DUNGEON: u8 = 111;
 pub const FOREST_READ: u8 = 113;
+pub const FOREST_TURN_BACK: u8 = 114;
 
 /// An ask of the forest as a browser wrote it; none for any other kind.
 #[must_use]
@@ -53,6 +54,7 @@ pub fn asked_of(ask: &messages::Ask<'_>) -> Option<Asked> {
         FOREST_GO_BACK => ForestAsk::GoBack,
         FOREST_GO_HOME => ForestAsk::GoHome,
         FOREST_DUNGEON => ForestAsk::EnterDungeon,
+        FOREST_TURN_BACK => ForestAsk::TurnBack,
         FOREST_READ => return Some(Asked::ReadNote { dead: ask.node() }),
         _ => return None,
     }))
@@ -67,6 +69,7 @@ pub fn ask_args(ask: ForestAsk, args: messages::AskArgs<'_>) -> messages::AskArg
         ForestAsk::GoBack => FOREST_GO_BACK,
         ForestAsk::GoHome => FOREST_GO_HOME,
         ForestAsk::EnterDungeon => FOREST_DUNGEON,
+        ForestAsk::TurnBack => FOREST_TURN_BACK,
     };
     messages::AskArgs { kind, ..args }
 }
@@ -78,7 +81,14 @@ mod tests {
 
     #[test]
     fn every_ask_of_the_forest_crosses_as_it_was_asked() {
-        let asks = [ForestAsk::SetOut, ForestAsk::GoOn, ForestAsk::GoBack, ForestAsk::GoHome, ForestAsk::EnterDungeon];
+        let asks = [
+            ForestAsk::SetOut,
+            ForestAsk::GoOn,
+            ForestAsk::GoBack,
+            ForestAsk::GoHome,
+            ForestAsk::EnterDungeon,
+            ForestAsk::TurnBack,
+        ];
         for ask in asks {
             let mut builder = FlatBufferBuilder::new();
             let written = messages::Ask::create(&mut builder, &ask_args(ask, messages::AskArgs::default()));

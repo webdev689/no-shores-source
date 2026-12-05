@@ -739,3 +739,12 @@ test('the player hears their own weapon put away as an Anima takes the hands, an
     ['weapon.sheathe', 'weapon.draw'],
   );
 });
+
+test('leaving a place fades out every voice still sounding there, a fight’s and one heard where it happened', () => {
+  const { output, play, played } = fakeSound();
+  const sounds = new WorldSounds(() => output, play);
+  sounds.frame({ ...frameOf({ events: [hit()] }), heard: [{ cue: 'story.crash', at: [1, 3, 2] }] });
+  assert.ok(played.length >= 2, 'a fight’s and the crash');
+  sounds.leave();
+  assert.deepEqual(gaveWay(played), played, 'each faded and stopped a few hundredths of a second on');
+});

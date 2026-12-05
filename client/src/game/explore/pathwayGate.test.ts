@@ -7,7 +7,7 @@ import { BEFORE_DOOR_M } from '../entrances.ts';
 import { mouthOf } from '../missions.ts';
 import { QUESTS } from '../quests/questBook.ts';
 import type { NodeInfo } from '../worldData.ts';
-import { type GateGame, PathwayGate, hunted, missionsWaiting, underGate, walkedOut } from './pathwayGate.ts';
+import { type GateGame, PathwayGate, gateWords, hunted, missionsWaiting, underGate, walkedOut } from './pathwayGate.ts';
 
 /** Underbough's gate: its arch's middle, the town lying due west of it. */
 const GATE = [150, 12, -Math.PI / 2] as const;
@@ -94,13 +94,16 @@ function gateOn(task: string | null, house?: QuestState) {
     at: [140, 12] as readonly [number, number],
     ...{ hunted: false, covered: false },
   };
-  const [entered, rests] = [[] as [number, string][], [] as boolean[]];
+  const [entered, rests, went] = [[] as [number, string][], [] as boolean[], [] as ('explore' | 'back')[]];
+  const forest = { laid: true };
   const gate = new PathwayGate({
     foot: () => state.foot,
     at: () => state.at,
     hunted: () => state.hunted,
     covered: () => state.covered,
     enter: (number, name) => void entered.push([number, name]),
+    explore: () => (went.push('explore'), forest.laid),
+    turnBack: () => void went.push('back'),
     rest: (resting) => void rests.push(resting),
   });
   const walk = (...points: (readonly [number, number])[]) => {
@@ -110,7 +113,7 @@ function gateOn(task: string | null, house?: QuestState) {
     }
   };
   gate.look();
-  return { gate, state, walk, entered, rests };
+  return { gate, state, walk, entered, rests, went, forest };
 }
 
 /** The ids of the missions the gate asks after. */
@@ -129,24 +132,42 @@ test('walking out through the gate with a mission waiting asks it; Begin goes in
   assert.equal(rests.at(-1), false);
 });
 
-test('riding on puts the question away and the ride is walked on; back through the gate it asks again', () => {
-  const { gate, walk, entered } = gateOn('the-way-down');
+test('Turn back has the room stand the player back in the town; out through the gate again, it asks again', () => {
+  const { gate, walk, entered, went } = gateOn('the-way-down');
   walk([151, 12]);
   assert.ok(gate.asking);
-  gate.answer(null);
-  walk([160, 12], [400, 12]);
-  assert.equal(gate.asking, null, 'asked once a way through');
-  walk([145, 12], [152, 12]);
+  gate.answer('back');
+  assert.deepEqual(went, ['back']);
+  walk([148.5, 12]);
+  assert.equal(gate.asking, null, 'stood back under the arch, nothing asked');
+  walk([152, 12]);
   assert.deepEqual(asked(gate), ['mission-1'], 'asked again walking out again');
   assert.deepEqual(entered, [], 'nothing begun');
 });
 
-test('with no mission waiting the gate opens nothing', () => {
+test('with no mission waiting the gate asks to explore the forest or turn back', () => {
   for (const task of ['hear-the-stranger-again', null]) {
-    const { gate, walk } = gateOn(task);
+    const { gate, walk, went } = gateOn(task);
     walk([151, 12]);
-    assert.equal(gate.asking, null, `${task}`);
+    assert.deepEqual(asked(gate), [], `${task}: asked`);
+    gate.answer('explore');
+    assert.deepEqual(went, ['explore'], `${task}: set out into the forest`);
   }
+  const { gate, walk, went, forest } = gateOn(null);
+  forest.laid = false;
+  walk([151, 12]);
+  gate.answer('explore');
+  assert.deepEqual(went, ['explore', 'back'], 'the forest not laid yet: turned back, not left out on the ride');
+});
+
+test('the gate’s words: Explore on Enter with none waiting, beside Begin with one, after the house’s with two', () => {
+  const [one, two] = [{ name: 'Under the Downs' }, { name: "The Foreman's Dig" }];
+  assert.deepEqual(gateWords([]), {
+    ...{ title: 'Explore the forest?', line: 'Or turn back into the town.' },
+    ...{ no: 'Turn back', yes: 'Explore' },
+  });
+  assert.deepEqual(gateWords([one]).also, ['Explore']);
+  assert.deepEqual(gateWords([one, two]).also, ["Begin the Foreman's Dig", 'Explore']);
 });
 
 test('nothing is asked mid-fight with the guards, nor while foes hunt the player; once they are met, it is', () => {
@@ -163,9 +184,9 @@ test('nothing is asked mid-fight with the guards, nor while foes hunt the player
     gear.story = onTask(quest, next);
     guards.walk([158, 14]);
     assert.deepEqual(asked(guards.gate), [mission], `${next}: asked where the guards fell, with no step back in`);
-    guards.gate.answer(null);
+    guards.gate.answer('back');
     guards.walk([159, 14]);
-    assert.equal(guards.gate.asking, null, 'ridden on, not asked again standing there');
+    assert.equal(guards.gate.asking, null, 'turned back, not asked again standing there');
   }
   // The step changing while another foe still hunts the player there: asked once the hunt ends.
   const hunting = gateOn(null);
@@ -212,9 +233,10 @@ test('with the story’s mission and the house’s both waiting, either is begun
   const root = () => gate.layer(ui) ?? { id: 'none' };
   step(root);
   const card = gate.layer(ui);
-  assert.match(card?.label ?? '', /^Begin a mission\? Or ride on into the forest\.$/);
-  assert.equal(byId(card ?? { id: 'none' }, 'foot:gate-also')?.label, "Begin the Foreman's Dig");
-  const box = ui.boxOf('foot:gate-also');
+  assert.match(card?.label ?? '', /^Begin a mission\? Or explore the forest, or turn back\.$/);
+  assert.equal(byId(card ?? { id: 'none' }, 'foot:gate-also-0')?.label, "Begin the Foreman's Dig");
+  assert.equal(byId(card ?? { id: 'none' }, 'foot:gate-also-1')?.label, 'Explore');
+  const box = ui.boxOf('foot:gate-also-0');
   assert.ok(box);
   const spot = { x: box.x + 4, y: box.y + 4 };
   step(root, [
@@ -254,16 +276,16 @@ test('a menu over the question has the keys and Escape; the question stands unde
   assert.equal(rests.at(-1), true, 'the question takes them again');
 });
 
-test('the question is drawn as the dock’s, its Begin and Ride on pressed, and put away off the town', () => {
-  const { gate, walk, state, entered } = gateOn('the-way-down');
+test('the question is drawn as the dock’s, its Begin and Explore pressed, and put away off the town', () => {
+  const { gate, walk, state, entered, went } = gateOn('the-way-down');
   walk([151, 12]);
   const { ui, step } = fakeInterface(1280, 720);
   const root = () => gate.layer(ui) ?? { id: 'none' };
   step(root);
   const card = gate.layer(ui);
   assert.equal(card?.id, 'foot:gate');
-  assert.match(card?.label ?? '', /^Begin Under the Downs\? Or ride on into the forest\.$/);
-  assert.equal(byId(card ?? { id: 'none' }, 'foot:gate-no')?.label, 'Ride on  Esc');
+  assert.match(card?.label ?? '', /^Begin Under the Downs\? Or explore the forest, or turn back\.$/);
+  assert.equal(byId(card ?? { id: 'none' }, 'foot:gate-no')?.label, 'Turn back  Esc');
   const box = ui.boxOf('foot:gate-yes');
   assert.ok(box);
   const spot = { x: box.x + 4, y: box.y + 4 };
@@ -274,15 +296,27 @@ test('the question is drawn as the dock’s, its Begin and Ride on pressed, and 
   ]);
   assert.equal(entered.length, 1, 'Begin pressed');
   walk([145, 12], [151, 12]);
+  step(root);
+  const explore = ui.boxOf('foot:gate-also-0');
+  assert.ok(explore);
+  const there = { x: explore.x + 4, y: explore.y + 4 };
+  step(root, [
+    { kind: 'pointer', ...there },
+    { kind: 'down', ...there, button: 0 },
+    { kind: 'up', ...there, button: 0 },
+  ]);
+  assert.deepEqual(went, ['explore'], 'Explore pressed');
+  walk([145, 12], [151, 12]);
   assert.ok(gate.asking);
   state.foot = null;
   gate.look();
   assert.equal(gate.asking, null, 'at sea, nothing asked');
+  assert.deepEqual(went, ['explore'], 'put away, not turned back');
 });
 
-test('Enter begins and Escape rides on while the question stands, and no key reaches the game behind it', () => {
+test('Enter begins and Escape turns back while the question stands, and no key reaches the game behind it', () => {
   const listeners: ((event: KeyboardEvent) => void)[] = [];
-  const { gate, walk, entered } = gateOn('the-way-down');
+  const { gate, walk, entered, went } = gateOn('the-way-down');
   gate.listen({ addEventListener: (_kind: string, heard: unknown) => void listeners.push(heard as never) });
   const press = (key: string) => {
     const seen = { stopped: false };
@@ -298,7 +332,8 @@ test('Enter begins and Escape rides on while the question stands, and no key rea
   assert.equal(press('w'), false, 'no question: the game’s');
   walk([151, 12]);
   assert.equal(press('w'), true, 'held from the game behind it');
-  assert.ok(press('Escape') && gate.asking === null && entered.length === 0, 'Escape rides on');
+  assert.ok(press('Escape') && gate.asking === null && entered.length === 0, 'Escape answers');
+  assert.deepEqual(went, ['back'], 'Escape turns back');
   walk([145, 12], [151, 12]);
   press('Enter');
   assert.deepEqual(entered, [[mouthOf('underbough', 'mission-1'), 'Under the Downs']]);

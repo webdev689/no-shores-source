@@ -524,9 +524,9 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
   stack.add(rankLayer(rankParts({ playing, hud, story: story ?? null, aboard: () => aboard, module: roomModule })));
   stack.add(startGearWindow(fighting, link, gearHere, shipNow, joinAt, resting, fed, screens, playing.lore, hulls));
   inspectAgainst({ roomModule }, () => fed()?.gear ?? null); // at sea the sea's word on the player's own pieces
-  // A hub town's Pathway Gate asks after a mission waiting as the player walks out through it.
+  // A hub town's Pathway Gate asks, as the player walks out through it, to begin a mission, explore or turn back.
   const feet = () => [walker.player.body.x, walker.player.body.y] as const;
-  const gate = gameGate(() => playing.foot, feet, trips.enter);
+  const gate = gameGate(() => playing.foot, feet, trips.enter, forest.explore);
   for (const layer of [gate.layer, screens.layer, forest.layer, obtainedLayer()]) stack.add(layer);
   addEventListener('keyup', (event) => void (playing.flow.mode === 'story' && story?.key(keyUpNameOf(event), false)));
   listenForControls({

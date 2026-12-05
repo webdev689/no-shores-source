@@ -1069,9 +1069,10 @@ A click that asks to land (a port's icon, its island, a coast with no port, a se
 stands a window 420 px across a little above the middle of the view, clear of the console under it (`landingAskNode`):
 its question in brass at the face's larger size ("Dock at Overlook?"), what yes does under it in dim ink, and Cancel
 (Esc) and its yes (a primary, with Enter's key) on its footer; Cancel names the pad's B while the pad is in use. A hub
-town's Pathway Gate asks its mission waiting in the same window (`askNode`, `foot:gate`), its no "Ride on"; with two
-waiting, a third press (`foot:gate-also`) stands between its two, the row running on into a second line where the
-window is too narrow ([[Explore Hubs]], "The Pathway Gate's choice").
+town's Pathway Gate asks to explore the forest or begin a mission waiting in the same window (`askNode`, `foot:gate`),
+its no "Turn back"; Explore, and a house's mission beside the story's, are presses of their own between its two
+(`foot:gate-also-0` on), the row running on into a second line where the window is too narrow ([[Explore Hubs]], "The
+Pathway Gate's choice").
 
 ## The island's tiles
 

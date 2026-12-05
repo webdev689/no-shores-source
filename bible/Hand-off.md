@@ -24,8 +24,8 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #367 Hand-off: #335 merged
 - #368 Every dungeon gains vast climbs and crossings, hand-built rooms, sights and collapses
 - #373 Hand-off: #370 merged and deployed
-- #391 Smoother intro and city travel; menu tabs at once, gear at sea
 - #394 Kit: a cargo under a caller's flock of the build lock runs at once
+- #396 The Pathway Gate asks on every walk out and turns back on a no; a dungeon's veins are drawn again
 
 ## Built
 
@@ -252,6 +252,16 @@ yet played by hand or with other players in a deployed room.
 
 The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
+- **Sound leaking after leaving the forest**: the owner hears the horse after leaving and calls it an audio leak.
+  Traced with no cause found: each way out of a block, the walker on foot at each arrival, every horse cue a one-shot
+  of at most 3.4 s, the ambience fading the old place out, and the server letting a player go as their link closes.
+  #396 fades out every world sound still sounding as the player leaves a place (`WorldSounds.leave`), so none of the
+  old place's carries on. Not heard: the sandbox's Chromium loads no recordings (R2 refused), so no headless run plays
+  them. What would settle it: the way out taken (home, a dungeon's door, the ship) and what keeps sounding.
+- **A check that opens the built game**: #369 merged with CI green while the game threw on its first frames (the
+  forest's layer, and E with no node in reach); no check runs the built page. Proposed: CI opens it offline at the
+  intro and a hub for about 20 s and fails on any uncaught error, as the perf probe does by hand. A new check needs
+  the owner's yes.
 - **#369, the one pull request** (Underbough, Explore's forest, missions 1 and 2, the houses' quests, the removal of
   the patrol zones, passages and public events, life skills and fishing, and #365, #368, #372 and #380 in it): read its
   description's "Before merging" and "Not done, and needing the owner", then say yes or no to the merge. Asked with

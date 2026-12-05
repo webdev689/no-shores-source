@@ -46,6 +46,7 @@ import type { StoryHost } from './prologue/host.ts';
 import { TOLD_MS } from './tripBack.ts';
 import { mooredShips, shipsLying } from './moorings.ts';
 import { HarbourShips } from './harbourShips.ts';
+import { nodeCardsOf } from './nodeCards.ts';
 import { keeperLit } from './overheadMarks.ts';
 import { HULLS } from '../water/hullMask.ts';
 import { chatInRun, chatOpen, holdOnPlayer, platedPlayers, socialUp } from './social/social.ts';
@@ -349,8 +350,11 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     // On a phone under the menu nothing of the world shows: its opaque scrim covers the margin (`screenNode`).
     if (worldHidden()) {
       // Not drawn.
-    } else if (here.dungeon) parts.dungeons.draw(here, shown, size, clock, fight, hands, more, carried, you);
-    else if (underground) parts.dungeons.drawRun(shown, size, clock, fight, parts.eventProps, hands, more, carried);
+    } else if (here.dungeon) {
+      // Each vein or pool the room pictures stands among the figures, lit by the torches as they are.
+      const figures = [...shown.figures, ...nodeCardsOf(here.gear?.gear?.nodes ?? [])];
+      parts.dungeons.draw(here, { ...shown, figures }, size, clock, fight, hands, more, carried, you);
+    } else if (underground) parts.dungeons.drawRun(shown, size, clock, fight, parts.eventProps, hands, more, carried);
     else scene.draw(shown.shot, size, clock, seconds, standing(ships, cards, fight), more);
     showStanding(shown.standing, here.fell);
     const run = here.run && runPlaceWords(here.run.plan, here.held.breach, here.run.tier);

@@ -36,7 +36,7 @@ test('the forest’s asks cross as the rules number them', async () => {
   const written = await readFile(new URL('../../../target/protocol/asks.json', import.meta.url), 'utf8');
   const asks = JSON.parse(written) as Record<string, number>;
   assert.deepEqual(
-    [ASKS.setOut, ASKS.forestOn, ASKS.forestBack, ASKS.forestHome, ASKS.forestDungeon, ASKS.forestRead],
-    ['SET_OUT', 'GO_ON', 'GO_BACK', 'GO_HOME', 'DUNGEON', 'READ'].map((name) => asks[`FOREST_${name}`]),
+    [ASKS.setOut, ASKS.forestOn, ASKS.forestBack, ASKS.forestHome, ASKS.forestDungeon, ASKS.forestRead, ASKS.turnBack],
+    ['SET_OUT', 'GO_ON', 'GO_BACK', 'GO_HOME', 'DUNGEON', 'READ', 'TURN_BACK'].map((name) => asks[`FOREST_${name}`]),
   );
 });

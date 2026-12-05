@@ -24,6 +24,7 @@ code:
   - server/arrival.ts#offRegionOf
   - crates/room-wasm/src/breach_door.rs#stand_gate
   - crates/room/src/pathway.rs#open_pathway
+  - crates/room/src/pathway.rs#turn_back
   - client/src/game/explore/pathwayGate.ts#PathwayGate
   - server/accounts/finding.ts#BREACH_ZONES
   - client/src/game/audio/place.ts#placeOf
@@ -147,21 +148,27 @@ the first, Underbough, built on Claude's calls ([[Underbough as Claude Builds It
   is met coming up to the gate and its guards' kill goal stands them (the Tithe's guards of mission 1, its watch of
   mission 2) round a point 10 m past the gate's line on the ride's side, clear of the arch's towers, none inside the
   town (`open_pathway`, `stands_round`). Walking out through the
-  arch, from the town's side to the ride's within 4 m of its middle, with a mission waiting (the story's current step,
-  or the house's quest's, at a mission's mouth or in its run) asks it in the window the dock's landing asks in
-  ([[Interface]], "The landing's confirmation"): "Begin Under the Downs?", "Or ride on into the forest.", and Ride on
-  (Esc) and Begin (Enter); the game's keys rest under it as under an entrance's card (`pathwayGate.ts`). With the
-  story's mission and the house's both waiting it asks "Begin a mission?", Begin with the story's mission's name
-  (Enter) and a press of the house's mission's name beside it. Begin goes into the mission's run as a mouth's press
-  goes ([[Dungeons]], "The ways in"): the company's run of it or a new one, at Normal. Ride on puts it away; walked out
-  through the arch again, it asks again. With no mission waiting, or a foe alert and set on the player, the gate asks
-  nothing; a step of guards stood at the mouth (a `kill` with a `spawn`) waits for no mission, so its foes are fought
-  at the gate and the mission is asked once they are down: one standing past the gate's line within the mouths' 20 m
-  of the arch's middle, not hunted, is asked as a mission comes waiting (never by the room's first word on the gear),
-  with no step back in. A menu opened over the question draws over it and has the keys, Escape and the pad's B; the
-  question stands under it, asked again as the menu shuts. One out of a run under ground stands under the arch, 1.5 m on
-  the town's side, facing in (`pathway_mouth`, `underGate`); out of the harbour's, back aboard. The mission's tile on
-  the island lands at Underbough, in its region ([[Interface]], "The island's tiles").
+  arch, from the town's side to the ride's within 4 m of its middle, asks in the window the dock's landing asks in
+  ([[Interface]], "The landing's confirmation") whether to explore the forest or, with a mission waiting (the story's
+  current step, or the house's quest's, at a mission's mouth or in its run), begin it
+  ([[Walking Out Through the Pathway Gate Asks to Explore the Forest or Begin a Mission, and Declining Turns You Back]]):
+  with none waiting "Explore the forest?", "Or turn back into the town.", Turn back (Esc) and Explore (Enter); with one
+  "Begin Under the Downs?", "Or explore the forest, or turn back.", Turn back (Esc), Explore and Begin (Enter); with the
+  story's mission and the house's both waiting "Begin a mission?", Begin with the story's mission's name (Enter), and
+  the house's mission's press and Explore beside it. The game's keys rest under it as under an entrance's card
+  (`pathwayGate.ts`). Begin goes into the mission's run as a mouth's press goes ([[Dungeons]], "The ways in"): the
+  company's run of it or a new one, at Normal. Explore sets out into the forest's first block as E at the ride's end
+  does, the room taking a set-out within 20 m of the arch's middle as well (`ask_forest`); with the block not laid
+  yet the player is told so and turned back. Turn back has the room stand the player under the arch, 1.5 m on the
+  town's side, facing in (`turn_back`, `TurnBack`); walked out through the arch again, it asks again. With a foe
+  alert and set on the player, the gate asks nothing; a step of guards stood at the mouth (a `kill` with a `spawn`)
+  waits for no mission and walking out to it asks nothing, so its foes are fought at the gate and the mission is
+  asked once they are down: one standing past the gate's line within the mouths' 20 m of the arch's middle, not
+  hunted, is asked as a mission comes waiting (never by the room's first word on the gear), with no step back in. A menu
+  opened over the question draws over it and has the keys, Escape and the pad's B; the question stands under it, asked
+  again as the menu shuts. One out of a run under ground stands under the arch, 1.5 m on the town's side, facing in
+  (`pathway_mouth`, `underGate`); out of the harbour's, back aboard. The mission's tile on the island lands at
+  Underbough, in its region ([[Interface]], "The island's tiles").
 - **Not a city.** What reads a social space as a city's asks `isExploreHub` first: a town's mark stands over its own
   ground, its sheet on the held map is its own land and never the city's plan, no city's pier sloops lie off it, its
   arrival does not look down over a parapet, the port's tile stays the city's, and the stranger neither meets a

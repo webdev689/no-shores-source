@@ -36,6 +36,8 @@ pub enum ForestAsk {
     GoHome,
     /// Goes into the block's dungeon by its door (`forest_dungeon.rs`).
     EnterDungeon,
+    /// Turns back at the hub town's Pathway Gate, the gate's question declined (`pathway.rs`).
+    TurnBack,
 }
 
 /// A block's room's own: its hub town, the week whose forest it stands in and its depth, its ways, the ring a little
@@ -156,8 +158,8 @@ impl Room {
     }
 
     /// Answers an ask of the forest: 0 done, the trip kept with the character saying where the player goes, else why
-    /// not. None is answered while the player is fallen, nor away from the way asked, and in a block whose week has
-    /// turned only Home is.
+    /// not. None is answered while the player is fallen, nor away from the way asked (setting out, the ride's end or
+    /// the Pathway Gate), and in a block whose week has turned only Home is.
     pub(crate) fn ask_forest(&mut self, player: PlayerId, ask: ForestAsk) -> u8 {
         let Some(fighter) = self.fighter(player).copied() else { return refused(Refusal::NoTrek) };
         let fallen = self.players.get(&player).is_some_and(|found| matches!(found.standing, Standing::Dead { .. }));
@@ -167,8 +169,11 @@ impl Room {
         if self.forest_turned() && ask != ForestAsk::GoHome {
             return refused(Refusal::ForestChanged);
         }
-        if ask == ForestAsk::EnterDungeon {
-            return self.enter_forest_dungeon(player, [fighter.body.x, fighter.body.y]);
+        let at = [fighter.body.x, fighter.body.y];
+        match ask {
+            ForestAsk::EnterDungeon => return self.enter_forest_dungeon(player, at),
+            ForestAsk::TurnBack => return self.turn_back(player, at),
+            _ => {}
         }
         let week_now = gear::clock::week_of(self.minute);
         let (way, reach, hub, week, depth) = match (ask, self.forest.as_ref()) {
@@ -181,7 +186,8 @@ impl Room {
                 (way.at, WAY_REACH_M, block.hub.clone(), block.week, block.depth)
             }
         };
-        if apart([fighter.body.x, fighter.body.y], way) > reach {
+        // The gate's question sets out from the Pathway Gate as well as from the ride's end.
+        if apart(at, way) > reach && !(ask == ForestAsk::SetOut && self.near_gate(at)) {
             return refused(Refusal::NotAtWay);
         }
         if ask == ForestAsk::GoOn && self.forest_shut() {
@@ -197,7 +203,7 @@ impl Room {
             ForestAsk::GoOn => character.trek_on(block).map(|_| ()),
             ForestAsk::GoBack => character.trek_back(block).map(|_| ()),
             ForestAsk::GoHome => character.trek_home(block),
-            ForestAsk::EnterDungeon => Err(Refusal::NotAtWay),
+            ForestAsk::EnterDungeon | ForestAsk::TurnBack => Err(Refusal::NotAtWay),
         };
         found.gear_changed |= answer.is_ok();
         answer_code(answer)
