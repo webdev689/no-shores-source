@@ -27,7 +27,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #369 Explore's forest: contained blocks without end, after Red Dead 2's Tall Trees
 - #373 Hand-off: #370 merged and deployed
 - #376 Hand-off: the open hand-offs folded in and the line cap's list as it stands
-- #390 Hand-off: #389 merged and deployed
+- #391 Smoother intro and city travel; menu tabs at once, gear at sea
 
 ## Built
 
@@ -642,6 +642,17 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   its room joined leaving the socket open; one throw every foot frame keeping the veil up; a site's first stand
   baking its navmesh a slice a tick; room memory with every site stood; a cavern over 4 m below the surface unchecked
   for followers' places; the page's bots failing about 10 of 12 heroic raids.
+- **Left by #391**, tested offline only (headless, no GPU submits, R2's meshes refused in the sandbox): a ride
+  across a city landmass, where the ground is now painted again in a worker, was not measured; nor were mesh uploads
+  or a real GPU. Play's longest frames left are garbage collection (40 to 200 ms): the hub allocates some 1.2 GB in
+  20 s across many sites (fire particles about a tenth, the menu's layout, the folk's cards). Loading the hub
+  behind its veil still has a 1.27 s frame (the town's folk finding paths, the blood atlas, nature's levels). At sea
+  no frame was measured: the probe has no `?at=` for the sea.
+- **A sea dungeon answers "room not found"** (the owner's report): not reproduced offline; the room's name agrees
+  from the island's door to the server's pattern. Unchecked lead: the sea's room forgets the islands it opened (a
+  restart or eviction of its Durable Object), so its word on the door is empty and the worker answers 404. Asked
+  of the owner: when it happened (just after landing, after time ashore, after going in and out) and whether every
+  island's door or some.
 - **Hitching in the prologue**: the shore's return to Saltmere rebuilds its city, unmeasured. A fleet room's lagging
   player has their held lay begun again by the room's standing orders while their page keeps counting.
 - **Hitching, after DFO's performance work** ([[DFO's Performance Work Comes Over, Measured First]]): a landmass
