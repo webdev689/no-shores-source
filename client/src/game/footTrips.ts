@@ -278,7 +278,7 @@ export function tripAt(
     const out = reaches(exitDoor) ? exitDoor : here.portalOpen && reaches(portal) ? portal : null;
     const [wallX, wallY, wallZ] = here.hollow?.at ?? [0, 0, 0];
     if (here.hollow?.open && trips.throat && reaches({ x: wallX, y: wallY, z: wallZ }))
-      return { words: `Enter ${THROAT_NAME}`, run: () => trips.throat?.(), at: [wallX, wallY] };
+      return { words: `Enter ${inSentence(THROAT_NAME)}`, run: () => trips.throat?.(), at: [wallX, wallY] };
     return out ? { words: 'Leave', run: () => trips.leave(), at: [out.x, out.y] } : null;
   }
   if (here.patrol.dwelling) return trips.dwellingUse?.(x, y, here.feet ?? 0) ?? null;

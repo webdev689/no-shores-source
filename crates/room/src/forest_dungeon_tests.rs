@@ -141,5 +141,7 @@ fn its_foes_stand_at_its_depths_levels_as_the_blocks_own_not_raised_by_its_tier(
         let levels: Vec<u8> = dungeon.foes.values().map(|foe| foe.level).filter(|&level| level > 0).collect();
         assert!(!levels.is_empty(), "foes stand at depth {depth}");
         assert!(levels.iter().all(|level| (low..=high).contains(level)), "depth {depth}: {levels:?} in {low}..={high}");
+        let middle = gear::world::island_levels("continent-1").map(|(low, high)| low + (high - low) / 2);
+        assert_eq!(Some(dungeon.find_level()), middle.map(|level| dungeon.difficulty.raise(level)), "finds as a sea's");
     }
 }

@@ -55,8 +55,3 @@ export function regionHolds(
 ): boolean {
   return region.nodes.includes(id) || !regions.some((each) => each.nodes.includes(id));
 }
-
-/** A region's name within a sentence: "the Weirlands". */
-export function regionWords(name: string): string {
-  return name.replace(/^The /, 'the ');
-}

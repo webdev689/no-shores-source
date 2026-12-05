@@ -17,6 +17,7 @@ import { nameOf } from '../npc/npcLines.ts';
 import { keeperOf } from '../keepers.ts';
 import { type Offer, QUESTS, type QuestLine, trackedOf } from './questBook.ts';
 import factions from '../../../../content/gear/factions.json' with { type: 'json' };
+import { inSentence } from '../../inSentence.ts';
 
 /** The keepers' longer words, by scene, checked against the cast as every scene is. */
 const SCENES = scenesOf(houses, castOf(cast));
@@ -38,9 +39,6 @@ export interface Offered {
   /** What its foot says once it is acquired: "Acquired" unless said ("Done" in the Journal for a quest done). */
   readonly said?: string;
 }
-
-/** A keeper's name as it is written mid-line: "the Weaponsmith", "Arlo Kestrel". */
-export const midLine = (name: string): string => name.replace(/^The /, 'the ');
 
 /** The scene of the keeper's longer words as lines; none for a scene the story lacks. */
 export const storyLines = (offer: Offer): readonly string[] => (SCENES[offer.story] ?? []).map((line) => line.say);
@@ -149,7 +147,7 @@ export function questCardNode(
           {
             width: 'grow',
             text: {
-              words: [{ words: `"${offer.quote}" A note from ${midLine(keeper)}`, style: 'italic' }],
+              words: [{ words: `"${offer.quote}" A note from ${inSentence(keeper)}`, style: 'italic' }],
               size: text,
               colour: INK.faint,
             },
@@ -243,6 +241,6 @@ export function bookCard(id: string, state: QuestState): Offered | null {
   if (state.quest !== place + 1) return null;
   const steps = trackedOf({ ...state, offered: 0 })?.steps ?? [];
   // The Journal acquires nothing: one waiting says where it is acquired.
-  const said = state.offered ? `Acquire it from ${midLine(keeper)}` : 'Acquired';
+  const said = state.offered ? `Acquire it from ${inSentence(keeper)}` : 'Acquired';
   return { quest, offer, steps, acquired: true, keeper, said };
 }

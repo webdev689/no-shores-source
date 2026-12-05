@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { nearestRegion, regionHolds, regionsOf, regionWords } from './regions.ts';
+import { nearestRegion, regionHolds, regionsOf } from './regions.ts';
 
 const REGIONS = regionsOf(
   JSON.stringify([
@@ -34,9 +34,4 @@ test('a region holds the nodes it lists, and every node no region lists', () => 
   assert.equal(regionHolds(REGIONS, SHORE, 'vale'), false);
   assert.equal(regionHolds(REGIONS, WEIRLANDS, 'vale'), true);
   assert.equal(regionHolds(REGIONS, WEIRLANDS, 'overlook-social'), true, 'listed by none');
-});
-
-test('a region named within a sentence', () => {
-  assert.equal(regionWords('The Weirlands'), 'the Weirlands');
-  assert.equal(regionWords('Saltmere'), 'Saltmere');
 });

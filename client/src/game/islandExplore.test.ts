@@ -103,7 +103,7 @@ test("the Explore tile names its forest's dungeons of the day, the block and dep
     'Hartswood · Depth 4, Normal dungeon',
     'The Stand · Depth 13, Elite dungeon',
   ]);
-  assert.equal(explore?.glyphs[1]?.says, 'Today: Burn (Shadow)', 'a row of one line as it was');
+  assert.equal(explore?.glyphs[1]?.says, 'Today: Burn (Shadow)', 'a row of one line after its name');
   assert.deepEqual(
     explore?.glyphs.map((glyph) => glyph.icon),
     ['dungeon', 'burn'],

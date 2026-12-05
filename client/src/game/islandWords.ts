@@ -6,7 +6,7 @@
 // island holds alone.
 import type { QuestState } from '../network/questMessages.ts';
 import type { Point2 } from '../overworld/ground.ts';
-import { nearestRegion, regionHolds, regionWords } from '../overworld/regions.ts';
+import { nearestRegion, regionHolds } from '../overworld/regions.ts';
 import { dayOf, drawnTier, openTiers, type RegionDungeon, regionDungeons } from '../../../server/regionDungeons.ts';
 import type { Activities, Gates } from './activities.ts';
 import { type IconName, modifierIcon } from './journalIcons.ts';
@@ -484,7 +484,7 @@ export function islandPanelOf(
   const zone = mission && landmass.nodes.find((node) => node.id === mission.node);
   if (mission && zone && (!region || regionHolds(regions, region, zone.id)))
     groups.unshift({ title: 'Story', entries: [missionEntry(mission, zone, facts)] });
-  const named = region ? regionWords(region.name) : null;
+  const named = region ? region.name : null;
   const depths = region ? depthsEntries(landmass.id, regions.indexOf(region), facts) : [];
   if (depths.length) groups.push({ title: 'Dungeons', entries: depths });
   const sites = landmass.nodes.filter(
