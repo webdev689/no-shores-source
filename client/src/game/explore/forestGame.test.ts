@@ -11,6 +11,8 @@ import { forestDungeonBase, forestRoomName } from '../rooms.ts';
 import type { NodeInfo } from '../worldData.ts';
 import { TURNED } from './forestWays.ts';
 import { ForestGame, type ForestHost } from './forestGame.ts';
+import { missionBlock } from './forestMission.ts';
+import { MISSIONS } from '../missions.ts';
 
 const compiled = new WebAssembly.Module(
   await readFile(new URL('../../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url)).catch(
@@ -33,7 +35,7 @@ type Stood = { readonly room: string; readonly came: string } | null;
 function forest(now = Date.now()) {
   const told: string[] = [];
   const entered: (() => Promise<unknown>)[] = [];
-  const state = { fails: 0, now, foot: null as unknown, dungeons: [] as string[] };
+  const state = { fails: 0, now, foot: null as unknown, dungeons: [] as string[], left: 0 };
   const host = {
     module: Promise.resolve(compiled),
     context: { forge: { forget: () => undefined }, walker: { player: { body: { x: 0, y: 0 } } } },
@@ -50,6 +52,7 @@ function forest(now = Date.now()) {
     now: () => state.now,
     behindVeil: (_words: string, work: () => Promise<void>) => void work(),
     forestDungeon: async (into: { base: string }) => void state.dungeons.push(into.base),
+    leave: () => void state.left++,
   } as unknown as ForestHost;
   const game = new ForestGame(host);
   const inner = game as unknown as {
@@ -228,12 +231,57 @@ test('a trip that fails from a block joins the block again, standing the player 
 test('in a block the place’s line names its depth and its hub town’s forest, as the fade names the block', async () => {
   const { game, inner, state, settled } = forest();
   assert.equal(game.placeLine(), null, 'outside a block, none');
+  assert.equal(game.hubOf(), null);
   const week = weekOf(state.now);
   inner.into(trek(4, 3), HUB, null);
   await settled();
   state.foot = { node: { id: forestRoomName(HUB.id, week, 4) }, held: {} };
   assert.equal(game.placeLine(), 'Depth 4 · Underbough’s forest');
+  assert.equal(game.hubOf(), 'underbough', 'the hub town whose forest it is');
   (inner as unknown as { mission: unknown }).mission = { run: { room: 'the-tally-riders', zone: HUB } };
   state.foot = { node: { id: 'the-tally-riders' }, held: {} };
   assert.equal(game.placeLine(), 'Mission · Underbough’s forest', 'a house’s mission’s block');
+});
+
+test('in a block holding a dungeon the land’s map is handed its door and the block’s name; none in one without', async () => {
+  const { game, inner, state, settled } = forest();
+  assert.equal(game.doorOnMap(), null, 'outside a block, none');
+  const week = weekOf(state.now);
+  const depths = [1, 2, 3, 4, 5, 6, 7, 8];
+  const depth = depths.find((each) => doors.tract(HUB.id, week, each)?.door);
+  const tract = depth ? doors.tract(HUB.id, week, depth) : null;
+  if (!depth || !tract?.door) return assert.fail('a block of Underbough’s forest has a dungeon');
+  inner.into(trek(depth, depth - 1), HUB, null);
+  await settled();
+  state.foot = { node: { id: forestRoomName(HUB.id, week, depth) }, held: {} };
+  assert.deepEqual(game.doorOnMap(), { at: [tract.door.at[0], tract.door.at[1]], name: tract.stop.name });
+  const bare = depths.find((each) => doors.tract(HUB.id, week, each)?.door === null);
+  if (!bare) return assert.fail('a block of Underbough’s forest has no dungeon');
+  inner.into(trek(bare, bare - 1), HUB, null);
+  await settled();
+  state.foot = { node: { id: forestRoomName(HUB.id, week, bare) }, held: {} };
+  assert.equal(game.doorOnMap(), null, 'a block with no dungeon, none');
+});
+
+test('in a house’s mission’s block its way in offers Leave, out under the gate as a dungeon’s exit door goes', async () => {
+  const { game, state } = forest();
+  const mission = MISSIONS.find((each) => each.id === 'stormcallers-2');
+  const block = mission && missionBlock(doors, mission, 'the-tally-riders', HUB);
+  if (!block) return assert.fail('the house’s second mission’s block is laid');
+  (game as unknown as { mission: unknown }).mission = block;
+  state.foot = { node: { id: 'the-tally-riders' }, held: {} };
+  const [x, y] = block.tract.sites.wayIn.at;
+  const offered = game.uses()?.(x, y, () => undefined);
+  assert.deepEqual([offered?.words, offered?.at], ['Leave', [x, y]]);
+  offered?.run();
+  assert.equal(state.left, 1, 'out by the run’s way out');
+  const [onX, onY] = block.tract.sites.wayOn.at;
+  assert.equal(
+    game.uses()?.(onX, onY, () => undefined),
+    null,
+    'nothing past the trail’s far end',
+  );
+  assert.deepEqual(game.wayOut(), [x, y], 'the waypoint’s way out');
+  state.foot = { node: { id: forestRoomName(HUB.id, weekOf(state.now), 2) }, held: {} };
+  assert.equal(game.wayOut(), null, 'outside the mission’s block, none');
 });

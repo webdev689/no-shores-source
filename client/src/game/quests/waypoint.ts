@@ -39,6 +39,10 @@ export type Standing =
       readonly spent?: readonly number[];
       /** An Elite Dungeon's node's entrances as its room stands them. */
       readonly entrances?: readonly Point[];
+      /** The hub town whose forest's block the player stands in, by its node's id; none outside one. */
+      readonly forest?: string | null;
+      /** In a house's mission's block out in the forest, its way out under the gate's arch; none elsewhere. */
+      readonly wayOut?: Point | null;
     }
   | {
       readonly on: 'sea';
@@ -229,11 +233,18 @@ interface Leg {
 
 function legOf(asked: Goal, standing: Standing, chart: Chart): Leg | null {
   const goal = fromOutside(asked, standing);
+  // In a block of a hub town's forest, a goal done in that forest is done here, as out past its gate.
+  const forest = standing.on === 'land' && standing.forest && chart.nodes.find((node) => node.id === standing.forest);
+  if (forest && IN_FOREST.has(goal.kind) && (goal.node === undefined || goal.node === forest.id))
+    return { at: null, note: LEGS.forest(forest.name), here: true };
   const zone = zoneOf(goal, standing, chart);
   // Inside a dungeon its ground is in its own frame: only what stands in it is pointed at (a foe of the goal's types,
   // the room's own mark), the rest waiting until the player is out. A story mission's run is no zone of the chart: its
   // goals are there inside it.
   if (standing.on === 'land' && standing.inside) {
+    // Out of a house's mission's block, a goal done in the forest past the gate is pointed at its way out.
+    if (standing.wayOut && IN_FOREST.has(goal.kind) && zone !== null && zone !== 'sea')
+      return { at: standing.wayOut, note: LEGS.forest(zone.name), here: true };
     const there = zone === 'sea' || zone?.id === standing.node.id || missionOfGoal(goal)?.node === standing.node.id;
     return { at: there ? (foeOf(goal, standing) ?? standing.marked) : null, note: null, here: true };
   }

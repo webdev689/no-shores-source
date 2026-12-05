@@ -84,7 +84,7 @@ function offered(aboard: Aboard, sailing: boolean) {
     ontoSea: () => Promise.resolve(),
   });
   const playing = { flow: { mode: 'sea' }, sea: { ...sea, takeHelm: () => into.push('helm') } } as unknown as Playing;
-  const game = { mark: () => undefined, groundAt: () => null };
+  const game = { mark: () => undefined, groundAt: () => null, blockDoor: () => null };
   helmControls(playing, { lock: () => undefined }, game).takeHelm();
   return { offer, into };
 }

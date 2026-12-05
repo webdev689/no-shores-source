@@ -1069,7 +1069,10 @@ as standing none (`readDungeon`).
   (`named`), left back to the sea. A mission's mouth (its town's Pathway Gate, numbered from 0, `missionAt`)
   opens no card: it goes into the company's run of the mission or a new one,
   `node-<town>--<mission id>--run-<instance>`, at Normal, laid by `{ "mission": <id> }`, and out to the town at Normal
-  under the gate's arch; a member's run is joined by its name.
+  under the gate's arch; a member's run is joined by its name. A house's mission out in the forest is left as a
+  dungeon by its exit door: E at its block's way in offers "Leave", out under the arch (`ForestGame.uses`), and a step
+  done in the forest past the gate (the dead searched after its boss) points the compass at that way out (the
+  waypoint's `wayOut`).
 
 - **Its look** (`dungeonMesh`) is a port of DFO's Forge mesh for one floor, in the dungeon's own frame: floors,
   ceilings, walls with trim at foot (0.4 m) and head (0.3 m), walls up from a lower ceiling, doorways' frames whose
