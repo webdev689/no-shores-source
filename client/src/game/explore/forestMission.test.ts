@@ -34,12 +34,9 @@ test('each house’s second mission loads on its block of the forest, its fights
     const boss = run.land.places?.at(-1);
     const there = thereOf({ layout: null, places: run.land.places }, mission.boss.place);
     assert.ok(boss && there?.([boss.at[0], boss.at[1], 0]), 'the boss’s moments know his place');
-    assert.equal(
-      missionBlock(doors, { ...mission, id: 'stormcallers-1' }, room, UNDERBOUGH),
-      null,
-      'none under ground',
-    );
   }
-  const [first, second] = houses.map((mission) => doors.mission(mission.id)?.places.map((place) => place.at));
-  assert.deepEqual(first, second, 'the one place, laid once, every house’s');
+  const under = MISSIONS.find((mission) => mission.id === 'stormcallers-1');
+  assert.ok(under && missionBlock(doors, under, 'run', UNDERBOUGH) === null, 'none under ground');
+  const [first, ...others] = houses.map((mission) => doors.mission(mission.id)?.places.map((place) => place.at));
+  for (const other of others) assert.deepEqual(other, first, 'the one place, laid once, every house’s');
 });
