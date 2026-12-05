@@ -116,7 +116,7 @@ pub const SMASHED: &[&[PropModel]] =
     &[BENCHES, CHAIRS, TABLES, SIDE_TABLES, CABINETS, SHELVES, STEP_SHELVES, WALL_RACKS, RACKS, CRATES, SMALL_CRATES];
 pub const SMASHED_MOST: [f64; 2] = [2.0, 1.6];
 
-/// Whether a piece by its model id smashes when hit in a patrol's area.
+/// Whether a piece by its model id is one of `SMASHED`'s light pieces, which smash when hit.
 #[must_use]
 pub fn smashed(id: u32) -> bool {
     let light =

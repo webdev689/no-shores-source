@@ -6,7 +6,7 @@ use crate::kinds::Kind;
 /// What a room saw that a step may count.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Toward<'a> {
-    /// A foe brought down in a patrol node: the killing blow's weapon kind, and whether it was an aimed shot.
+    /// A foe brought down in a node: the killing blow's weapon kind, and whether it was an aimed shot.
     Downed {
         node: &'a str,
         weapon: Option<Kind>,

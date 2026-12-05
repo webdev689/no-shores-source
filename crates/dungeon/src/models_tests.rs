@@ -47,7 +47,7 @@ fn every_family_is_timber_or_stone_and_every_piece_of_timber_smashes_whatever_it
     for family in [BEDS, CANOPY_BEDS, WARDROBES, LONG_TABLES, GREAT_CRATES, TROUGHS, LADDERS, BEAMS, POSTS, THRONES] {
         assert!(family.iter().all(|model| wooden(model.id)));
     }
-    // A patrol's light pieces are all timber.
+    // The light pieces that smash are all timber.
     for model in SMASHED.iter().flat_map(|family| family.iter()).filter(|model| smashed(model.id)) {
         assert!(wooden(model.id), "{}", model.id);
     }

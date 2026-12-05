@@ -85,7 +85,7 @@ const REFUSALS: Readonly<Record<number, string>> = {
   171: 'Already sailing it.',
   172: 'Already named that.',
   173: 'Already named. Hold to rename.',
-  // 174 to 183 and 185, the passages' refusals, are retired: never given again.
+  // 174 to 183 and 185 are retired: never given again.
   184: 'Not while fallen.',
   186: 'You hold the most of that piece.',
   187: 'Never held: find it first.',

@@ -36,7 +36,7 @@ export interface LayoutArea {
 /** A site a layout marks (the layout crate's `Site`): what it is for, where, how much ground it takes, and what it
  *  holds or leads to. */
 export interface LaidSite {
-  readonly kind: 'landing' | 'gate' | 'foes';
+  readonly kind: 'landing' | 'foes';
   readonly at: Point;
   readonly radius: number;
   readonly holds?: string;

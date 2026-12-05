@@ -90,8 +90,8 @@ impl Dungeon {
         let mut block_storeys = storey_counts(seed, count, most);
         let spaces = plan_spaces(seed, &mut block_storeys, most, false);
         let arenas = if elite { crate::arenas_for(count) } else { 0 };
-        // A patrol's, the sea's and an Elite Dungeon's way down lays a chamber; a shallow one none, nor one of fewer
-        // blocks than a patrol's, whose few rooms keep a storey of their own.
+        // The sea's and an Elite Dungeon's way down lays a chamber; a shallow one none, nor one of fewer blocks than
+        // `BLOCKS` gives at least, whose few rooms keep a storey of their own.
         let chamber = most >= crate::SPACE_STOREYS_LEAST && count >= crate::BLOCKS.0;
         let laying = Laying { looks, block_looks, block_storeys, linear: false, spaces, arenas, chamber };
         let mut dungeon = Self::forge_laid(seed, laying);

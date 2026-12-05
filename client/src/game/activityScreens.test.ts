@@ -17,17 +17,17 @@ const bytes = await readFile(
 );
 const module = WebAssembly.compile(bytes);
 const FRIDAY_NINE = 29_919_420;
-const downs = {
-  id: 'saltgrass-downs',
-  name: 'The Saltgrass Downs',
+const hollow = {
+  id: 'hollow',
+  name: 'The Hollow',
   kind: 'field',
   continent: 'continent-1',
 } as NodeInfo;
 const gearAt = (level: number, activity: ActivityRecord) => ({ level, prologueDone: true, activity }) as GearState;
 const nothing = { day: 20_778, cleared: [], week: 2_968, elite: false, abyss: false, boon: false };
-/** A player on foot before the Saltgrass Downs' entrances at Elite seas, their gear as given. */
+/** A player on foot before the Hollow's entrances at Elite seas, their gear as given. */
 const standing = (gear: GearState, fallen = false): ScreensFoot => ({
-  node: downs,
+  node: hollow,
   seas: 'elite',
   dungeon: null,
   fallen,
@@ -75,7 +75,7 @@ test('This Week reads the last word a room sent of the character, kept at sea, a
   let clock = FRIDAY_NINE * 60_000;
   let look = () => undefined as void;
   let here: ScreensFoot | null = standing(gearAt(12, { ...nothing, cleared: [0] }));
-  const screens = startActivityScreens(module, [downs], () => here, nowhere, null, {
+  const screens = startActivityScreens(module, [hollow], () => here, nowhere, null, {
     now: () => clock,
     every: (run) => (look = run),
   });
@@ -103,7 +103,7 @@ test('at sea the Journal reads the sea’s word of the character as it counts, a
   const clock = { now: () => FRIDAY_NINE * 60_000, every: (run: () => void) => (look = run) };
   const screens = startActivityScreens(
     module,
-    [downs],
+    [hollow],
     () => here,
     nowhere,
     null,
@@ -194,16 +194,16 @@ test('the card goes when its player falls or leaves the place, and gives the key
   let look = () => undefined as void;
   let here: ScreensFoot | null = standing(gearAt(12, nothing));
   const clock = { now: still.now, every: (run: () => void) => void (look = run) };
-  const screens = startActivityScreens(module, [downs], () => here, nowhere, null, clock);
+  const screens = startActivityScreens(module, [hollow], () => here, nowhere, null, clock);
   await module;
-  screens.card(0, 'The Caverns of the Saltgrass Downs');
+  screens.card(0, 'The Caverns of the Hollow');
   look();
   assert.equal(gearScreenOpen(), true, 'standing there still');
   here = standing(gearAt(12, nothing), true);
   look();
   assert.equal(gearScreenOpen(), false, 'fallen');
   here = standing(gearAt(12, nothing));
-  screens.card(0, 'The Caverns of the Saltgrass Downs');
+  screens.card(0, 'The Caverns of the Hollow');
   here = null;
   look();
   assert.equal(gearScreenOpen(), false, 'gone from the place');
@@ -214,7 +214,7 @@ test('the seas a level shuts are read from the rules by the last word of the cha
   let look = () => undefined as void;
   let here: ScreensFoot | null = null;
   const clock = { now: still.now, every: (run: () => void) => void (look = run) };
-  const screens = startActivityScreens(module, [downs], () => here, nowhere, null, clock);
+  const screens = startActivityScreens(module, [hollow], () => here, nowhere, null, clock);
   await module;
   assert.deepEqual(screens.seasShut(), [], 'no word yet');
   here = standing(gearAt(9, nothing));

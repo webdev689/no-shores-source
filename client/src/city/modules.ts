@@ -120,7 +120,7 @@ export function readModuleMesh(bytes: ArrayBuffer): ModuleMesh {
 }
 
 /** Whether a module is a Breach's run's own (`breach-*`, but the gate and the seal its doorway stands sealed by, which
- *  stand in its patrol zone): its meshes are fetched only for the run, so the open world never carries the raid's. */
+ *  stand where it opens): its meshes are fetched only for the run, so the open world never carries the raid's. */
 export const ofRun = (name: string): boolean =>
   name.startsWith('breach-') && name !== 'breach-gate' && name !== 'breach-seal';
 

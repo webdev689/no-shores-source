@@ -29,7 +29,7 @@ import {
 } from './heldMapLaw.ts';
 import { askLines, MapAsk, type HoverSaid, type WaterJudge } from './heldMapAsk.ts';
 import { type Painted, SeaLettering } from './seaLettering.ts';
-import { heldCardNode } from './heldMapCard.ts';
+import { courseWords, heldCardNode } from './heldMapCard.ts';
 import { litCoins } from './landHeld.ts';
 import { Kept, layoutKey } from './heldMapKept.ts';
 import {
@@ -212,7 +212,7 @@ export class HeldMap {
   }
 
   /** Raises the map on foot, showing `sheet`, the land the player stands on, centred on them where they stand
-   *  (`standing`, the sheet's metres): panned and zoomed, and a landing zone on it picked to fast travel to. */
+   *  (`standing`, the sheet's metres): panned and zoomed. */
   openLand(
     viewport: { readonly width: number; readonly height: number },
     sheet: LandSheet,
@@ -222,7 +222,7 @@ export class HeldMap {
     if (this.phase.kind !== 'closed') return;
     [this.land, this.extent] = [sheet, { width: sheet.width, height: sheet.height, most: LAND_SCALE_MOST }];
     this.landLettering.forget();
-    this.raise(viewport, gauntlets, (ink) => viewOn(standing, ink, this.extent, sheet.span ?? LAND_SPAN_M));
+    this.raise(viewport, gauntlets, (ink) => viewOn(standing, ink, this.extent, LAND_SPAN_M));
   }
 
   /** Raises the parchment bare in the player's gauntlets: its map is another's to draw (`inside`, where `sheet`). */
@@ -579,7 +579,7 @@ export class HeldMap {
     // A pick kept from an earlier voyage, or another character's, falls to the hardest tier open to this one.
     this.picked = seasChoices(this.picked, this.shut).picked;
     const ok = choice.course.ok;
-    const words = ok ? `Set a course for ${choice.name}` : choice.course.why;
+    const words = courseWords(choice.name, choice.course);
     const sail = [this.ask.asking ? 'Travel' : 'Set sail', this.sailKey()].filter(Boolean).join('  ');
     const card = { words, ok, picked: this.picked, shut: this.shut, lift: shown.lift, at: foot, sail };
     return heldCardNode(

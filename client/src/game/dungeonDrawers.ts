@@ -1,4 +1,4 @@
-// What the game draws of the patrols' dungeons: a patrol's entrances among its land's drawers, and a dungeon as its own
+// What the game draws of the nodes' dungeons: a node's entrances among its land's drawers, and a dungeon as its own
 // scene, its figures lit by its torches; and a Breach's run, its spaces over the dark as the event props draw them,
 // under its own sky and lamps.
 import { mapBand } from '../player/phoneLayout.ts';
@@ -121,14 +121,14 @@ export class DungeonDrawers {
     return cityClimate(this.biomeOf(node.continent) ?? undefined);
   }
 
-  /** Draws this dungeon of `patrol` from now on, its exit door wearing the door picture its entrance's model wears,
+  /** Draws this dungeon of `outside` from now on, its exit door wearing the door picture its entrance's model wears,
    *  once the packs of the styles it wears and the props' table have come: the room stands its props as solids, so
    *  none may be left undrawn. */
-  async show(layout: DungeonLayout, patrol: NodeInfo, entrance: Entrance | undefined): Promise<void> {
+  async show(layout: DungeonLayout, outside: NodeInfo, entrance: Entrance | undefined): Promise<void> {
     const [packs, loaded, cc0] = await Promise.all([stylePacks(layout), this.assets, loadStylePack(CC0_PACK)]);
     const props = loaded?.tables.props ?? this.props ?? {};
     const look = entrance && props[ENTRANCE_MODELS[entrance.model] ?? -1]?.doorLook;
-    const climate = this.climateOf(patrol);
+    const climate = this.climateOf(outside);
     this.view.set(layout, climate, look ? [look[0], look[1]] : PLAIN_DOOR, props, packs, cc0);
   }
 

@@ -27,7 +27,7 @@ export interface WayMark {
   readonly heights: readonly number[];
 }
 
-/** Where an activity stands: a landing, a gate or foes. */
+/** Where an activity stands: a landing or foes. */
 export interface SiteMarkOfLayout {
   readonly kind: string;
   readonly at: Point;

@@ -513,14 +513,14 @@ test('the Test Ground’s room lays out its stall and nodes, and sends each play
 
 test('an Elite Dungeon’s node opens from its file, and its runs from their asks', () => {
   const room = startRoomDoor(compiled);
-  const patrol = JSON.parse(nodeFile().text) as Record<string, unknown>;
+  const base = JSON.parse(nodeFile().text) as Record<string, unknown>;
   const ring = [
     [-800, -800],
     [800, -800],
     [800, 800],
     [-800, 800],
   ];
-  const elite = { ...patrol, id: 'krakens-grotto', kind: 'dungeon', ring, bounds: [-900, -900, 900, 900] };
+  const elite = { ...base, id: 'krakens-grotto', kind: 'dungeon', ring, bounds: [-900, -900, 900, 900] };
   assert.equal(room.openNode(JSON.stringify(elite)), true);
   assert.equal(room.joinAt(1), 0, 'no such entrance');
   const player = room.joinAt(0);
@@ -593,8 +593,8 @@ test('the sea’s gate turns a character with no ship away in the page’s own w
 
 test('the gates read as the rules judge them for a level and a story', () => {
   const room = startRoomDoor(compiled);
-  const gates = JSON.parse(room.gates(9, true)) as { day: unknown[]; weekElite: unknown };
-  assert.deepEqual(gates.day, [null, 'Elite seas open at level 10.', 'Abyss seas open at level 20.']);
+  const gates = JSON.parse(room.gates(9, true)) as { seas: unknown[]; weekElite: unknown };
+  assert.deepEqual(gates.seas, [null, 'Elite seas open at level 10.', 'Abyss seas open at level 20.']);
   assert.equal(gates.weekElite, 'Opens at level 24.');
 });
 

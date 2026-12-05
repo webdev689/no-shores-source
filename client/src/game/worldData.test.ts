@@ -69,8 +69,8 @@ test('a port city’s social space is arrived at by its name; a desolate city’
   assert.equal(arrivalAt(world, 'mistfall-social', ports), null, 'only an open social space is gone to');
 });
 
-test('every patrol area and mission is locked but those the open list names; other kinds never are', () => {
-  const { nodes } = sitesOf('continent-1', saltmere, ['saltgrass-downs', 'tidewall']);
+test('every mission is locked but those the open list names; other kinds never are', () => {
+  const { nodes } = sitesOf('continent-1', saltmere, ['hollow', 'tidewall']);
   const locked = nodes.filter((node) => node.locked).map((node) => node.id);
   assert.deepEqual(locked.sort(), ['broken-causeway', 'burned-mill', 'shrine-tides', 'tollhaven']);
 });

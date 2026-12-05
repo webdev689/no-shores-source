@@ -92,7 +92,8 @@ export function hearing(forge: Cards, movement?: Pick<MovementRules, 'setBroken'
   const heard: { fight: Fighting | null } = { fight: null };
   const received = (snapshot: Snapshot) => {
     players.take(snapshot);
-    // What a hit broke in a dungeon or a patrol, so the inputs replayed on the room's word pass where its bodies pass.
+    // What a hit broke in a dungeon or on a node's land, so the inputs replayed on the room's word pass where its
+    // bodies pass.
     heard.fight?.rules.setBroken(snapshot.broken ?? []);
     movement?.setBroken?.(snapshot.broken ?? []);
     heard.fight?.receive(snapshot);

@@ -15,7 +15,6 @@ import type { RoomLink, Snapshot } from '../network/roomConnection.ts';
 import type { Cards } from '../player/cards.ts';
 import { newPlayer } from '../player/player.ts';
 import type { Walker } from '../player/walker.ts';
-import type { InputFrame } from '../player/input.ts';
 import type { Block, MovementRules } from '../rules/movementRules.ts';
 import { deckToWorld, type Lying } from '../ships/deck.ts';
 import type { LandWorker } from '../terrain/landClient.ts';
@@ -41,7 +40,7 @@ import type { MapMarks } from '../heldmap/landSheet.ts';
 /** What a node on foot needs of the game: the movement rules, the land's worker, the player, the forge's cards, the
  *  rooms (null offline), the room's compiled module, the ground as drawn (to hold the camera over it), the foes to
  *  ask a room playing alone for (none but under `npm run dev`), the session's token the rooms keep the player's
- *  character by (null for none), read as each room connects, and the ways into a patrol's dungeons and out. */
+ *  character by (null for none), read as each room connects, and the ways into a node's dungeons and out. */
 export interface FootContext {
   readonly movement: MovementRules;
   readonly land: LandWorker;
@@ -160,7 +159,7 @@ export interface Heard {
   readonly asks: boolean;
 }
 
-/** A room joined: its link, what is seen to stand in the place, the patrol's node file's text, the dungeon, the
+/** A room joined: its link, what is seen to stand in the place, the node file's text, the dungeon, the
  *  seas the room stands at, and at an outpost site whose outpost's room it is; in a Breach's run, the run, and the
  *  ground its blocks give in place of the land's; at a Breach's gate, the run its zone was joined for. */
 export interface Opened {
@@ -178,7 +177,7 @@ export interface Opened {
   readonly roof?: (x: number, y: number) => number | null;
 }
 
-/** What the room last said of the player's gear (online), of a patrol's entrances, and of a dungeon's cache and
+/** What the room last said of the player's gear (online), of a node's entrances, and of a dungeon's cache and
  *  encounters. */
 export interface Held {
   gear: GearState | null;
@@ -235,18 +234,13 @@ export type FootFight = Omit<HudFrame, 'matrix' | 'width' | 'height' | 'lost' | 
 
 /** What a frame on foot is asked: whether play is paused or the map is looked at, whether the hands are free, the
  *  view's aspect, and the eye of a cutscene's shot shown in place of the player's own (the stranger's welcome), which
- *  the figures are then drawn for, and a walk stepped while paused. */
+ *  the figures are then drawn for. */
 export interface FootAsk {
   readonly paused: boolean;
   readonly looking?: boolean;
   readonly hands: boolean;
   readonly aspect: number;
   readonly eye?: readonly [number, number, number] | null;
-  /** A walk the body is stepped by while play is paused, the way between places walking it (`wayBetween.ts`). */
-  readonly walk?: InputFrame | null;
-  /** The room's clock held, nothing sent to it: the way still over the island, the place drawn unseen under it, so
-   *  the room's arrival waits for the player to see it (crates/room `landing.rs`). */
-  readonly roomHeld?: boolean;
 }
 
 /** What one frame on foot shows: the shot, every figure, where the player stands with the section's edge, the

@@ -124,7 +124,7 @@ export class LocalRoom implements RoomLink {
   }
 
   /** Opens a node's room from its file's text (as the bake writes it) from the compiled `room-wasm` module, its player
-   *  joined at its first spawn, or before entrance `entrance`'s door, or at `at` (a landing zone chosen), as the
+   *  joined at its first spawn, or before entrance `entrance`'s door, or at `at` (a spot asked, a home's door), as the
    *  servers put a player who asked for one; the player's own gear goes to `gear`. Its
    *  garrison stands at the voyage's `seas` (0 Normal, 1 Elite, 2 Abyss), as the server's room does. With `foeAsks`
    *  the player may ask it for foes, to try a fight on the node's land; with `minuteShift` its clock stands that many

@@ -33,7 +33,7 @@ fn the_rooms_numbers_are_written_for_the_page() {
     };
     let starter =
         [Vendor::Armorsmith, Vendor::Weaponsmith, Vendor::Shipwright].map(|vendor| vendor.starter_kinds().len());
-    // Every forged prop that smashes when hit, by its model, as the page leaves them out of a patrol's city.
+    // Every forged prop that smashes when hit, by its model.
     let mut smashing: Vec<u32> = dungeon::models::FAMILIES
         .iter()
         .flat_map(|family| family.iter())

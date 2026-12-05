@@ -32,7 +32,7 @@ type: procedure
   (`git diff -U0 <base> origin/main -- <file>`): adjacent edits conflict. To test what CI tests, the branch merged
   with `main`, `git merge --no-commit --no-ff origin/main`, test, then `git merge --abort`.
 - **Before taking a new wire number**, run `bash tools/claude-toolkit/numbers-in-flight.sh`: the asks, refusals, foe
-  types, dice purposes, fleet events, event kinds and marks `main` holds and each pull request's head adds over it, a
+  types, dice purposes and fleet events `main` holds and each pull request's head adds over it, a
   closed one never merged among them ([[Toolkit]]). Take one none of them holds.
 - **Merge a pull request with a merge commit**, on the owner's yes ([[Making a Change]], step 7), so `main` reads as
   one merge per change, and delete the branch

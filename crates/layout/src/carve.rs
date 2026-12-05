@@ -153,8 +153,6 @@ const MERGE_GAP_M: f64 = 120.0;
 /// How far apart a way's points lie at most as it is graded, metres: well inside `heights::BESIDE_M`, so a way crossing
 /// another has a point near one of the other's.
 const GRADED_STEP_M: f64 = 5.0;
-/// A gate's cleft's reach where the brief asks for heights, metres: its arch and palisade's, with a little to spare.
-const GATE_CLEFT_M: f64 = 14.0;
 
 /// The way the water runs past a point: square to the way the fresh water's distance falls, or None where no water
 /// is near enough to lean it.
@@ -213,13 +211,6 @@ pub fn carve(
     let basins: Vec<Basin> = areas
         .iter()
         .map(|area| {
-            // With heights, a gate stands in a cleft of the rock its palisade runs across, not a bowl it stands in.
-            if heights && area.kind == AreaKind::Gate {
-                return Basin {
-                    floors: vec![[area.at[0], area.at[1], area.at[0], area.at[1], GATE_CLEFT_M]],
-                    terraces: Vec::new(),
-                };
-            }
             let water = (area.kind == AreaKind::Mill).then(|| along_water(field, area.at)).flatten();
             let basin = basin(area, seating, paths, water, &mut draw);
             // With heights, a hamlet's lanes step up its hillside on terraces of their own.
@@ -377,9 +368,7 @@ fn outcrops(areas: &[Area], ways: Ways, seating: &Seating, (shape, rise): (Shape
     for area in areas {
         let (count, inner, outer) = match area.kind {
             AreaKind::Wilds | AreaKind::Arena => (5, 0.35, 0.85),
-            AreaKind::Gate | AreaKind::Entrance | AreaKind::Landing | AreaKind::Tower | AreaKind::Lighthouse => {
-                (0, 0.0, 0.0)
-            }
+            AreaKind::Entrance | AreaKind::Landing | AreaKind::Tower | AreaKind::Lighthouse => (0, 0.0, 0.0),
             _ if area.radius >= 60.0 => (2, 1.05, 1.25),
             _ => (0, 0.0, 0.0),
         };
@@ -475,13 +464,13 @@ mod tests {
     #[test]
     fn the_brief_names_a_zones_rock_and_the_climate_the_rest() {
         let briefs = crate::brief::Briefs::parse(
-            r#"{ "downs": { "theme": "", "areas": [], "rock": "whaleback", "stone": "chalk" },
+            r#"{ "hollow": { "theme": "", "areas": [], "rock": "whaleback", "stone": "chalk" },
                  "vale": { "theme": "", "areas": [], "river": true } }"#,
         )
         .unwrap();
-        let (downs, vale) = (&briefs.0["downs"], &briefs.0["vale"]);
-        assert_eq!((downs.stone.as_deref(), downs.river, vale.river), (Some("chalk"), false, true));
-        assert_eq!(shape_of(downs, Some("desert")), Shape::Whaleback, "the brief's rock over its climate's");
+        let (hollow, vale) = (&briefs.0["hollow"], &briefs.0["vale"]);
+        assert_eq!((hollow.stone.as_deref(), hollow.river, vale.river), (Some("chalk"), false, true));
+        assert_eq!(shape_of(hollow, Some("desert")), Shape::Whaleback, "the brief's rock over its climate's");
         let climates = [
             ("desert", Shape::Mesa),
             ("steppe", Shape::Mesa),

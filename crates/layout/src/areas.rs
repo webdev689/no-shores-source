@@ -51,7 +51,7 @@ pub fn radius_of(kind: AreaKind, blocks: u8) -> f64 {
         AreaKind::Graveyard | AreaKind::Coven | AreaKind::Wilds | AreaKind::Arena => 65.0,
         AreaKind::Quarry | AreaKind::Bones | AreaKind::Causeway => 55.0,
         AreaKind::Camp | AreaKind::Mill | AreaKind::Landing | AreaKind::Breach => 48.0,
-        AreaKind::Dock | AreaKind::Wreck | AreaKind::Shrine | AreaKind::Entrance | AreaKind::Gate => 40.0,
+        AreaKind::Dock | AreaKind::Wreck | AreaKind::Shrine | AreaKind::Entrance => 40.0,
         AreaKind::Tower | AreaKind::Lighthouse | AreaKind::Cave => 30.0,
         AreaKind::Plot => PLOT_REACH_M,
         AreaKind::Quay | AreaKind::Wharf | AreaKind::Stores => 34.0,
@@ -113,7 +113,7 @@ fn wants(kind: AreaKind, land: &Reading, radius: f64) -> Option<f64> {
         AreaKind::Quarry | AreaKind::Cave => {
             bell(land.slope, 0.35, 0.9, 0.3) * 0.7 + (land.relief / 20.0).min(1.0) * 0.3
         }
-        AreaKind::Entrance | AreaKind::Gate => flat(8.0),
+        AreaKind::Entrance => flat(8.0),
         AreaKind::Plot => flat(4.0) * 0.8 + 0.2 * (1.0 - land.slope * 4.0).max(0.0),
         // A hollow: flat, and kept off ground higher than the land round it.
         AreaKind::Breach => flat(8.0) * 0.6 + (0.4 - high.max(0.0) * 0.4),
@@ -222,10 +222,7 @@ pub fn place(
 /// Whether an area of a kind stands only where a way reaches it from the first: all but those at the claim's edge or
 /// in the water, whose ways come in from outside it or are bridged.
 fn needs_a_way(kind: AreaKind) -> bool {
-    !matches!(
-        kind,
-        AreaKind::Landing | AreaKind::Gate | AreaKind::Entrance | AreaKind::Dock | AreaKind::Wreck | AreaKind::Causeway
-    )
+    !matches!(kind, AreaKind::Landing | AreaKind::Entrance | AreaKind::Dock | AreaKind::Wreck | AreaKind::Causeway)
 }
 
 /// The cells a way is laid to from `from` (`paths::find`'s ground): dry land or a river, no steeper than a stepped way

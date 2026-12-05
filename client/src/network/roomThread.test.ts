@@ -122,7 +122,7 @@ function saltmereNode(kind: string): string {
     [0, 180],
     [15, 185],
   ];
-  return JSON.stringify({ ...node, id: 'downs', kind, continent: 'continent-1', ring, spawns });
+  return JSON.stringify({ ...node, id: 'hollow', kind, continent: 'continent-1', ring, spawns });
 }
 
 /** The levels of the foes in the first snapshot that holds any. */

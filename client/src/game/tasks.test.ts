@@ -78,9 +78,9 @@ test('each change to a task is told aloud, as the page’s status region told it
 });
 
 const carry = (count: number, done = false): Quest => ({
-  name: 'The Fissure',
-  task: 'The High Downs',
-  steps: [{ text: 'Carry shards to the fissure', count, done, keys: ['E'] }],
+  name: 'The Long Haul',
+  task: 'The High Field',
+  steps: [{ text: 'Carry shards to the cart', count, done, keys: ['E'] }],
 });
 
 test('two quests read alike only when every word, count, key and tick is the same', () => {
@@ -91,7 +91,7 @@ test('two quests read alike only when every word, count, key and tick is the sam
   assert.ok(!sameQuest(carry(3), carry(3, true)), 'a step met');
   assert.ok(!sameQuest(carry(3), { ...carry(3), steps: [] }), 'a step gone');
   assert.ok(
-    !sameQuest(carry(3), { ...carry(3), steps: [{ text: 'Carry shards to the fissure', count: 3 }] }),
+    !sameQuest(carry(3), { ...carry(3), steps: [{ text: 'Carry shards to the cart', count: 3 }] }),
     'a key gone',
   );
 });
@@ -100,8 +100,8 @@ test('a chest’s ticking clock is drawn afresh each second, and said only at th
   const said: string[] = [];
   const page = globalThis as unknown as Record<string, unknown>;
   const chest = (clock: number): Quest => ({
-    name: 'The Fissure',
-    task: 'The High Downs',
+    name: 'The Long Haul',
+    task: 'The High Field',
     steps: [{ text: 'Open your chest', clock }],
   });
   try {
@@ -110,7 +110,7 @@ test('a chest’s ticking clock is drawn afresh each second, and said only at th
     tracker.show(chest(109), 0);
     tracker.show(chest(108), 1);
     tracker.show(chest(107), 2);
-    assert.deepEqual(said, ['The Fissure: The High Downs']);
+    assert.deepEqual(said, ['The Long Haul: The High Field']);
     assert.ok(!sameQuest(chest(109), chest(108)), 'redrawn as it ticks');
     const words = JSON.stringify(tracker.node({ width: 1280, height: 720 }, 3, true));
     assert.ok(words.includes('Open your chest') && words.includes('1:47'), words);
@@ -174,10 +174,10 @@ test('a step’s way stands under its words while it is not met, and a new way r
     tracker.show(tailing('Hold M to return to your ship'), 0);
     const words = JSON.stringify(tracker.node({ width: 1280, height: 720 }, 1, true));
     assert.ok(words.includes('Hold M to return to your ship'), words);
-    assert.ok(!sameQuest(tailing('Hold M to return to your ship'), tailing('Sail to Saltgrass Downs')));
-    tracker.show(tailing('Sail to Saltgrass Downs', true), 2);
+    assert.ok(!sameQuest(tailing('Hold M to return to your ship'), tailing('Sail to the Hollow')));
+    tracker.show(tailing('Sail to the Hollow', true), 2);
     const met = JSON.stringify(tracker.node({ width: 1280, height: 720 }, 3, true));
-    assert.ok(!met.includes('Sail to Saltgrass Downs'), 'no way under a step met');
+    assert.ok(!met.includes('Sail to the Hollow'), 'no way under a step met');
   } finally {
     delete page['document'];
   }

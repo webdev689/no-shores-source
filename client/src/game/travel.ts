@@ -13,22 +13,13 @@ import type { Playing } from './gameFrame.ts';
 import type { Hud } from './hud.ts';
 import type { IsleHeld } from './isles.ts';
 import { arrivalFacing, FIRST_NODE } from './nodes.ts';
-import {
-  type Fallback,
-  onOtherLand,
-  type Refuge,
-  placeOf,
-  sentOut,
-  TOLD_MS,
-  tripOrBack,
-  wayFailed,
-} from './tripBack.ts';
+import { type Fallback, onOtherLand, type Refuge, placeOf, sentOut, TOLD_MS, tripOrBack } from './tripBack.ts';
 import type { NodeInfo } from './worldData.ts';
 
 /** What travel asks of the game: the play, the HUD, the ways into a place on foot (a node arriving as asked, a
  *  dungeon, a Breach's run) and onto the sea, the island the player stands on and the way onto it, and the
  *  hub's landmass opened where another is. */
-export interface TravelGame extends Pick<TripGame, 'intoDungeon' | 'ontoPatrol'> {
+export interface TravelGame extends Pick<TripGame, 'intoDungeon' | 'ontoNode'> {
   readonly playing: Playing;
   readonly hud: Hud;
   readonly goFoot: (node: NodeInfo, facing: number, seas?: Difficulty) => Promise<void>;
@@ -54,7 +45,7 @@ export function wayBackOf(
     TravelGame,
     | 'playing'
     | 'goFoot'
-    | 'ontoPatrol'
+    | 'ontoNode'
     | 'intoDungeon'
     | 'intoBreach'
     | 'intoLandRun'
@@ -72,12 +63,12 @@ export function wayBackOf(
   if (zone) return { flow, go: zone };
   const [stood, { node, dungeon, text, seas, run, launchedFor, landRun }, held] = [flow, foot, game.ashore()];
   if (dungeon)
-    return { flow: stood, go: () => game.intoDungeon({ node: dungeon.patrol, text }, dungeon, dungeon.layout, seas) };
+    return { flow: stood, go: () => game.intoDungeon({ node: dungeon.outside, text }, dungeon, dungeon.layout, seas) };
   // A Breach's run is joined again by its name, as its room lets its company back in.
   if (run) return { flow: stood, go: () => game.intoBreach(run) };
   // So is a story mission's run laid on land.
   if (landRun) return { flow: stood, go: () => game.intoLandRun(landRun) };
-  if (launchedFor) return { flow: stood, go: () => game.ontoPatrol(node, 0, seas, launchedArrival(launchedFor)) };
+  if (launchedFor) return { flow: stood, go: () => game.ontoNode(node, 0, seas, launchedArrival(launchedFor)) };
   if (held) return { flow: stood, go: () => game.backAshore(held) };
   return { flow: stood, go: () => game.goFoot(node, arrivalFacing(node, game.playing.landmass.plan, null), seas) };
 }
@@ -139,18 +130,5 @@ export function startTravel(game: TravelGame) {
     behindVeil(after.words, work, { place, back, hub });
   };
 
-  /** A way between places (`passages/wayBetween.ts`) set out to `place` from where the player stands now, played over
-   *  the island in place of the veil: should it fail, the veil comes down and the player is taken back (to `home`,
-   *  else where they stood) or to the hub, told why, as a trip is. */
-  const wayOut = (place: string, home?: NodeInfo) => {
-    const goHome = (node: NodeInfo) => () => game.goFoot(node, arrivalFacing(node, playing.landmass.plan, null));
-    const back: Refuge | null = home ? { flow: { mode: 'foot', node: home.id }, go: goHome(home) } : wayBack();
-    return (error: unknown) => {
-      const failed = wayFailed(place, back, hub);
-      playing.flow = failed.flow;
-      behindVeil(failed.words, () => Promise.reject(error), failed.fallback);
-    };
-  };
-
-  return { travel, behindVeil, retry: () => retry, tell, wayOut };
+  return { travel, behindVeil, retry: () => retry, tell };
 }

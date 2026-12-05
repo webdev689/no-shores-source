@@ -117,7 +117,6 @@ export function listenForControls(game: Controlled): void {
     // No key breaks a travel's fade: the player has the ship again once it has arrived.
     if (sea?.travelling) return;
     // The legend's key is the map's wherever it is up, at the helm too, where the map takes every key; Set sail first.
-    // On foot, with the land's map up, the confirm and the turning keys pick a landing zone and travel there.
     const mapUp = playing.helmMap.shown;
     const mapKey = escape
       ? 'escape'

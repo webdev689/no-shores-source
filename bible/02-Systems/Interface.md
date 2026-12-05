@@ -477,7 +477,10 @@ below).
   dialogue box's top. The key
   strip gives way while someone speaks in the dialogue box. The edge's warning stands under the compass's column.
   The place line's small words stand at the face's 11 px, as the key strip's do, and at 22 over the held map at the
-  larger step ([[Game]]), so the water's name and holder are never the smallest words on the screen.
+  larger step ([[Game]]), so the water's name and holder are never the smallest words on the screen. Its words name
+  the place's kind and its island (`placeWords`); a place the page stands of its own names no kind: a forest block
+  its depth and its town's forest, a sea isle its island alone, a ship's deck nothing, a home "Home" and the cabin
+  "Ship's cabin".
 - **The fight's display** ([[Enemies]], [[Test Ground]]) is drawn by the game, a layer of its interface under the
   game's own windows that lets the pointer through to the world (`combat/hud.ts`); in the [[Game]] the company
   at the top makes way for it while it shows. It stands the compass at

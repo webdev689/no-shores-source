@@ -76,7 +76,6 @@ const DRAWN = {
 } as unknown as Activities;
 /** A character's gates with every place open. */
 const OPEN: Gates = {
-  day: [null, null, null],
   eliteDungeon: null,
   weekElite: null,
   weekAbyss: null,
@@ -396,7 +395,7 @@ test("each place's tile is its kind's emblem on its tier's ground, the island's 
   const { ui } = clicked('island:island', DEPTHS[0] ?? null, { ...FACTS, gates: OPEN });
   const sceneOf = (id: string) => ui.laid.find((each) => each.node.id === `island:${id}`)?.node.picture?.key ?? '';
   const emblems = {
-    ...{ social: 'port', playlist: 'playlist', explore: 'patrol', dungeon: 'elite', depths: 'dungeon' },
+    ...{ social: 'port', playlist: 'playlist', explore: 'peaks', dungeon: 'elite', depths: 'dungeon' },
     outposts: 'outpost',
   };
   const entries = entriesOf(panelOf({ ...FACTS, gates: OPEN }));
@@ -642,7 +641,7 @@ test('tiles step their size four pixels at a time: each texel of a scene two pix
     const { ui, step } = fakeInterface(width, 720 + (width - 1280));
     step(() => islandPanelNode(ui, panel, null, null, acts));
     for (const { node } of ui.laid)
-      if (node.picture?.key.startsWith('island scene emblem patrol') === true) keys.add(node.picture.key);
+      if (node.picture?.key.startsWith('island scene emblem peaks') === true) keys.add(node.picture.key);
   }
   assert.ok(keys.size > 0 && keys.size <= 10, `${keys.size} paintings over 64 pixels of a resize`);
 });

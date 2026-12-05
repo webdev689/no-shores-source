@@ -16,7 +16,7 @@ const props = {
 } as unknown as PropTable;
 const near = (a: number, b: number) => Math.abs(a - b) < 1e-9;
 
-test("a patrol's entrances are five numbers each: x, y, the ground, the yaw and the model", () => {
+test("a node's entrances are five numbers each: x, y, the ground, the yaw and the model", () => {
   assert.deepEqual(entrancesOf([10, 20, 3, 0.5, 1, 30, 40, 4, 0, 0, 99]), [
     { x: 10, y: 20, ground: 3, yaw: 0.5, model: 1 },
     { x: 30, y: 40, ground: 4, yaw: 0, model: 0 },

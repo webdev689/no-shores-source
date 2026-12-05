@@ -172,8 +172,8 @@ export const shownDrops = (
   );
 
 /** On foot the story is always behind the page: every way there comes after it, played through or passed over (Begin
- *  at the title, a `?at=` link, a story that could not start or go on). So no character is kept out of the patrols by
- *  a prologue that did not run. */
+ *  at the title, a `?at=` link, a story that could not start or go on). So no character is kept off the land by a
+ *  prologue that did not run. */
 export const STORY_BEHIND_ON_FOOT = true;
 
 /** Whether the page tells its room the prologue is done: once the story is behind it, and once for each word on the

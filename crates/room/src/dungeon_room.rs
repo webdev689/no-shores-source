@@ -412,7 +412,8 @@ impl Room {
         self.cache = Some(Cache { open, ..cache });
     }
 
-    /// A run won, toward a player's triumphs: its kind, tier, island and Elite Dungeon; and now and then a unique piece
+    /// A run won, toward a player's triumphs: its kind (a playlist's, an Elite Dungeon's, a sea island's, any other
+    /// dungeon's), tier, island and Elite Dungeon; and now and then a unique piece
     /// of furniture, an Abyss one for any dungeon won at Abyss, else an Elite Dungeon's for one won.
     fn count_run(&mut self, player: PlayerId) {
         let Some(run) = self.run.as_ref() else { return };
@@ -420,7 +421,7 @@ impl Room {
             (crate::run::Pays::Playlist { .. }, _) => "playlist",
             (_, gear::Source::Elite | gear::Source::Abyss) => "elite",
             (_, gear::Source::Sea) => "sea",
-            _ => "patrol",
+            _ => "dungeon",
         };
         let place = run.place.clone();
         let mut fields = vec![("kind", kind), ("tier", self.difficulty.name())];

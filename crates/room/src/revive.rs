@@ -24,8 +24,8 @@ pub const REVIVE_REACH_M: f64 = 2.5;
 pub const REVIVE_RISE_M: f64 = 2.0;
 
 /// What a room keeps of its players standing again: each fallen player an ally is reviving, with the ally and the
-/// ticks they have held; in a patrol zone or a world boss's node the points near where a player fell that they may
-/// stand again at (`respawns.rs`); and an activity's checkpoints (`checkpoints.rs`), held in a run's room.
+/// ticks they have held; in a world boss's node the points near where a player fell that they may stand again at
+/// (`respawns.rs`); and an activity's checkpoints (`checkpoints.rs`), held in a run's room.
 #[derive(Debug, Default)]
 pub(crate) struct Respawning {
     pub revivals: BTreeMap<PlayerId, (PlayerId, u32)>,

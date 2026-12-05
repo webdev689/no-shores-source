@@ -84,7 +84,7 @@ pub const CRATES: &[CrateRule] = &[
         door: true,
     },
     // A tool run at build time: it bakes what the rooms read, so it may use the rules that make the land, and the
-    // dungeons' families of props, which say which of a patrol's props hold things.
+    // dungeons' families of props, which say which props hold things.
     CrateRule {
         name: "bake",
         workspace: &["city", "dungeon", "land", "layout", "world"],

@@ -72,7 +72,7 @@ from the sea, fresh water and the claim's edge), then:
 
 1. **The areas.** Each kind scores the land by what it wants: flat ground for a hamlet, a summit for a tower, the shore
    for a dock, a river bank for a mill, a slope for a quarry. Areas keep at least 50 m of open ground between their
-   reaches and spread over the claim, so something stands every couple of hundred metres. Each but a landing, a gate,
+   reaches and spread over the claim, so something stands every couple of hundred metres. Each but a landing,
    an entrance, a dock, a wreck and a causeway stands only on land a way is laid to from the first area, by the way
    finder's own ground (dry land or a river, no steeper than a stepped way, clear of the claim's edge): where none
    is, it stands where it scores best (`areas::reached_from`). An outpost site's landing comes first, on its seaward
@@ -122,7 +122,7 @@ from the sea, fresh water and the claim's edge), then:
    past or under. A pot, urn or barrel leans on a building only where its boxes keep that building's cells within the
    same budget.
 4. **The set pieces** of the kinds no village grows, each of forged props and the city's solids, facing the way it
-   is entered: a landing's boardwalk, lanterns, stores and a beached boat; a gate's stone arch between palisades; a
+   is entered: a landing's boardwalk, lanterns, stores and a beached boat; an entrance's stone arch between palisades; a
    camp's palisade round tents and a fire, its gap toward the path, no stake within a cell and a metre (9 m) of the
    line out through it along the grid's rows or columns, whichever lie more across it, so a cell's middle always lies
    in the gap for a way to reach the camp by (measured so, as the owner kept it:
@@ -142,20 +142,20 @@ from the sea, fresh water and the claim's edge), then:
    half-width and a metre off every building (the nearest of all where none does); a small place's at its middle, the
    open ground its lane runs through to its building beyond; and where three or more buildings stand within 25 m round
    the middle (a coven's huts), at the rim taking them in, so the ways stop outside the ring. A way that ends at an
-   area's middle stops short of what stands there (a gate's arch, a tower, a hull, the wilds' standing stone), a way of
-   one straight segment as any other, so the piece stays. A graveyard of ships heaps its salvage and its scavengers'
-   fire at its middle, its hulls 44 to 64 m out round it, each snapped mast askew by its hull. Bridges carry paths over
-   rivers: a timber deck 0.5 m thick, so a body walks on it, 0.3 m over the land at its higher end, 3 m past each bank
-   and on out along a lower bank until its two ends' land stands within 0.15 m, so a body steps onto it at either end;
-   rails 0.8 m past the walked width; deck and rails laid in lengths short enough that each one's box keeps close to it
-   on a slant, so no rail's box reaches onto the way. Along every way, beside it and clear of every other way (a
-   village's streets and lanes among them) and of what stands: a signpost where it leaves a place and where it reaches
-   one; a milestone every 160 m between the places; a scene every 80 to 180 m (a cart broken down with its crates, a
-   fallen log, a cold campfire with a log to sit on, a heap of stones); lanterns on posts every 42 m along the ways
-   within 70 m of a settlement (a hamlet, farm, keep, landing, camp, dock or mill), side to side; and drystone walls
-   along both sides of the tracks within 170 m of a hamlet or farm, 0.8 m through, broken by gaps, with fallen stones,
-   each length sunk under the lowest ground along it and as much taller as the ground rises. Round the largest thing
-   seated about a shrine's middle, 6 m past its corners, a ring of twelve standing stones 2.6 to 4.2 m tall, a few
+   area's middle stops short of what stands there (an entrance's arch, a tower, a hull, the wilds' standing stone), a
+   way of one straight segment as any other, so the piece stays. A graveyard of ships heaps its salvage and its
+   scavengers' fire at its middle, its hulls 44 to 64 m out round it, each snapped mast askew by its hull. Bridges carry
+   paths over rivers: a timber deck 0.5 m thick, so a body walks on it, 0.3 m over the land at its higher end, 3 m past
+   each bank and on out along a lower bank until its two ends' land stands within 0.15 m, so a body steps onto it at
+   either end; rails 0.8 m past the walked width; deck and rails laid in lengths short enough that each one's box keeps
+   close to it on a slant, so no rail's box reaches onto the way. Along every way, beside it and clear of every other
+   way (a village's streets and lanes among them) and of what stands: a signpost where it leaves a place and where it
+   reaches one; a milestone every 160 m between the places; a scene every 80 to 180 m (a cart broken down with its
+   crates, a fallen log, a cold campfire with a log to sit on, a heap of stones); lanterns on posts every 42 m along the
+   ways within 70 m of a settlement (a hamlet, farm, keep, landing, camp, dock or mill), side to side; and drystone
+   walls along both sides of the tracks within 170 m of a hamlet or farm, 0.8 m through, broken by gaps, with fallen
+   stones, each length sunk under the lowest ground along it and as much taller as the ground rises. Round the largest
+   thing seated about a shrine's middle, 6 m past its corners, a ring of twelve standing stones 2.6 to 4.2 m tall, a few
    leaning and every fifth fallen, none within 2 m of a way. Beside a farm, 10 m or 20 m past what is seated about its
    middle and by where its first way comes in where it can be, a fold for its stock: a 12 by 9 m pen of drystone 0.7 m
    through, its gate toward the farm, on ground level to 0.4 m and clear of every way, of what is seated and of what
@@ -197,10 +197,10 @@ from the sea, fresh water and the claim's edge), then:
    closing to a slot (11 and 7 m) where the way runs 80 m or more with every point 60 m past any area's reach, and
    opening to a bay (22 and 18 m) at a bend sharper than 0.5 rad or by a river crossing; the great works take the
    half-width where they stand. The edges of basins and canyons wander outward with a noise; a gorge runs out of the
-   claim from each gate toward its instance and from the landing toward the sea. Everything else in the claim is raised
-   into a massif whose faces fall to the floor over 16 m in four ledges of strata, its top rough, as high as the biome's
-   land stands (38 m in the highland, 12 m in the swamp). Outcrops stand up in the wilds and arenas (up to five) and
-   at the rims of the wider basins (two), for cover and to break the long views, all of one shape ([[Land]]): the
+   claim from each entrance toward its instance and from the landing toward the sea. Everything else in the claim is
+   raised into a massif whose faces fall to the floor over 16 m in four ledges of strata, its top rough, as high as the
+   biome's land stands (38 m in the highland, 12 m in the swamp). Outcrops stand up in the wilds and arenas (up to five)
+   and at the rims of the wider basins (two), for cover and to break the long views, all of one shape ([[Land]]): the
    brief's `rock`, or else the climate's (mesas in the desert, steppe and savanna, tors on the temperate coast and in
    the woodland, crags in the highland and tundra, knolls in the rainforest, hummocks in the swamp). Each is as large
    as the room round it lets it be, each later try smaller: a mesa 18 to 52 m in radius (two faces from 49 m), a tor
@@ -268,8 +268,8 @@ from the sea, fresh water and the claim's edge), then:
    chalk's white instead (the client turns its rubble solids to the `chalk` material, a picture of the same stone tile
    brought to white).
 9. **The sites** the activities that come later will stand on (`sites::mark`): a landing at the landing and at an
-   instance's way in, each gate and what it leads to, and where foes hold ground: a foes' site at the middle of every
-   area but a landing, a gate, an entrance, a hamlet, a farm, a mill, a wilds, a Breach's hollow and a guild's plot,
+   instance's way in, and where foes hold ground: a foes' site at the middle of every
+   area but a landing, an entrance, a hamlet, a farm, a mill, a wilds, a Breach's hollow and a guild's plot,
    reaching 0.8 of its radius and holding the area's name.
 10. **The section** is the land the carving left as floor, a few metres onto its cliffs' feet, no cell of it touching
     the sea, and the bridges over water a cell wider either side, in the claim, as one piece with its holes filled,
@@ -367,7 +367,7 @@ by any corner. What a body meets keeps to what is drawn ([[What a Body Meets Kee
 more than 0.45 m off what it boxes (`city::hug`), nor leaves more than that of it out, but for a tilted solid as
 below. A prop is the parts its drawn shape fills ([[Forged Models]], "Parts"), each within a 0.25 m column of its
 mesh; a turned prop is in strips within 0.2 m of its parts, so its edges stand no further past what is drawn than a
-solid's. A gate's arch has its parts taken down to its foot so the opening under its bar stays shut. A solid is cut
+solid's. An entrance's arch has its parts taken down to its foot so the opening under its bar stays shut. A solid is cut
 into parts of its own frame: an arch its two jambs and its head over the crown of its opening, so a body walks under
 it; a column, a dome, a pyramid and a gable in layers that narrow as it does, a wide round in crossed boxes inside it,
 each kept to the faces the page draws (a round's polygon, a dome's rings). A part turned off the world's axes is
@@ -397,7 +397,7 @@ none shrinks. No box of a solid, prop or building stands across a way's walked w
 ## Heights
 
 Where the brief asks for `heights`, each area's floor stands at a level by its kind, as a share of the massif's
-height: the land's own for what meets the sea, a river or a gorge out, and for what lies sunk (a landing, a gate, a
+height: the land's own for what meets the sea, a river or a gorge out, and for what lies sunk (a landing, a
 dock, a wreck, a mill, a quarry, a graveyard, a coven, a cave); the wilds and an arena 0.2, a farm 0.25, a hamlet 0.35,
 a camp 0.4, a ruin 0.45, a shrine 0.55, a tower and a lighthouse 0.6, a keep 0.7. Then every point of every way
 (`heights`): a point on an area's floor holds that area's level; every other holds the lower of its way's two areas'
@@ -466,9 +466,7 @@ three are cut, 60 m apart, each keeping every stair cut before it climbing. The
 stair's top landing (3 m, from the high floor's edge) stands at the highest the land does under it. The map joins each
 ledge's two nearest places by a `Stair`.
 
-With heights a gate stands in a cleft of the rock, a floor of 14 m reach where its way arrives and its gorge leaves,
-and once the land is carved its palisade runs on from its last stakes, a stake every 1.1 m, until each side meets the
-rock. A coven or a cave at the land's own level opens into a cavern (`caverns`): from the first of the four quarters
+A coven or a cave at the land's own level opens into a cavern (`caverns`): from the first of the four quarters
 along which its floor gives onto rock well inside the claim and dry, a tunnel 12 to 36 m long and 12 m wide into a
 hollow of 20 m reach, both cut into the rock at its level before the climbs and dead rock are found; each roofed
 with rock (a cave roof, [[Cities]]) 7 m over the hollow's floor and 5 m over the tunnel's, its edges resting 5 m on
@@ -486,7 +484,7 @@ laid, for missions, events and raids to place their fights, checkpoints and boss
 in their order; then the lookout at each climb's top. Each space has its middle and reach, its
 floor's level as a share of the massif's height (0 the land's own level, 1 the massif's top), and whether it is
 roofed: five of its middle and eight points half its reach out under a solid at least 1.8 m over the floor, so a
-tower on an open area's middle does not roof it. A gate's space names the node it leads to. The connections are its
+tower on an open area's middle does not roof it. The connections are its
 ways (each joining the two areas it was laid between), its climbs (from the area it climbs out of to the lookout), its
 ledges' stairs (between the places nearest their two ends) and its caverns' tunnels, each with its walked width
 and its line. On continent 1 every space is reached from the first (`crates/room/tests/map_planned.rs`).

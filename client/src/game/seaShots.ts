@@ -151,7 +151,6 @@ const DRAWN = {
 } as unknown as Activities;
 /** Every tier open, so the region's dungeons are met at each. */
 const OPEN = {
-  day: [null, null, null],
   eliteDungeon: null,
   weekElite: null,
   weekAbyss: null,

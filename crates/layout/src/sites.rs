@@ -1,5 +1,5 @@
 //! Where a layout's activities will stand, marked as it is laid out so the systems that come later find their places
-//! ready: where players come ashore or in, the gates into other nodes, and where foes hold ground.
+//! ready: where players come ashore or in, and where foes hold ground.
 
 use crate::areas::Area;
 use crate::brief::AreaKind;
@@ -11,8 +11,6 @@ use serde::Serialize;
 pub enum SiteKind {
     /// Where players come ashore.
     Landing,
-    /// A way into an instance; the site names it.
-    Gate,
     /// Where foes hold ground.
     Foes,
 }
@@ -27,7 +25,7 @@ pub struct Site {
     pub holds: Option<String>,
 }
 
-/// Marks a layout's sites: a landing at each place players arrive at, a gate at each way into an instance, and foes
+/// Marks a layout's sites: a landing at each place players arrive at, and foes
 /// holding every other area but a hamlet, a farm or a mill, a Breach's hollow and a guild's plot.
 #[must_use]
 pub fn mark(areas: &[Area]) -> Vec<Site> {
@@ -36,7 +34,6 @@ pub fn mark(areas: &[Area]) -> Vec<Site> {
     for area in areas {
         match area.kind {
             AreaKind::Landing | AreaKind::Entrance => sites.push(site(SiteKind::Landing, area.at, area.radius, None)),
-            AreaKind::Gate => sites.push(site(SiteKind::Gate, area.at, area.radius, None)),
             _ => {}
         }
         let held = !matches!(
@@ -46,7 +43,6 @@ pub fn mark(areas: &[Area]) -> Vec<Site> {
                 | AreaKind::Mill
                 | AreaKind::Landing
                 | AreaKind::Entrance
-                | AreaKind::Gate
                 | AreaKind::Wilds
                 | AreaKind::Breach
                 | AreaKind::Plot

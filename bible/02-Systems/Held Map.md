@@ -287,7 +287,7 @@ The map on land speaks in icon glyphs, with little text, and a table on it says 
     keeps no stall, a sealed letter on a slate coin, the blue of his vest toward the ink; each faction's coin in its
     cloth with its banner's emblem (the Stormcallers' bolt, the Lamplighters' flame over a lamp, the Veiled's crescent
     and star); the bounty board its sign's own "!" on a gold diamond. Each site: a landing's chevrons;
-    a gate's open arch; foes' crossed blades; and each dungeon's entrance a bone skull, "Dungeon", its
+    foes' crossed blades; and each dungeon's entrance a bone skull, "Dungeon", its
     dungeon's name lettered beside it once the room has named it (the room's word on the entrances, `Entrances.named`;
     [[Dungeons Are Marked on the Map, Passage Doors Read as Passages, and the Legends Make Sense]]); in a block of
     Explore's forest, the block's dungeon's door so, named as the block is (`ForestGame.doorOnMap`). The player's
@@ -308,8 +308,8 @@ The map on land speaks in icon glyphs, with little text, and a table on it says 
     never painted again for them, and the gauntlets cover them as they cover the coin.
   - **The table**, framed as the sea's key is, in the corner clear of the gauntlets over the fewest glyphs and names
     (keeping its corner while it can), the names then laid again clear of it: the land's name at its head; then its
-    rows in groups (`GLYPH_GROUPS`): the keepers and the bounty board; the factions; the ways in and through (landing,
-    gate, dungeon); what is met on the land (foes); the loss's red ("Foes too strong for you") where a place is lettered
+    rows in groups (`GLYPH_GROUPS`): the keepers and the bounty board; the factions; the ways in (landing,
+    dungeon); what is met on the land (foes); the loss's red ("Foes too strong for you") where a place is lettered
     in it; then the player's arrow, "You", and "Your company" and "Other players" while the map shows one. The lines a
     layout's sheet draws (tracks, paths, walls and buildings, low walls, roofs and the area's edge) are drawn but not
     keyed ([[The Land Map Keys Only What Is Met, and Every Unmarked Use Wears the Glass]]). Each glyph is listed once,

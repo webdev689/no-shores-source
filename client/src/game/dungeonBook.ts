@@ -1,4 +1,4 @@
-// The pictures a dungeon or a patrol's entrances wear, as one small array the city's painter paints: each turned to
+// The pictures a dungeon or a node's entrances wear, as one small array the city's painter paints: each turned to
 // the island's climate as the textures turn it, and the plain colours by the city's own layers.
 import { type BookPicture, COLOUR_LAYERS, LAYER_SIZE, MATERIALS } from '../city/pictures.ts';
 import type { CityClimate } from '../city/plan.ts';

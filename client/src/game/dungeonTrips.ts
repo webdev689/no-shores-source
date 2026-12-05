@@ -1,4 +1,4 @@
-// Going into a dungeon and out again: a patrol's or an Elite Dungeon's from its node's entrance, and a story mission's
+// Going into a dungeon and out again: an Elite Dungeon's from its node's entrance, and a story mission's
 // run from its mouth, back out before the door the player went in by, facing away from it; a sea island's from its
 // door on the sea, back out onto the island; and a run gone into from the sea (the Playlist's, the island's tiles'),
 // back aboard where the ship lies; and a forest block's from its door, back out by the way the forest gives. Every
@@ -53,7 +53,7 @@ export interface SeaBack {
 }
 
 /** What going in and out asks of the game: the player's place on foot, its way behind the veil, the room's module, a
- *  way into a dungeon's room (`dungeon.room`) and onto a patrol or the sea, the places the company's members play in,
+ *  way into a dungeon's room (`dungeon.room`) and onto a node or the sea, the places the company's members play in,
  *  and the dungeons' drawers. */
 export interface TripGame {
   readonly foot: () => TripFoot | null;
@@ -66,8 +66,8 @@ export interface TripGame {
     seas: Difficulty,
   ) => Promise<void>;
   /** Onto a node; at an outpost site, into the room of the outpost of the guild of key `guild` where one is given. */
-  readonly ontoPatrol: (
-    patrol: NodeInfo,
+  readonly ontoNode: (
+    node: NodeInfo,
     facing: number,
     seas: Difficulty,
     arriving?: AtEntrance | 'relog',
@@ -92,7 +92,7 @@ export interface TripGame {
   readonly companyPlaces: () => Promise<readonly (string | null)[]>;
   readonly drawers: {
     readonly props: PropTable | null;
-    show(layout: DungeonLayout, patrol: NodeInfo, entrance: Entrance | undefined): Promise<void> | void;
+    show(layout: DungeonLayout, outside: NodeInfo, entrance: Entrance | undefined): Promise<void> | void;
   };
 }
 
@@ -177,7 +177,7 @@ export function dungeonTrips(
       const before = entrance && props ? beforeDoor(entrance, props) : underGate(node, number);
       const arriving = before ? { number, ...before } : undefined;
       game.travel({ kind: fell ? 'wiped' : 'leave', node: node.id, name: layout.name }, () =>
-        game.ontoPatrol(node, before?.facing ?? 0, seas, arriving),
+        game.ontoNode(node, before?.facing ?? 0, seas, arriving),
       );
     };
   /** A guild's dungeon's ask for its run `room`, laid for the week the run's name carries, named for its outpost's
@@ -193,7 +193,7 @@ export function dungeonTrips(
     (layout: DungeonLayout, fell: boolean) =>
       game.travel({ kind: fell ? 'wiped' : 'leave', node: node.id, name: layout.name }, async () => {
         const out = await gate();
-        await game.ontoPatrol(node, out.facing, 'normal', { number: 0, ...out }, key);
+        await game.ontoNode(node, out.facing, 'normal', { number: 0, ...out }, key);
       });
   /** Out of a run gone into from the sea, back aboard where the ship lies (`ontoSea`): over the island's tiles where it
    *  waits off one. */
@@ -317,9 +317,9 @@ export function dungeonTrips(
       const from = foot?.dungeon;
       const away = wayOut(foot);
       if (!foot || !from || !away) return;
-      const place = from.patrol.id;
+      const place = from.outside.id;
       const ask = { throat: place, name: THROAT_NAME };
-      const outside = { node: from.patrol, text: foot.text };
+      const outside = { node: from.outside, text: foot.text };
       // Named for the Warrens run it lies behind, by its instance: the Throat's host asks that run who may come in.
       const instance = nodeOfRoom(from.room)?.run;
       if (!instance) return;
@@ -471,7 +471,7 @@ export function dungeonTrips(
       void game.module.then((module) => {
         const layout = askLayout(module, ask);
         const outside = { node: seaPlace(sea.continent, layout), text: '' };
-        // Out before the door, as a patrol's entrance stands a player out of it: x east, y south.
+        // Out before the door, as a node's entrance stands a player out of it: x east, y south.
         const before = { x: x + Math.sin(facing) * BEFORE_DOOR_M, y: y - Math.cos(facing) * BEFORE_DOOR_M, facing };
         const away = (laid: DungeonLayout, fell: boolean) =>
           game.travel({ kind: 'surface', name: laid.name, fell }, () => game.ontoSea(before));

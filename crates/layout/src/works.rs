@@ -57,7 +57,7 @@ fn longest_run(path: &Path, areas: &[Area]) -> Option<Run> {
 
 /// What the works keep off: every way's walked width (the paths', the climbs', the villages' streets), and the floors
 /// cut into the rock before them (each cavern's tunnel and hollow, each ledge's slot onto its stair's top, each run's
-/// cut floor) and each landing zone's fire, as capsules from one point to another with a half-width.
+/// cut floor), as capsules from one point to another with a half-width.
 #[derive(Debug, Clone, Copy)]
 pub struct Kept<'a> {
     pub ways: &'a [Path],

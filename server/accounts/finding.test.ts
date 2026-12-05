@@ -147,7 +147,7 @@ test('Find a Company is reached by WebSocket for an Elite Dungeon or the week’
   assert.equal(asked('/v1/find/node-krakens-grotto--sea'), 'node-krakens-grotto--sea', 'at Normal, from the sea');
   for (const path of [
     '/v1/find/node-saltworm-warrens--abyss',
-    '/v1/find/node-saltgrass-downs--dungeon-1',
+    '/v1/find/node-hollow--dungeon-1',
     '/v1/find/node-krakens-grotto--run-k3j4h5g6',
     '/v1/find/node-krakens-grotto--normal',
     '/v1/find/sea',
@@ -158,7 +158,7 @@ test('Find a Company is reached by WebSocket for an Elite Dungeon or the week’
     '/v1/find/node-forsaken-cistern--elite--sea--sea',
     '/v1/find/node-forsaken-cistern--sea--sea',
     '/v1/find/node-forsaken-cistern--sea--elite',
-    '/v1/find/node-saltgrass-downs--dungeon-1--sea',
+    '/v1/find/node-hollow--dungeon-1--sea',
     '/v1/find/playlist-elite--run-k3j4h5g6',
   ])
     assert.equal(asked(path), null, path);
@@ -516,7 +516,7 @@ test('a Breach is launched from its own zone at its tier’s level, Hard once No
   assert.equal(asked('/v1/find/node-underbough--breach-hard'), 'node-underbough--breach-hard');
   assert.equal(asked('/v1/find/node-underbough--breach-easy'), null);
   assert.equal(asked('/v1/find/node-overlook-social--breach-normal'), null, 'no Breach’s gate stands there');
-  assert.equal(asked('/v1/find/node-saltgrass-downs--breach-normal'), null, 'nor in the Downs, its module scenery');
+  assert.equal(asked('/v1/find/node-hollow--breach-normal'), null, 'nor at another node');
   const { tokens: hardy, finderOf: hardOf, kept, ids } = await world(['Cal', 'Eve'], 29);
   const story = { prologue: true, breaches: ['drowned-vale/normal'] };
   await kept.save(ids['Cal'] ?? '', 'room:Cal', JSON.stringify({ shown: { level: 29 }, story }), '{}');

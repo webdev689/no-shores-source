@@ -16,12 +16,12 @@ const bytes = await readFile(
 );
 const module = new WebAssembly.Module(bytes);
 const plan = breachPlanOf(module);
-/** The gate's zone, Underbough, a town's social space; and the Saltgrass Downs, whose module stands as scenery. */
+/** The gate's zone, Underbough, a town's social space; and the Hollow, a node with no gate. */
 const zone = {
   ...{ id: 'underbough', kind: 'social', name: 'Underbough', continent: 'continent-1' },
   ...{ ring: [], spawns: [[5, 6]], centre: [0, 0] },
 } as NodeInfo;
-const downs = { ...zone, id: 'saltgrass-downs', kind: 'field', name: 'The Saltgrass Downs' } as NodeInfo;
+const hollow = { ...zone, id: 'hollow', kind: 'field', name: 'The Hollow' } as NodeInfo;
 const RUN = 'node-underbough--breach-hard--run-k3j4h5g6';
 
 /** The trips with the player on foot as `foot` says, every trip and ask kept, and the gate's answer as `answer` (none
@@ -49,8 +49,7 @@ function tripsOn(foot: { node: NodeInfo; run: InBreach | null }, answer: number 
     },
     module: Promise.resolve(module),
     nodes: [zone],
-    ontoPatrol: async (patrol, _facing, _seas, arriving) =>
-      void went.push(`onto ${patrol.id}${arrivalQuery(arriving!)}`),
+    ontoNode: async (node, _facing, _seas, arriving) => void went.push(`onto ${node.id}${arrivalQuery(arriving!)}`),
     intoBreach: async (into) => void went.push(`into ${into.run}`),
     tell: (words) => void told.push(words),
     wait: () => Promise.resolve(),
@@ -63,7 +62,7 @@ test("a Breach's run reads by its plan as its tier and its gate's zone; any othe
   assert.deepEqual(runOf(plan, [zone], RUN), { run: RUN, tier: 1, plan, zone });
   assert.equal(runOf(plan, [zone], 'node-krakens-grotto--run-k3j4h5g6'), null);
   assert.equal(runOf(plan, [], RUN), null, 'no zone, no run');
-  assert.equal(runOf(plan, [zone, downs], 'node-saltgrass-downs--breach-hard--run-k3j4h5g6'), null, 'not the Downs');
+  assert.equal(runOf(plan, [zone, hollow], 'node-hollow--breach-hard--run-k3j4h5g6'), null, 'not the Hollow');
 });
 
 test('a run launched from the Playlist goes to its gate, joined with the run; its gate opens the way in', async () => {

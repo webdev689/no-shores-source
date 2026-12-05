@@ -16,8 +16,8 @@ const TEST_ROAD: QuestLine = {
       id: 'take-back-storm',
       task: 'Take back the storm-glass',
       goals: [
-        { kind: 'reach', node: 'saltgrass-downs', place: 'The Tithe Barns', text: 'The Tithe Barns' },
-        { kind: 'kill', node: 'saltgrass-downs', place: 'Tithe Camp', count: 5, text: 'Tithe at Tithe Camp' },
+        { kind: 'reach', node: 'hollow', place: 'The Tithe Barns', text: 'The Tithe Barns' },
+        { kind: 'kill', node: 'hollow', place: 'Tithe Camp', count: 5, text: 'Tithe at Tithe Camp' },
       ],
     },
     { id: 'catch-tithe-sea', task: 'At sea', goals: [{ kind: 'sea', side: 'tithe', text: 'A Tithe ship beaten' }] },
@@ -44,8 +44,8 @@ const TEST_ROAD: QuestLine = {
       goals: [
         {
           kind: 'tail',
-          node: 'saltgrass-downs',
-          from: 'Saltgrass',
+          node: 'hollow',
+          from: 'Old Cairn',
           to: 'Chalkpit Ruin',
           foe: 'Collector',
           text: 'Follow',
@@ -90,18 +90,18 @@ const OVERLOOK = node({
     { kind: 'stormcallers', keeper: [1040, 5], counter: [1040, 4] },
   ],
 });
-const SALTGRASS = node({
-  id: 'saltgrass-downs',
+const HOLLOW = node({
+  id: 'hollow',
   kind: 'field',
-  name: 'Saltgrass Downs',
+  name: 'The Hollow',
   spawns: [[5000, 0]],
-  places: [{ name: 'Saltgrass', at: [5200, 300], radius: 40 }],
+  places: [{ name: 'Old Cairn', at: [5200, 300], radius: 40 }],
 });
 const GULLWING = node({ id: 'gullwing-vale', kind: 'field', name: 'Gullwing Vale', spawns: [[-8000, 0]] });
 const MAW = node({ id: 'maw-shallows', kind: 'boss', name: 'The Maw of the Shallows', spawns: [[-8100, 50]] });
 const MILL = node({ id: 'burned-mill', kind: 'mission', name: 'The Burned Mill', spawns: [[5600, 900]] });
 const CHART: Chart = {
-  nodes: [OVERLOOK, SALTGRASS, GULLWING, MAW, MILL],
+  nodes: [OVERLOOK, HOLLOW, GULLWING, MAW, MILL],
 };
 
 /** The guide's point and its steps' words, as the compass and the tracker show them. */
@@ -117,9 +117,9 @@ const sea = (ship: readonly [number, number], more: Partial<Extract<Standing, { 
 
 test('a tail points at its start in its zone, the room’s mark once it walks, its landing from the sea and from Overlook', () => {
   const tail = onTask('test-quest', 'tail-collector');
-  assert.deepEqual(guide(tail, land(SALTGRASS, [5000, 0]), CHART), { at: [5200, 300], notes: [null] });
-  assert.deepEqual(guide(tail, land(SALTGRASS, [5000, 0], { marked: [5300, 320] }), CHART).at, [5300, 320]);
-  assert.deepEqual(guide(tail, sea([0, -2000]), CHART), { at: [5000, 0], notes: [LEGS.sail('Saltgrass Downs')] });
+  assert.deepEqual(guide(tail, land(HOLLOW, [5000, 0]), CHART), { at: [5200, 300], notes: [null] });
+  assert.deepEqual(guide(tail, land(HOLLOW, [5000, 0], { marked: [5300, 320] }), CHART).at, [5300, 320]);
+  assert.deepEqual(guide(tail, sea([0, -2000]), CHART), { at: [5000, 0], notes: [LEGS.sail('The Hollow')] });
   assert.deepEqual(guide(tail, land(OVERLOOK, [1000, 0]), CHART), { at: [5000, 0], notes: [LEGS.ship] });
 });
 
@@ -202,14 +202,14 @@ test('a goal done anywhere says so and leaves the compass to the next', () => {
     task.goals.some((goal) => goal.kind === 'cast'),
   );
   assert.ok(cast);
-  const casting = guide(onTask(cast.quest.id, cast.task.id), land(SALTGRASS, [5000, 0]), CHART);
+  const casting = guide(onTask(cast.quest.id, cast.task.id), land(HOLLOW, [5000, 0]), CHART);
   const index = cast.task.goals.findIndex((goal) => goal.kind === 'cast');
   assert.equal(casting.notes[index], LEGS.anywhere);
 });
 
 test('inside a dungeon only what stands in it is pointed at, the rest waiting until the player is out', () => {
   const tail = onTask('test-quest', 'tail-collector');
-  assert.deepEqual(guide(tail, land(SALTGRASS, [100, 100], { inside: true }), CHART), { at: null, notes: [null] });
+  assert.deepEqual(guide(tail, land(HOLLOW, [100, 100], { inside: true }), CHART), { at: null, notes: [null] });
   const inside = { inside: true, foes: [{ name: 'High Assessor Corvane', rank: 5, at: [12, 30] as const }] };
   const boss = onTask('test-quest', 'face-high-assessor', [1]);
   assert.deepEqual(guide(boss, land(MAW, [10, 10], inside), CHART).at, [12, 30]);
@@ -253,7 +253,7 @@ const UNDERBOUGH = node({
 });
 
 test("the story's mission is pointed at its mouth, Underbough's Pathway Gate: from the sea at the town, then the gate", () => {
-  const chart = { ...CHART, nodes: [OVERLOOK, SALTGRASS, GULLWING, MAW, MILL, UNDERBOUGH] };
+  const chart = { ...CHART, nodes: [OVERLOOK, HOLLOW, GULLWING, MAW, MILL, UNDERBOUGH] };
   const gate = [3150, 12] as const;
   const wayDown = onTask('under-the-downs', 'the-way-down');
   assert.deepEqual(guide(wayDown, sea([0, -2000]), chart), { at: [3000, 0], notes: [LEGS.sail('Underbough')] });
@@ -268,7 +268,7 @@ test("the story's mission is pointed at its mouth, Underbough's Pathway Gate: fr
 });
 
 test("inside the mission's run each post and the dig point at the room's mark for them", () => {
-  const chart = { ...CHART, nodes: [OVERLOOK, SALTGRASS, GULLWING, MAW, MILL, UNDERBOUGH] };
+  const chart = { ...CHART, nodes: [OVERLOOK, HOLLOW, GULLWING, MAW, MILL, UNDERBOUGH] };
   const ids = ['the-first-post', 'the-second-post', 'the-third-post', 'the-fourth-post', 'bring-down-hask'];
   const story = QUESTS.find((line) => line.id === 'under-the-downs');
   const runTasks = story?.tasks.filter((task) => task.goals.some((goal) => goal.node?.includes('--mission-'))) ?? [];

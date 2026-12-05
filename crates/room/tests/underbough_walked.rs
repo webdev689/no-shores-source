@@ -2,8 +2,9 @@
 //! settled ground and boxes: from each arrival along its townsfolk's ways to the Mage's, the vault's and the mail's
 //! counters, the ones its file serves, and up Gate Lane to the Breach's gate, which its file seats; down Pathway Lane
 //! through the open gate and down the ride to its end, all in its section, past the dell's bank through level forest,
-//! and past the end outside it; every built thing standing on the ground as it settled, none floating, none sunk; and
-//! no crown of its woods reaching over anything it stands.
+//! and past the end outside it; every built thing standing on the ground as it settled, none floating, none sunk; no
+//! crown of its woods reaching over anything it stands; and each mission's guards and watch past the Pathway Gate's
+//! arch, on the ride in its section, on its ground.
 
 use movement::{Block, Blocks, Body, Controls, Mode, TICK_SECONDS, step_body};
 use room::{Floor, standing_on};
@@ -25,6 +26,8 @@ const BEFORE_DOOR_M: f64 = 1.5;
 /// `RIDE_NARROW_M`).
 const RIDE_SECTION_M: [f64; 2] = [2150.0, 40.0];
 const RIDE_NARROW_M: [f64; 2] = [400.0, 10.0];
+/// How far past the gate's line its towers reach toward the ride: half their depth along the lane (`city::gate`).
+const CLEAR_OF_ARCH_M: f64 = 3.5;
 
 struct Town {
     layout: layout::Layout,
@@ -445,4 +448,92 @@ fn no_crown_of_its_woods_reaches_over_anything_the_town_stands_its_roofs_and_eav
         into.len(),
         &into[..into.len().min(12)]
     );
+}
+
+/// Underbough's room from its file, as the node's door opens it (`room-wasm` `open_node`), but for its one arrival:
+/// 15 m inside the Pathway Gate's arch, so one joining comes up to the gate at once.
+fn room_at_the_gate(town: &Town) -> room::Room {
+    let [x, y, _] = town.node.pathway.expect("its Pathway Gate is in its file");
+    let blocks = town.node.boxes.iter().map(Block::from_floats).collect();
+    let section = room::Section {
+        ring: town.node.ring.clone(),
+        spawns: vec![[x - 15.0, y]],
+        falls_kill: true,
+        fall_zones: Vec::new(),
+    };
+    let levels = gear::world::island_levels(&town.node.continent);
+    let mut room = room::Room::garrisoned_round(
+        town.floor.clone(),
+        blocks,
+        section,
+        town.node.kind,
+        (&town.node.id, levels),
+        None,
+    );
+    room.set_island(&town.node.continent);
+    let places = town.node.places.iter().map(|place| gear::quests::Place {
+        name: place.name.clone(),
+        at: place.at,
+        radius: place.radius,
+    });
+    room.set_places(places.collect());
+    room.set_paths(town.node.paths.clone());
+    room.open_pathway([x, y, town.node.pathway.expect("its gate")[2]]);
+    room
+}
+
+#[test]
+fn each_missions_guards_and_watch_stand_past_the_pathway_gates_arch_on_the_ride_in_its_section_on_open_ground() {
+    let town = town();
+    let [gate_x, gate_y, _] = town.node.pathway.expect("its Pathway Gate is in its file");
+    let defs = gear::quests::quests();
+    for (story, way) in [("under-the-downs", "the-way-down"), ("tollhaven", "the-way-over")] {
+        let mut room = room_at_the_gate(town);
+        room.set_quest_defs(defs);
+        let at = defs.quests.iter().position(|quest| quest.id == story).expect("the file's story");
+        let mut character = gear::Character::starting();
+        (character.story.prologue, character.allegiance.pledge) = (true, 1);
+        character.quests = std::mem::take(&mut character.quests).kept_in(defs);
+        for (id, place) in &mut character.quests.places {
+            place.done = id != story;
+        }
+        let place = character.quests.places.get_mut(story).expect("the story kept");
+        (place.task, place.counts) = (way.to_owned(), vec![0]);
+        let player = room.join().expect("a room with space");
+        assert!(room.restore_character(player, &character.to_json()));
+        let step =
+            |room: &room::Room| room.player(player).expect("in").character.now_in(defs, gear::quests::Lane::Story);
+        let foes = |room: &room::Room| {
+            let fighters = room.fighters();
+            fighters.into_iter().filter(|(_, fighter)| fighter.side != combat::fighter::Side::Players).count()
+        };
+        // Found coming up to the gate, then its foes stand once the mesh round the mouth is baked.
+        for _ in 0..900 {
+            if foes(&room) > 0 {
+                break;
+            }
+            room.tick();
+        }
+        assert!(step(&room).is_some_and(|(quest, _)| quest == at), "{story}: on its story");
+        assert_eq!(foes(&room), 3, "{story}: its guards stand at the gate");
+        for (_, foe) in
+            room.fighters().into_iter().filter(|(_, fighter)| fighter.side != combat::fighter::Side::Players)
+        {
+            let body = foe.body;
+            assert!(body.x - gate_x > CLEAR_OF_ARCH_M, "{story}: one {:.1} m past the gate's line", body.x - gate_x);
+            assert!(
+                reach::inside(&town.node.ring, body.x, body.y),
+                "{story}: one {:.1},{:.1} from the gate, outside",
+                body.x - gate_x,
+                body.y - gate_y
+            );
+            let stood = standing_on(&town.floor, &town.blocks, body.x, body.y);
+            assert!(
+                (body.z - stood.z).abs() < 0.5,
+                "{story}: one at {:.1} m over the ground at {:.1}",
+                body.z,
+                stood.z
+            );
+        }
+    }
 }

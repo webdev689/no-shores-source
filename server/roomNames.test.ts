@@ -90,14 +90,14 @@ test("an island's room is named by its number and its whole seed, one spelling e
   assert.equal(isleRoom('5-00000000000000ff--normal'), null, 'Normal is the plain name');
 });
 
-test('a patrol zone has no dungeon’s room: no name of a numbered dungeon opens one, at any difficulty', () => {
+test('a node has no numbered dungeon’s room: no such name opens one, at any difficulty', () => {
   for (const name of [
-    'saltgrass-downs--dungeon-0',
-    'saltgrass-downs--dungeon-5',
-    'saltgrass-downs--elite--dungeon-0',
-    'saltgrass-downs--elite--dungeon-1--run-a1b2c3d4',
-    'saltgrass-downs--abyss--dungeon-2--run-k3j4h5g6',
-    'saltgrass-downs--dungeon-0--run-k3j4h5g6',
+    'hollow--dungeon-0',
+    'hollow--dungeon-5',
+    'hollow--elite--dungeon-0',
+    'hollow--elite--dungeon-1--run-a1b2c3d4',
+    'hollow--abyss--dungeon-2--run-k3j4h5g6',
+    'hollow--dungeon-0--run-k3j4h5g6',
   ])
     assert.equal(nodeRoom(name), null, name);
 });
@@ -249,8 +249,8 @@ test('each run’s name makes the ask its room opens from', () => {
     tier: 0,
     minute: 29_919_420,
   });
-  assert.equal(runAsk('node-saltgrass-downs--elite--dungeon-0--run-k3j4h5g6', 1), null, 'a patrol zone has no dungeon');
-  assert.equal(runAsk('node-saltgrass-downs', 1), null);
+  assert.equal(runAsk('node-hollow--elite--dungeon-0--run-k3j4h5g6', 1), null, 'a node has no numbered dungeon');
+  assert.equal(runAsk('node-hollow', 1), null);
   assert.equal(runAsk('sea', 1), null);
   assert.deepEqual(
     [privateRun('node-krakens-grotto--run-k3j4h5g6'), privateRun('sea-dungeon-continent-4-caverns-0a1b2c3d')],
@@ -341,16 +341,13 @@ test('a run holds four, a Breach’s run a company’s most, and only a run is e
   assert.equal(runFull('node-krakens-grotto--run-k3j4h5g6', 5), 'Run full.');
   assert.equal(runFull('node-underbough--breach-hard--run-k3j4h5g6', 8), null);
   assert.equal(runFull('node-underbough--breach-hard--run-k3j4h5g6', 9), 'Run full.');
-  assert.equal(runFull('node-saltgrass-downs', 65), null, 'no run');
+  assert.equal(runFull('node-hollow', 65), null, 'no run');
 });
 
 test('a run takes twice a company of sockets at join, signed in or not, and any other room 64', () => {
   assert.equal(socketsMost('node-krakens-grotto--run-k3j4h5g6'), RUN_MOST * 2);
   assert.equal(socketsMost('node-underbough--breach-normal--run-k3j4h5g6'), BREACH_MOST * 2);
-  assert.deepEqual(
-    ['sea', 'node-saltgrass-downs', 'sea-dungeon-continent-4-caverns-0a1b2c3d'].map(socketsMost),
-    [64, 64, 64],
-  );
+  assert.deepEqual(['sea', 'node-hollow', 'sea-dungeon-continent-4-caverns-0a1b2c3d'].map(socketsMost), [64, 64, 64]);
 });
 
 test('a guild’s outpost’s room is a bare node’s with its guild’s key last, and no other ending goes with it', () => {
@@ -453,7 +450,7 @@ test('a test run is named as its real run is with `--test-<instance>` last, and 
     'krakens-grotto--playlist-30--test-k3j4h5g6',
     'underbough--elite--breach-hard--test-k3j4h5g6',
     'underbough--breach-easy--test-k3j4h5g6',
-    'saltgrass-downs--test-k3j4h5g6',
+    'hollow--test-k3j4h5g6',
     'oakfast-landing--guild-0a1b2c3d4e5f60718293a4b5c6d7e8f9--test-k3j4h5g6',
     '--test-k3j4h5g6',
   ])
@@ -552,7 +549,7 @@ test('a story mission’s run names the town it is begun from and its id before 
   for (const other of [
     'underbough--mission-1',
     'underbough--elite--mission-1--run-k3j4h5g6',
-    'saltgrass-downs--mission-1--run-k3j4h5g6',
+    'hollow--mission-1--run-k3j4h5g6',
     'highwater-fells--mission-1--run-k3j4h5g6',
     'underbough--mission-1--dungeon-0--run-k3j4h5g6',
   ])
@@ -568,7 +565,7 @@ test('a house’s mission’s run names Underbough and the house’s mission, ev
     tier: 0,
     minute: 29_919_420,
   });
-  for (const other of ['underbough--veiled-4--test-k3j4h5g6', 'saltgrass-downs--veiled-3--test-k3j4h5g6'])
+  for (const other of ['underbough--veiled-4--test-k3j4h5g6', 'hollow--veiled-3--test-k3j4h5g6'])
     assert.equal(nodeRoom(other), null, `${other} is no house’s mission’s run`);
   assert.equal(
     nodeRoom('underbough--veiled-3--story-2--test-k3j4h5g6'),
@@ -599,7 +596,7 @@ test("a test copy on the story's way names the story's task its test character b
   });
   for (const other of [
     'highwater-fells--story-1--test-k3j4h5g6',
-    'saltgrass-downs--story-1--test-k3j4h5g6',
+    'hollow--story-1--test-k3j4h5g6',
     'overlook-social--story-1',
     'overlook-social--story-x--test-k3j4h5g6',
     'overlook--story-0--test-k3j4h5g6',

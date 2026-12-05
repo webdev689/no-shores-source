@@ -176,7 +176,7 @@ test('a block crosses the door with its underside: a bridge over the head is wal
   assert.ok(stopped.y > -1 && stopped.y < -0.5, `the rail stopped it at ${stopped.y}`);
 });
 
-test("a patrol's barrel stops a body until the room's bits say it broke, and again once they say it stands", async () => {
+test("a breakable barrel stops a body until the room's bits say it broke, and again once they say it stands", async () => {
   const rules = await movement();
   const north: Controls = { forward: 1, sideways: 0, yaw: 0, run: false, jump: false, letGo: false, mounted: false };
   const barrel = [-0.3, -2.6, 0.3, -2, 0.9, 0] as const;
@@ -192,7 +192,7 @@ test("a patrol's barrel stops a body until the room's bits say it broke, and aga
   assert.ok(walked() > -2, 'standing, the barrel stops it');
   rules.setBroken?.([1]);
   assert.ok(walked() < -4, 'smashed, it walks on where the barrel stood');
-  // A course laid again while it lies smashed (a fissure's spires raised) keeps it out.
+  // A course laid again while it lies smashed keeps it out.
   rules.setCourse([wall, { minX, minY, maxX, maxY, top, bottom }, { ...wall, minX: 20, maxX: 21 }]);
   assert.ok(walked() < -4, 'still smashed in the course laid again');
   rules.setBroken?.([0]);

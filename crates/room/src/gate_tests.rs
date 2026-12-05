@@ -1,5 +1,5 @@
-//! The gates in the room: a patrol and a story mission keep out a character short of the prologue, the seas one below
-//! their level, a house's mission one pledged elsewhere, and a social space and a course shut to no one.
+//! The gates in the room: an Elite Dungeon and a story mission keep out a character short of the prologue, the seas
+//! one below their level, a house's mission one pledged elsewhere, and a social space and a course shut to no one.
 
 use super::*;
 

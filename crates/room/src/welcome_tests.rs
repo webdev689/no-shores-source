@@ -41,7 +41,7 @@ fn the_stranger_is_heard_anywhere_in_a_citys_social_space_once_and_gives_no_aure
     assert!(!room.player(player).expect("in").character.may_ride(), "no horse from her: the Tack gives it");
     assert_eq!(speak(&mut room, player, STRANGER), answer_code(Err(Refusal::NothingToSay)), "a second hearing");
     assert_eq!(aurem(&room, player), 0);
-    let mut afield = node_room("a-patrol", &[]);
+    let mut afield = node_room("afield", &[]);
     afield.counters = None;
     let player = joined(&mut afield, &Character::starting(), [0.0, 0.0]);
     assert_eq!(speak(&mut afield, player, STRANGER), answer_code(Err(Refusal::NotHere)), "afield");

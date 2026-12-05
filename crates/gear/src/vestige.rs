@@ -214,8 +214,8 @@ pub fn house_piece(id: u32, named: &NamedDef, rarity: Rarity, level: u8, dice: &
     item
 }
 
-/// One in ten of the Magic and Rare pieces a Vestige of the world or a dungeon (a patrol's, an Elite or Abyss
-/// Dungeon's, the sea's, a Breach's) opens to is a piece of the house pledged to, drawn evenly among its armour and
+/// One in ten of the Magic and Rare pieces a Vestige of the world or a dungeon (an Elite or Abyss Dungeon's, the
+/// sea's, a Breach's) opens to is a piece of the house pledged to, drawn evenly among its armour and
 /// weapons (never its cape); none for a player not pledged, or from a house's own wares.
 pub const HOUSE_DROP_SHARE: f64 = 0.1;
 

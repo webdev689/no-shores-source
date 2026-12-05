@@ -228,9 +228,9 @@ table Gear {
   claimed: bool;
   // On a sea island, the wrecks they have scavenged there, by their numbers among its wrecks.
   scavenged: [ubyte];
-  // In a patrol, the entrances of its dungeons, five numbers each in the dungeons' order: x, y, the ground's height
-  // there, the model's yaw (radians clockwise from north, turning its +z as a town building's yaw does), and which of
-  // the six entrance models it is (0 to 5).
+  // At an Elite Dungeon's node, the entrances of its dungeons, five numbers each in the dungeons' order: x, y, the
+  // ground's height there, the model's yaw (radians clockwise from north, turning its +z as a town building's yaw
+  // does), and which of the six entrance models it is (0 to 5).
   dungeons: [double];
   // Whether they have finished the prologue, as kept with their character. A room that writes no word of it (one built
   // before it was said) reads as past it, as a save with no story does.

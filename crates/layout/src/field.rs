@@ -230,12 +230,6 @@ impl Field {
         self.index(clamp(x - self.west, self.columns), clamp(y - self.north, self.rows))
     }
 
-    /// The height at a world point, read from the nearest cell.
-    #[must_use]
-    pub fn height_near(&self, x: f64, y: f64) -> f64 {
-        self.height[self.nearest(x, y)]
-    }
-
     /// Whether a body could stand on the cell: dry land no steeper than a walked slope.
     #[must_use]
     pub fn walkable(&self, at: usize) -> bool {

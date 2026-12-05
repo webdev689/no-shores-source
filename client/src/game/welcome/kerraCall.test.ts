@@ -319,7 +319,7 @@ test("Thule's orders: their plate follows Hask's fall where it is said in the ru
   };
   const call = new KerraCall(voice, () => []);
   call.afterScene('haskFalls', false);
-  assert.deepEqual(followed, [], 'said after the dig was left (on the Downs, in Overlook), it plays nowhere');
+  assert.deepEqual(followed, [], 'said after the dig was left (in Overlook), it plays nowhere');
   call.afterScene('haskFalls', true);
   assert.deepEqual(followed, ['haskFalls'], 'said where the player stands in the run');
   assert.equal(call.holding, true, "the player's keys held while the reel holds the view");
@@ -334,9 +334,9 @@ test("Thule's orders: their plate follows Hask's fall where it is said in the ru
 test('the introduction alone, from the Test Room: its reel at once wherever the player stands, no call, and the walk done as it ends', async () => {
   beginWalk('ab12cd34', 0, true);
   const { call, said, frame, voice } = staged();
-  // Arrived where the character last stood, a patrol zone: nothing travels to Overlook first.
-  frame({ node: { kind: 'field', id: 'saltgrass-downs' } });
-  frame({ node: { kind: 'field', id: 'saltgrass-downs' } });
+  // Arrived where the character last stood, out on the land: nothing travels to Overlook first.
+  frame({ node: { kind: 'field', id: 'hollow' } });
+  frame({ node: { kind: 'field', id: 'hollow' } });
   assert.deepEqual(voice.played, [INTRODUCTION], 'the introduction played once, at once');
   assert.deepEqual(said, [], 'she says nothing');
   assert.equal(call.holding, false, 'and never sets out: the reel holds the view itself');

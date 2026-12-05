@@ -74,9 +74,9 @@ import { LOW_HEALTH } from '../combat/lowHealth.ts';
  * in the rooms' worker on the same ground; online, the server's. It judges the edge and the fight, and the page
  * predicts the player by its own rules and takes its word; every other player and foe is shown where it last saw
  * them. Online, the room keeps the player's gear, which their figure wears; a mark stands over what E uses within
- * reach: a station's keeper, Shape or a dungeon's entrance. A social space's keepers and townsfolk walk it, a patrol's
- * guards and townsfolk its hamlets, farms and mills. In a patrol, E at an entrance's door goes into its dungeon; in a
- * dungeon, its floor is the ground, and E at its exit door goes out.
+ * reach: a station's keeper, Shape or a dungeon's entrance. A social space's keepers and townsfolk walk it. At an Elite
+ * Dungeon's node, E at an entrance's door goes into its dungeon; in a dungeon, its floor is the ground, and E at its
+ * exit door goes out.
  */
 export class Foot {
   readonly node: NodeInfo;
@@ -89,7 +89,7 @@ export class Foot {
   readonly landRun: InLandRun | null;
   /** In a Breach's gate zone, the run its room was joined for, which a way back to the zone joins it for again. */
   readonly launchedFor: string | null;
-  /** The patrol's node file's text, which a room alone opens its dungeons from. */
+  /** The node file's text, which a room alone opens its dungeons from. */
   readonly text: string;
   /** The seas of the room the player joined, which a trip into or out of its dungeons keeps. */
   readonly seas: Difficulty;
@@ -128,7 +128,7 @@ export class Foot {
   private readonly dressed: Dressed = { gear: null, loadout: 0 };
   /** The last word on the gear the room was told the prologue is done for. */
   private prologueTold: GearState | null = null;
-  /** A social space's people or a patrol's folk, and what E does where the player stands, low in the view's middle. */
+  /** A social space's people, and what E does where the player stands, low in the view's middle. */
   private readonly plaza: PlazaLife | null;
   /** At an outpost site, its outpost as the accounts keep it. */
   readonly outpost: OutpostHere | null;
@@ -300,7 +300,7 @@ export class Foot {
     controls: InputFrame,
     seconds: number,
     clock: number,
-    { paused, looking = false, hands, aspect, eye: cutscene = null, walk = null, roomHeld = false }: FootAsk,
+    { paused, looking = false, hands, aspect, eye: cutscene = null }: FootAsk,
   ): FootFrame {
     const still = paused || looking;
     const { walker, movement, forge } = this.context;
@@ -332,9 +332,9 @@ export class Foot {
     this.followable = down && (company?.length ?? 0) > 0 ? named : null;
     const aimed = () => playerCamera(this.follow.viewed(walker.player), movement, blocks, AIM, cameraGround, roof);
     const camera = () => pushedIn(aimed(), effects.anima.push);
-    const moved = walk ?? (still ? IDLE : { ...controls, locked: true });
+    const moved = still ? IDLE : { ...controls, locked: true };
     const shown = this.player.frame(moved, this.steps, seconds, clock, {
-      running: !roomHeld,
+      running: true,
       hands: hands && !still && !this.skills.working,
       working: this.skills.working,
       markOf: () => crosshairPoint(camera(), aspect, this.boxes, shotBodies(foes.placed, fight.foes), groundAt),
@@ -537,7 +537,7 @@ export class Foot {
   private readonly nameOf = (id: number): string => this.otherPlayers.plateOf(id)?.name ?? '';
 
   /** Asks the room to stand the player again, fallen in the fight or dead past the section's edge, while it offers it:
-   *  it puts them at their activity's checkpoint, near where they fell in a patrol zone, else at a spawn. */
+   *  it puts them at their activity's checkpoint, near where they fell in a world boss's node, else at a spawn. */
   respawn(): void {
     const { standing } = this;
     if ((standing.kind === 'dead' && standing.canRespawn) || this.fell?.canRespawn) this.fight.askRespawn();

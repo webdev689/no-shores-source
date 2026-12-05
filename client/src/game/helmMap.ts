@@ -142,7 +142,7 @@ export class HelmMap {
   }
 
   /** A key pressed: the map's own while it is up (on land its own key, `n` here, lowers it as Escape does; `legend`
-   *  hides or shows its legend; `next` and `previous` pick a landing zone); Escape turns back on the way down to the
+   *  hides or shows its legend); Escape turns back on the way down to the
    *  helm before it is raised, and on land Escape or its key before it rises, every other key held meanwhile; answers
    *  whether the key was taken. */
   key(key: string): boolean {

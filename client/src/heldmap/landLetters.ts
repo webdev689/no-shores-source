@@ -251,11 +251,9 @@ export function paintLand(
   });
   for (const mark of sheet.marks) local(onMap(mark.at), () => paintGlyph(painter, mark.glyph));
   const rows = tableRows(sheet, marksOf(painting).others);
-  // A sheet opened whole (the passages' web, whose zones are gone between, never walked) has no bar of lengths.
-  const scaled = Number.isFinite(sheet.span ?? 0);
   // A phone's table smaller, its words at the least a phone reads, and without the bar, so it covers about a quarter
   // of a phone's parchment and stands clear of the gauntlets held sideways.
-  const [small, barred] = [LEGEND_PLAYED.byPhone, scaled && !LEGEND_PLAYED.byPhone];
+  const [small, barred] = [LEGEND_PLAYED.byPhone, !LEGEND_PLAYED.byPhone];
   const tableScale = small ? scale * PHONE_TABLE : scale;
   const most = small ? PHONE_ROWS : undefined;
   const size = tableSize(painter, sheet.name, rows, barred, most);

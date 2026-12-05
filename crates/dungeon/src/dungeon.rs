@@ -16,7 +16,7 @@ use crate::{CELL_M, Cell, SIDES, Side};
 /// Blocks a dungeon grows to, fewest and most, each count as likely; and the share of dungeons whose last block is
 /// laid in the style below.
 pub const BLOCKS: (usize, usize) = (3, 5);
-/// Blocks an Elite Dungeon grows to: four or five, longer than a patrol's.
+/// Blocks an Elite Dungeon grows to: four or five, never the fewest a dungeon may grow to.
 pub const ELITE_BLOCKS: (usize, usize) = (4, 5);
 /// A doorway's frame: the opening's half width, the jambs' depth into the corridor, and the lintel's underside (m).
 pub const DOORWAY_HALF_M: f64 = 0.8;

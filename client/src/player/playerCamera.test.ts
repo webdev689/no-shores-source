@@ -103,11 +103,11 @@ test('aiming in third person stands the camera over the right shoulder and zooms
 });
 
 test('an address asks for first person, or third at a distance', () => {
-  assert.equal(askedView('?at=saltgrass-downs&view=first'), FIRST_PERSON);
+  assert.equal(askedView('?at=hollow&view=first'), FIRST_PERSON);
   assert.deepEqual(askedView('?view=third'), { firstPerson: false, distance: CAMERA.back, shown: CAMERA.back });
   assert.equal(askedView('?view=third,6')?.distance, 6);
   assert.equal(askedView('?view=third,99')?.distance, CAMERA.farthest);
-  assert.equal(askedView('?at=saltgrass-downs'), null);
+  assert.equal(askedView('?at=hollow'), null);
   assert.equal(askedView('?view=sideways'), null);
 });
 

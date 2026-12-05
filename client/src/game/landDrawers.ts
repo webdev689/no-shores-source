@@ -42,7 +42,7 @@ export interface LandDrawers {
 }
 
 /** How many times a port city's tier distances the layouts' city changes tiers at: its props and buildings stand
- *  whole to 1.4 km, not a city's `NEAR_M`, as a patrol zone's few pieces stand far apart across open land, where a
+ *  whole to 1.4 km, not a city's `NEAR_M`, as a layout's few pieces stand far apart across open land, where a
  *  hulk or a ruin fading in at 600 m is seen to. */
 const LAYOUT_TIER_SCALE = 1400 / NEAR_M;
 /** How far round the eye layouts are drawn, metres, and how far the eye moves before they are gathered again. */

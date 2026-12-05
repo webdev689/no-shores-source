@@ -43,7 +43,7 @@ test('a dungeon laid through WebAssembly is the bytes the crate lays natively', 
 
 test('a dungeon is named by its seed and style, as the rules name it, and an ask the door cannot read is null', () => {
   const door = startRoomDoor(compiled);
-  const laid = JSON.parse(door.layout(askOf([1_626_091_779, 'sanctum', 'The Saltgrass Downs']))) as { name: string };
+  const laid = JSON.parse(door.layout(askOf([1_626_091_779, 'sanctum', 'The Hollow']))) as { name: string };
   assert.equal(laid.name, 'Coldmouth Cloisters');
   assert.equal(door.layout(JSON.stringify({ seed: 1.5, style: 'sanctum', name: 'The Sanctum' })), 'null');
 });

@@ -106,7 +106,7 @@ const land = {
   view: { rivers: [] },
   plan: null,
 } as unknown as Landmass;
-const patrol = { kind: 'field', continent: 'continent-3' } as NodeInfo;
+const isle = { kind: 'field', continent: 'continent-3' } as NodeInfo;
 const ear = { eye: [0, 0, 6.7] as const, yaw: 0 };
 
 test('a place fades in over the crossfade, the next crossfades over it, and the last is let go once silent', () => {
@@ -120,9 +120,9 @@ test('a place fades in over the crossfade, the next crossfades over it, and the 
       (fake.audio as { currentTime: number }).currentTime += 0.1;
     }
   };
-  step(1, () => ambience.onFoot(patrol, land, ear));
+  step(1, () => ambience.onFoot(isle, land, ear));
   assert.equal(placesSounding(fake), 1);
-  step(CROSSFADE_S + 30, () => ambience.onFoot(patrol, land, ear));
+  step(CROSSFADE_S + 30, () => ambience.onFoot(isle, land, ear));
   const voyage = { sailing: true, pace: 60, deck: true };
   step(CROSSFADE_S / 2, () => ambience.atSea(land, [0, 4000], ear, voyage, 0.1));
   assert.equal(placesSounding(fake), 2, 'the woods fade while the sea comes in');
@@ -130,9 +130,9 @@ test('a place fades in over the crossfade, the next crossfades over it, and the 
   assert.equal(placesSounding(fake), 1, 'the woods let go once silent');
   step(CROSSFADE_S + 0.5, () => undefined);
   assert.equal(placesSounding(fake), 0, 'nothing heard behind a veil');
-  step(1, () => ambience.onFoot(patrol, land, ear));
+  step(1, () => ambience.onFoot(isle, land, ear));
   live = false;
-  step(0.2, () => ambience.onFoot(patrol, land, ear));
+  step(0.2, () => ambience.onFoot(isle, land, ear));
   assert.equal(placesSounding(fake), 0, 'silenced, it stops at once');
 });
 
@@ -151,7 +151,7 @@ test('beds whose recordings have not come make no new nodes while they wait', (c
   const ambience = new Ambience(world, () => fake, { random: seeded(5) });
   const step = (seconds: number) => {
     for (let time = 0; time < seconds; time += 0.1) {
-      ambience.onFoot(patrol, land, ear);
+      ambience.onFoot(isle, land, ear);
       ambience.frame(0.1);
       (fake.audio as { currentTime: number }).currentTime += 0.1;
     }
@@ -176,7 +176,7 @@ test('each strike thunders once, as its sound arrives; a strike past hearing nev
   ];
   for (let worldS = 1000; worldS < 1030; worldS += 0.1) {
     SKY_NOW.current = { ...SKY_NOW.current, strikes, worldS };
-    ambience.onFoot(patrol, land, ear);
+    ambience.onFoot(isle, land, ear);
     ambience.frame(0.1);
     if (worldS < 1009.7) assert.equal(thundered.mock.callCount(), 0, `nothing heard yet at ${worldS}`);
   }
@@ -215,7 +215,7 @@ test('in a dungeon none of the open air is heard: the island fades out and no st
   const ambience = new Ambience(world, () => fake, { random: seeded(6) });
   const step = (seconds: number, underground: boolean) => {
     for (let time = 0; time < seconds; time += 0.1) {
-      ambience.onFoot(patrol, land, ear, [], underground);
+      ambience.onFoot(isle, land, ear, [], underground);
       ambience.frame(0.1);
       (fake.audio as { currentTime: number }).currentTime += 0.1;
     }
@@ -244,7 +244,7 @@ test('a strike still on its way thunders though the strikes heard before it are 
   const coming = { x: 10_000, y: 0, atS: 1, toGround: false, power: 1 };
   for (let worldS = 1; worldS < 40; worldS += 0.1) {
     SKY_NOW.current = { ...SKY_NOW.current, strikes: worldS < 1.5 ? [...far, coming] : [coming], worldS };
-    ambience.onFoot(patrol, land, ear);
+    ambience.onFoot(isle, land, ear);
     ambience.frame(0.1);
   }
   assert.equal(thundered.mock.callCount(), 1);
@@ -296,7 +296,7 @@ test("in a dungeon its style's ambience is heard, driven by where the listener s
   const step = (seconds: number, dungeon: { style: string; deep: number; dread: number; lit: number } | null) => {
     for (let time = 0; time < seconds; time += 0.1) {
       keys.push([]);
-      ambience.onFoot(patrol, land, ear, [], true, dungeon);
+      ambience.onFoot(isle, land, ear, [], true, dungeon);
       ambience.frame(0.1);
       (fake.audio as { currentTime: number }).currentTime += 0.1;
     }
@@ -330,7 +330,7 @@ test("in a Breach's run the space under the ear is heard, kept between spaces, a
     for (let time = 0; time < seconds; time += 0.1) {
       keys.push([]);
       BREACH_HEARD.current = { run: plan };
-      ambience.onFoot(patrol, land, eye, [], true);
+      ambience.onFoot(isle, land, eye, [], true);
       ambience.frame(0.1);
       (fake.audio as { currentTime: number }).currentTime += 0.1;
     }
@@ -347,7 +347,7 @@ test("in a Breach's run the space under the ear is heard, kept between spaces, a
   assert.deepEqual(keys.at(-1), ['breach.choir'], 'kept between spaces');
   assert.equal(thundered.mock.callCount(), 0);
   BREACH_HEARD.current = { run: plan };
-  ambience.onFoot(patrol, land, earAt(0, -150), [], true);
+  ambience.onFoot(isle, land, earAt(0, -150), [], true);
   ambience.frame(0.1);
   assert.equal(BREACH_HEARD.current, null, 'what the view told is let go each frame');
 });
@@ -361,7 +361,7 @@ test("by a Breach's gate its hollow is heard over the vale's own, and its Spire'
     for (let time = 0; time < seconds; time += 0.1) {
       keys.push([]);
       BREACH_HEARD.current = gate;
-      ambience.onFoot(patrol, land, { eye, yaw: 0 });
+      ambience.onFoot(isle, land, { eye, yaw: 0 });
       ambience.frame(0.1);
       (fake.audio as { currentTime: number }).currentTime += 0.1;
     }
@@ -459,7 +459,7 @@ test("a Breach's gate's hollow is let go with everything when the ambience may n
   const gate = { gate: [40, 0, 5] as const, spire: [40, 0, 14] as const, hum: 0 };
   const step = () => {
     BREACH_HEARD.current = gate;
-    ambience.onFoot(patrol, land, { eye: [0, 0, 6], yaw: 0 });
+    ambience.onFoot(isle, land, { eye: [0, 0, 6], yaw: 0 });
     ambience.frame(0.1);
   };
   step();
@@ -499,7 +499,7 @@ test("in a mission's dig the next post's picks are heard from its room, and the 
     heard: typeof dig & { dig: { pit: typeof pit | null; picks: typeof post | null } },
   ) => {
     for (let time = 0; time < seconds; time += 0.1) {
-      ambience.onFoot(patrol, land, { eye: [40, 40, 1.7], yaw: 0 }, [], true, heard);
+      ambience.onFoot(isle, land, { eye: [40, 40, 1.7], yaw: 0 }, [], true, heard);
       ambience.frame(0.1);
       (fake.audio as { currentTime: number }).currentTime += 0.1;
     }

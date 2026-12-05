@@ -28,7 +28,7 @@ test("a chest's lid stands at its hinge, shut until opened and then swung open",
   );
 });
 
-test("a patrol's chest looks the way its place faces, its hinge behind it", () => {
+test('a found chest looks the way its place faces, its hinge behind it', () => {
   for (const facing of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
     const [body, lid] = foundChestProps({ at: [10, 20, 0], facing, opened: null });
     assert.ok(body && lid);

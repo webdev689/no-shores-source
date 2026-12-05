@@ -80,7 +80,7 @@ function offered(aboard: Aboard, sailing: boolean) {
   dwellingTrips({
     travel: (happening) => void into.push(happening.kind),
     intoDwelling: () => Promise.resolve(),
-    ontoPatrol: () => Promise.resolve(),
+    ontoNode: () => Promise.resolve(),
     ontoSea: () => Promise.resolve(),
   });
   const playing = { flow: { mode: 'sea' }, sea: { ...sea, takeHelm: () => into.push('helm') } } as unknown as Playing;

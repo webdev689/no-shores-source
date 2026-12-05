@@ -80,7 +80,7 @@ export interface CombatRules extends FishingRules {
   readonly sizes: CombatSizes;
   /** Keeps these blocks as the course every later prediction moves on, less what lies broken (`setBroken`). */
   setCourse(blocks: readonly Block[]): void;
-  /** Keeps a patrol's breakables, each the boxes of the course it is, every one standing (brokenCourse.ts). */
+  /** Keeps a place's breakables, each the boxes of the course it is, every one standing (brokenCourse.ts). */
   setBreakables?(sets: readonly (readonly LaidBox[])[]): void;
   /** Keeps a node's window of the ground (its JSON, as the land's worker cuts it) for every later prediction to stand
    *  on, or open ground with none; false if the text is not ground. */
@@ -88,7 +88,7 @@ export interface CombatRules extends FishingRules {
   /** Raises a boss's ring (its middle's x and y and its radius) on the node's ground predicted on, as the room's
    *  snapshot says it stands, or lets it fall with none; false where that ground is not a node's land. */
   setRing(ring: readonly [number, number, number] | null): boolean;
-  /** Keeps the dungeon an ask names (any ask `room_dungeon` reads: a patrol's by its number, an Elite Dungeon by its
+  /** Keeps the dungeon an ask names (any ask `room_dungeon` reads: an Elite Dungeon by its
    *  place, a seed and a style) as the ground every later prediction stands on, its jambs and pillars its own walls
    *  and the course empty, as the dungeon's room judges bodies; false if there is none. */
   setDungeon(ask: Readonly<Record<string, string | number>>): boolean;
@@ -106,7 +106,7 @@ export interface CombatRules extends FishingRules {
    *  as the room reckons them (crates/room/src/dungeon_platforms.rs). */
   setPlatformTicks(before: number, tick: number): void;
   /** Breaks down in the dungeon predicted on what the snapshot's bits say a hit broke there, and stands the rest
-   *  again (crates/room/src/breakables.rs), and in a patrol takes their boxes out of the course; false where the
+   *  again (crates/room/src/breakables.rs), and on other ground takes their boxes out of the course; false where the
    *  ground is no dungeon's. */
   setBroken(bits: readonly number[]): boolean;
   /** Stands every later prediction on the rim round a course laid over the sea, as the sea room holds its bodies

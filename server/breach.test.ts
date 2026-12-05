@@ -54,7 +54,7 @@ test('a join into the zone’s room comes for a Breach’s run of that zone alon
   const ask = (query: string, zone = 'node-underbough') =>
     breachAsked(new Request(`https://r.test/room/x?${query}`), zone);
   assert.equal(ask(`breach=${RUN}`), RUN);
-  assert.equal(ask(`breach=${RUN}`, 'node-saltgrass-downs'), null, 'another zone’s');
+  assert.equal(ask(`breach=${RUN}`, 'node-hollow'), null, 'another zone’s');
   assert.equal(ask('breach=node-krakens-grotto--run-k3j4h5g6'), null, 'no Breach’s run');
   assert.equal(ask(''), null);
 });

@@ -559,7 +559,7 @@ table EncounterSeen {
   slam_ticks: uint;
 }
 
-// A company inside a Breach's run, as its gate in the patrol zone shows the zone: the name of its first player in,
+// A company inside a Breach's run, as its gate shows the node it stands in: the name of its first player in,
 // its tier (0 Normal, 1 Hard) and the encounter it is on.
 table BreachInside {
   name: string;
@@ -685,7 +685,7 @@ table Snapshot {
   // At a guild's outpost, how many plots its room has stood: the page reads the outpost again when it changes. 0 in
   // any other room.
   outpost: uint;
-  // In a Breach's run or a patrol room with a Breach's gate, the Breach (BreachSeen); none in any other room.
+  // In a Breach's run or a node's room with a Breach's gate, the Breach (BreachSeen); none in any other room.
   breach: BreachSeen;
   // At sea, every ship in the room, the player's own among them, about once a second, for the held map: none in the
   // snapshots between, nor in any other room.

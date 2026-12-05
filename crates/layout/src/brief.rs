@@ -33,7 +33,7 @@ pub enum AreaKind {
     Tower,
     /// A lighthouse on the shore.
     Lighthouse,
-    /// Open ground with rocks for cover, where public events are fought.
+    /// Open ground with rocks for cover.
     Wilds,
     /// A jetty and its stores on the shore.
     Dock,
@@ -51,8 +51,6 @@ pub enum AreaKind {
     Cave,
     /// The arena an instance ends in.
     Arena,
-    /// A gate across a way: an arch at the claim's edge.
-    Gate,
     /// A graveyard of ships: hulls driven up and left to rot, and the wreckage strewn between them.
     Hulks,
     /// The ground a guild builds its outpost on: a level square, nothing standing on it.
@@ -146,13 +144,13 @@ mod tests {
     #[test]
     fn a_brief_is_read_by_its_node_and_a_missing_one_is_plain() {
         let briefs = Briefs::parse(
-            r#"{ "downs": { "theme": "Sheep and salt wind.", "areas": [
-                { "kind": "landing", "name": "Gull Cove" }, { "kind": "hamlet", "name": "Saltgrass", "blocks": 3 } ] } }"#,
+            r#"{ "hollow": { "theme": "Sheep and salt wind.", "areas": [
+                { "kind": "landing", "name": "Gull Cove" }, { "kind": "hamlet", "name": "Thornby", "blocks": 3 } ] } }"#,
         )
         .unwrap();
-        let downs = briefs.of("downs", NodeKind::Mission);
-        assert_eq!(downs.areas[1].kind, AreaKind::Hamlet);
-        assert_eq!(downs.areas[1].blocks, Some(3));
+        let hollow = briefs.of("hollow", NodeKind::Mission);
+        assert_eq!(hollow.areas[1].kind, AreaKind::Hamlet);
+        assert_eq!(hollow.areas[1].blocks, Some(3));
         assert_eq!(briefs.of("elsewhere", NodeKind::Mission).areas[0].kind, AreaKind::Entrance);
     }
 

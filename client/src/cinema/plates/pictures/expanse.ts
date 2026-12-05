@@ -30,9 +30,6 @@ import { lightOver, nightOver } from './scenery.ts';
 import { drawShip } from './ships.ts';
 import { figures, script } from './writing.ts';
 
-/** The table the sheet lies on, beyond its torn edge. */
-export const TABLE: readonly [number, number, number] = [16, 12, 8];
-
 /** The nine lands' coasts laid on a sheet `width` by `height`, inside `margin` of it. */
 export function landsOn(width: number, height: number, margin: number): Point[][] {
   const coasts = layout.continents.map((land) => land.outline as [number, number][]);

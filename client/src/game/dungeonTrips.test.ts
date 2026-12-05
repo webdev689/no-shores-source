@@ -22,7 +22,7 @@ const bytes = await readFile(
   builtFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url)),
 );
 const module = WebAssembly.compile(bytes);
-const patrol = { id: 'saltgrass-downs', name: 'The Saltgrass Downs', kind: 'field' } as NodeInfo;
+const hollow = { id: 'hollow', name: 'The Hollow', kind: 'field' } as NodeInfo;
 
 /** The landmass shown, by its id, and each landmass's nodes as it lays them. */
 type Lands = { shown: string; readonly laid: Readonly<Record<string, readonly NodeInfo[]>> };
@@ -54,7 +54,7 @@ function recorded(
     module,
     intoDungeon: async (outside, dungeon, layout, seas) => {
       ways.push(['into', outside.text, dungeon.room, layout.name, seas]);
-      here.foot = { ...here.foot, dungeon: { patrol: outside.node, ...dungeon, layout }, seas };
+      here.foot = { ...here.foot, dungeon: { outside: outside.node, ...dungeon, layout }, seas };
     },
     intoLandRun: async (into) => {
       ways.push(['land run', into.land, into.room, into.zone.id]);
@@ -72,7 +72,7 @@ function recorded(
       }
       await work();
     },
-    ontoPatrol: async (onto, facing, seas, arriving, guild) => {
+    ontoNode: async (onto, facing, seas, arriving, guild) => {
       ways.push(['onto', onto.id, facing, seas, arriving, ...(guild === undefined ? [] : [guild])]);
     },
     ontoSea: async (back) => {
@@ -114,7 +114,7 @@ test('the veil stays until the dungeon is shown, its styles’ pieces come', asy
     module,
     intoDungeon: async () => undefined,
     ...NO_LAND,
-    ontoPatrol: async () => undefined,
+    ontoNode: async () => undefined,
     ontoSea: async () => undefined,
     companyPlaces: async () => [],
     drawers: { props: null, show: () => showing },
@@ -405,10 +405,10 @@ test('the guild dungeon is entered from an outpost as its company’s run at a t
     `node-tern-strand-outpost--guild-${key}--abyss--run-a1b2c3d4`,
     'the company’s run',
   );
-  const patrolled = recorded({ foot: standing(patrol, 'normal') });
-  patrolled.trips.enterDelve(key, 0, gate);
-  await patrolled.settled();
-  assert.deepEqual(patrolled.ways, [], 'only from an outpost');
+  const afield = recorded({ foot: standing(hollow, 'normal') });
+  afield.trips.enterDelve(key, 0, gate);
+  await afield.settled();
+  assert.deepEqual(afield.ways, [], 'only from an outpost');
 });
 
 test("a companion joining a guild dungeon's run lays the run's own week and comes out before its gate", async () => {
@@ -434,10 +434,10 @@ test("a companion joining a guild dungeon's run lays the run's own week and come
     module,
     intoDungeon: async (outside, dungeon, layout) => {
       asks.push(dungeon.ask);
-      here.foot = { node: outside.node, dungeon: { patrol: outside.node, ...dungeon, layout } };
+      here.foot = { node: outside.node, dungeon: { outside: outside.node, ...dungeon, layout } };
     },
     ...NO_LAND,
-    ontoPatrol: async (onto, facing, seas, arriving, guild) => void ways.push([onto.id, seas, arriving, guild]),
+    ontoNode: async (onto, facing, seas, arriving, guild) => void ways.push([onto.id, seas, arriving, guild]),
     ontoSea: async () => undefined,
     companyPlaces: async () => [],
     drawers: { props: null, show: () => undefined },
@@ -642,8 +642,8 @@ test('a harbour run whose node its landmass does not lay is refused and said, ne
 });
 
 test('an entrance of a node that is no Elite Dungeon and opens no mission goes nowhere', async () => {
-  const { trips, happenings, ways, settled } = recorded({ foot: standing(patrol, 'normal') });
-  trips.enter(0, 'The Saltgrass Downs');
+  const { trips, happenings, ways, settled } = recorded({ foot: standing(hollow, 'normal') });
+  trips.enter(0, 'The Hollow');
   await settled();
   assert.deepEqual([ways, happenings], [[], []]);
 });

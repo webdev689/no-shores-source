@@ -40,7 +40,7 @@ export interface BreachGame {
   readonly travel: (happening: Happening, work: () => Promise<void>) => void;
   readonly module: Promise<WebAssembly.Module>;
   readonly nodes: readonly NodeInfo[];
-  readonly ontoPatrol: (patrol: NodeInfo, facing: number, seas: 'normal', arriving?: AtEntrance) => Promise<void>;
+  readonly ontoNode: (node: NodeInfo, facing: number, seas: 'normal', arriving?: AtEntrance) => Promise<void>;
   readonly intoBreach?: (into: InBreach) => Promise<void>;
   /** Says why the player is not where they went; how a wait for the gate's answer is waited. */
   readonly tell?: (words: string) => void;
@@ -89,7 +89,7 @@ export function breachTrips(game: BreachGame) {
     game.travel(happening, async () => {
       launched = into;
       // The zone's room stands the player at the gate; the page stands them there too, as its layout says.
-      await game.ontoPatrol(into.zone, 0, 'normal', launchedArrival(into.run));
+      await game.ontoNode(into.zone, 0, 'normal', launchedArrival(into.run));
     });
   return {
     /** Says a word of the Breach's to the player, as the gate's refusals are said. */

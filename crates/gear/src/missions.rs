@@ -1,11 +1,11 @@
 //! What `content/quests/missions.json` says, built into the rules so the rooms and every browser read one file: each
 //! mission's run, begun through a hub town's Pathway Gate, its mouth a quest place of its own laid at the gate. A
-//! mission names its node, the quest place its mouth is, the landing its tile on the island lands at, the dungeon it
-//! lays (its seed, the style of every block but the last, the last one's, and each block's storeys) or the land node
-//! it is laid on, its fights in the order the way meets them (each a quest place and the foes it stands, by the
-//! roster's names and ranks), its boss's place and type, and the notice its boss's fall gives. A house's mission names
-//! its house: only that house's pledged go into its run, and the three houses' missions of one number, each id the
-//! house's key and the number, are laid alike, each dressed in its own foes, boss and words.
+//! mission names its node, the quest place its mouth is, the dungeon it lays (its seed, the style of every block but
+//! the last, the last one's, and each block's storeys) or the land node it is laid on, its fights in the order the way
+//! meets them (each a quest place and the foes it stands, by the roster's names and ranks), its boss's place and type,
+//! and the notice its boss's fall gives. A house's mission names its house: only that house's pledged go into its run,
+//! and the three houses' missions of one number, each id the house's key and the number, are laid alike, each dressed
+//! in its own foes, boss and words.
 
 use serde::Deserialize;
 use std::sync::OnceLock;
@@ -76,9 +76,6 @@ pub struct MissionDef {
     /// The house whose quest it is, by its key in `content/gear/factions.json`; none for the story's.
     #[serde(default)]
     pub house: Option<String>,
-    /// Where its tile on the island lands the player: its node's landing zone of that name, or the node as its own tile
-    /// lands where it has none.
-    pub landing: String,
     /// The land node its run is laid on, by id, where it is not under ground: its fights stand at that node's places of
     /// their names, and it lays no dungeon (no last style or storeys); its style dresses its run.
     #[serde(default)]
@@ -255,7 +252,6 @@ mod tests {
         assert_eq!((second.land.as_deref(), second.fights.len()), (Some("tollhaven"), 4), "four fights in a harbour");
         assert!(second.storeys.is_empty(), "laid on land, it lays no storeys");
         assert!(first.live && second.live, "every player walks the story's first two");
-        assert_eq!(of_node("saltgrass-downs").count(), 0);
         assert_eq!(of_node("underbough").count(), 11, "the story's two and the houses' nine, all begun at its gate");
         assert_eq!(of_node("underbough").filter(|mission| mission.house.is_some()).count(), 9, "three a house");
     }

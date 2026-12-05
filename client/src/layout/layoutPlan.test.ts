@@ -5,9 +5,9 @@ import type { NodeLayout } from './layouts.ts';
 
 test('nothing wild grows on a path: a track and a footpath are cleared as wide as the land paints them', () => {
   const laid = {
-    id: 'downs',
+    id: 'hollow',
     kind: 'field',
-    name: 'Downs',
+    name: 'Hollow',
     theme: '',
     ring: [],
     spawns: [],
@@ -113,9 +113,9 @@ test("a layout's plantings reach nature as placed instances", () => {
 
 test("nothing wild grows on a village's ways, to a metre past their edges, nor on its squares", () => {
   const laid = {
-    id: 'downs',
+    id: 'hollow',
     kind: 'field',
-    name: 'Downs',
+    name: 'Hollow',
     theme: '',
     ring: [],
     spawns: [],
@@ -180,9 +180,9 @@ test("an explore hub's town stands as a city's social space, its walks' flagston
       hub,
     }) as unknown as NodeLayout;
   const town = layout('underbough', [paving, house], { grains: [grain] });
-  const plan = planOfLayouts([layout('downs', [rubble]), town]);
+  const plan = planOfLayouts([layout('hollow', [rubble]), town]);
   assert.deepEqual(plan?.social.solids, [paving, house], 'its solids, in the order its grains name them');
   assert.deepEqual(plan?.social.grains, [grain]);
   assert.deepEqual(plan?.works, [rubble], "the other layouts' among the works");
-  assert.deepEqual(planOfLayouts([layout('downs', [rubble])])?.social.solids, [], 'none with no town near');
+  assert.deepEqual(planOfLayouts([layout('hollow', [rubble])])?.social.solids, [], 'none with no town near');
 });

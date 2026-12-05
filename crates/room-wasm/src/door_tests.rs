@@ -519,7 +519,7 @@ fn an_elite_dungeon_is_laid_for_a_browser_by_its_place_and_its_node_sends_its_on
         (laid["columns"].as_u64(), laid["rows"].as_u64()),
         (Some(native.columns as u64), Some(native.rows as u64))
     );
-    assert_eq!(dungeon_door::dungeon_json(br#"{"place":"saltgrass-downs","name":"x"}"#), "null");
+    assert_eq!(dungeon_door::dungeon_json(br#"{"place":"hollow","name":"x"}"#), "null");
     assert!(fighter_door::set_dungeon(ask));
     let mut node = node_file();
     node["id"] = json!("krakens-grotto");

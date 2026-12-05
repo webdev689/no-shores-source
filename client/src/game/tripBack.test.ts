@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Flow } from './flow.ts';
-import { type Fallback, onOtherLand, placeOf, sentOut, tripOrBack, wayFailed } from './tripBack.ts';
+import { type Fallback, onOtherLand, placeOf, sentOut, tripOrBack } from './tripBack.ts';
 
 const FULL = new Error('the room is full');
-const stood: Flow = { mode: 'foot', node: 'saltgrass-downs' };
+const stood: Flow = { mode: 'foot', node: 'hollow' };
 const atHub: Flow = { mode: 'foot', node: 'overlook-social' };
 
 /** A fallback whose ways succeed or fail as asked, keeping which were taken. */
@@ -103,7 +103,7 @@ test('only when the hub fails too does the trip fail, with its own error, for th
 
 test('a gate shut on the player, or their company fallen, leaves no way back', () => {
   assert.equal(sentOut({ kind: 'shut', why: 'Abyss seas open at level 20.' }), true);
-  assert.equal(sentOut({ kind: 'wiped', node: 'saltgrass-downs', name: 'The Halls' }), true);
+  assert.equal(sentOut({ kind: 'wiped', node: 'hollow', name: 'The Halls' }), true);
   assert.equal(sentOut({ kind: 'surface', name: 'The Caverns of the Sea', fell: true }), true);
   assert.equal(sentOut({ kind: 'surface', name: 'The Caverns of the Sea', fell: false }), false);
   assert.equal(sentOut({ kind: 'return-to-ship' }), false);
@@ -111,14 +111,14 @@ test('a gate shut on the player, or their company fallen, leaves no way back', (
 });
 
 test('the place a trip is for: the ship, the node by its name, else the name the trip gave', () => {
-  const names: Record<string, string> = { 'saltgrass-downs': 'The Saltgrass Downs' };
+  const names: Record<string, string> = { 'hollow': 'The Hollow' };
   const nameOf = (node: string) => names[node];
   const sea: Flow = { mode: 'sea' };
   assert.equal(placeOf(sea, { kind: 'return-to-ship' }, nameOf), 'your ship');
-  const out = { kind: 'leave', node: 'saltgrass-downs', name: 'The Cells of the Saltgrass Downs' } as const;
-  assert.equal(placeOf(stood, out, nameOf), 'The Saltgrass Downs', 'out of a dungeon, its patrol');
-  const inside: Flow = { mode: 'foot', node: 'saltgrass-downs--dungeon-0' };
-  const into = { kind: 'enter', node: 'saltgrass-downs--dungeon-0', name: 'The Cells' } as const;
+  const out = { kind: 'leave', node: 'hollow', name: 'The Cells of the Hollow' } as const;
+  assert.equal(placeOf(stood, out, nameOf), 'The Hollow', 'out of a dungeon, its node');
+  const inside: Flow = { mode: 'foot', node: 'hollow--dungeon' };
+  const into = { kind: 'enter', node: 'hollow--dungeon', name: 'The Cells' } as const;
   assert.equal(placeOf(inside, into, nameOf), 'The Cells');
 });
 
@@ -171,26 +171,4 @@ test('a land left that will not open again leaves the trip’s own failure to be
   } finally {
     console.error = quiet;
   }
-});
-
-test('a way between places that fails comes down to the veil and goes back where it set out, else to the hub', async () => {
-  const { fallback, went } = fallbackOf(null, null);
-  const failed = wayFailed('a chalk hollow', fallback.back, fallback.hub);
-  assert.equal(failed.words, 'Returning from the way to a chalk hollow');
-  assert.deepEqual(failed.flow, { mode: 'loading', words: failed.words, then: stood }, 'behind the veil, bound back');
-  const instead = await tripOrBack(
-    () => Promise.reject(FULL),
-    failed.fallback,
-    () => undefined,
-  );
-  assert.deepEqual([went, instead?.flow], [['back'], stood]);
-  const nowhere = fallbackOf('none', null);
-  const toHub = wayFailed('a chalk hollow', null, nowhere.fallback.hub);
-  assert.deepEqual(toHub.flow, { mode: 'loading', words: toHub.words, then: atHub }, 'with no way back, the hub');
-  const hubbed = await tripOrBack(
-    () => Promise.reject(FULL),
-    toHub.fallback,
-    () => undefined,
-  );
-  assert.deepEqual([nowhere.went, hubbed?.flow], [['hub'], atHub]);
 });

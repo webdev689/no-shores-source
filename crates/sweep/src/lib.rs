@@ -27,41 +27,9 @@ fn picked<T>(cases: Vec<T>, keep: usize, full: bool) -> Vec<T> {
     cases.into_iter().enumerate().filter(|(index, _)| wanted.contains(index)).map(|(_, case)| case).collect()
 }
 
-/// The cases a sweep checks: all of `cases` on a full sweep, otherwise each case, in order, that is of a kind (any of
-/// those `kinds` names it) no case before it was, so the sample still holds every kind the whole sweep does.
-#[must_use]
-pub fn one_of_each<T, K: Ord>(cases: impl IntoIterator<Item = T>, kinds: impl Fn(&T) -> Vec<K>) -> Vec<T> {
-    firsts(cases, kinds, full())
-}
-
-fn firsts<T, K: Ord>(cases: impl IntoIterator<Item = T>, kinds: impl Fn(&T) -> Vec<K>, full: bool) -> Vec<T> {
-    let mut seen = std::collections::BTreeSet::new();
-    let mut kept = Vec::new();
-    for case in cases {
-        let mut fresh = false;
-        for kind in kinds(&case) {
-            fresh |= seen.insert(kind);
-        }
-        if full || fresh {
-            kept.push(case);
-        }
-    }
-    kept
-}
-
 #[cfg(test)]
 mod tests {
-    use super::{firsts, picked};
-
-    #[test]
-    fn one_of_each_keeps_each_case_that_brings_a_kind_not_yet_seen() {
-        let cases = [("under", "hold"), ("under", "hunt"), ("open", "hold"), ("under", "hold"), ("open", "hunt")];
-        fn kinds(case: &(&'static str, &'static str)) -> Vec<&'static str> {
-            vec![case.0, case.1]
-        }
-        assert_eq!(firsts(cases, kinds, false), [("under", "hold"), ("under", "hunt"), ("open", "hold")]);
-        assert_eq!(firsts(cases, kinds, true).len(), 5);
-    }
+    use super::picked;
 
     #[test]
     fn a_sample_spreads_from_the_first_case_to_the_last() {

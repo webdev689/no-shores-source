@@ -364,7 +364,7 @@ export function startActivities(
     // The landmass shown's places first: its city's social space among them, which the world's `nodes` never hold.
     const node = [...game.landNodes(), ...nodes].find((each) => each.id === id);
     // Entered as a dungeon is, on foot or at sea: a landing's step is the island's tiles' alone, from the sea.
-    if (node) game.travel({ kind: 'enter', node: node.id, name: node.name }, () => game.ontoPatrol(node, 0, 'normal'));
+    if (node) game.travel({ kind: 'enter', node: node.id, name: node.name }, () => game.ontoNode(node, 0, 'normal'));
   };
   const story = () => game.foot()?.gear?.gear?.story ?? null;
   enterTestRun(sessionStorage, nodes, standing, { ...trips, toPlace, story }, () => leaveToCharacters('test'));

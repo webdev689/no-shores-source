@@ -42,7 +42,7 @@ test('the table keys no track, path or wall the sheet draws, only a way the shee
   assert.deepEqual(
     rows.map((row) => row.word),
     ['Landing', 'You'],
-    "a patrol zone's roads, walls, roofs and edge are drawn, not keyed",
+    "a place's roads, walls, roofs and edge are drawn, not keyed",
   );
   const web = tableRows({ marks: [], paths: [path(false, { inked: true, word: 'The way you came' })] });
   assert.deepEqual(
@@ -51,7 +51,7 @@ test('the table keys no track, path or wall the sheet draws, only a way the shee
       ['inked', 'The way you came'],
       ['you', 'You'],
     ],
-    "the passages' web keys its ways by their own words",
+    'a way the sheet names is keyed by its own word',
   );
 });
 

@@ -94,7 +94,7 @@ pub struct Step {
     pub count: u32,
     #[serde(default)]
     pub weapon: Option<Kind>,
-    /// A fell's patrol node, or the node of a storm's place.
+    /// A fell's node, or the node of a storm's place.
     #[serde(default)]
     pub node: Option<String>,
     #[serde(default)]

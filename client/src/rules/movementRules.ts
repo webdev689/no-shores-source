@@ -72,7 +72,7 @@ export interface MovementRules {
   standing(x: number, y: number): Body;
   /** Keeps these blocks as the course every later step moves on, less what lies broken (`setBroken`). */
   setCourse(blocks: readonly Block[]): void;
-  /** Keeps a patrol's breakables, each the boxes of the course it is, every one standing (brokenCourse.ts). */
+  /** Keeps a place's breakables, each the boxes of the course it is, every one standing (brokenCourse.ts). */
   setBreakables?(sets: readonly (readonly LaidBox[])[]): void;
   /** Takes the room's snapshot's bits of what a hit broke, every later step on the course without their boxes. */
   setBroken?(bits: readonly number[]): void;

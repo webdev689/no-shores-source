@@ -1,7 +1,7 @@
 //! A node's clear, as Destiny 1's strikes paid on completion: once every group of a mission's, a dungeon's or a world
 //! boss's garrison is down at once, no wave standing, each player still in the room who fought it since it last paid
-//! takes its clear's pay (`gear::rewards::Clear`), and only once until a group has stood again. A patrol never ends,
-//! so it pays none.
+//! takes its clear's pay (`gear::rewards::Clear`), and only once until a group has stood again. A social
+//! space or an outpost pays none.
 
 use crate::{NodeKind, PlayerId, Room};
 use gear::rewards::Clear;

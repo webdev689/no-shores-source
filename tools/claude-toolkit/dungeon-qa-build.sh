@@ -26,8 +26,7 @@ import os, pathlib
 # on first where it is too young for that, every stamp of the encounters moved on with it; 9 sets Litany a's show b
 # ticks in (30: its first rune half shown); 10 makes every player's health twenty times as deep and holds it whole
 # each tick while a is not 0, so a headless body outlives the awake Boss's blows; 11 stands the Boss and its post at (a, b), where a ward holds it;
-# 12 breaks every breakable standing (a dungeon's hidden vault's walls, its props; a patrol's props and vessels), as a
-# hit would, for a picture.
+# 12 breaks every breakable standing (a dungeon's hidden vault's walls, its props), as a hit would, for a picture.
 QA_ENCOUNTER = '''    pub fn qa_encounter(&mut self, what: u32, a: f64, b: f64) {
         use crate::encounters::court::{ANCHOR_TICKS, FURY_FROM, RECKONING_WARNING, SLAM_EVERY, WARDS};
         let ticks = |left: f64| left.max(0.0) as u64;

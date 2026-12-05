@@ -4,7 +4,6 @@ import { type Labels, pathThrough, type Project, type SiteMark, span } from './s
 /** An area's colour by what it is for, so a map of many reads at a glance; the panel's legend names each. */
 const AREA_GROUPS = [
   { name: 'Arrival', colour: '#ffffff', kinds: ['landing', 'entrance'] },
-  { name: 'Gate', colour: '#c9a7ff', kinds: ['gate'] },
   { name: 'Settlement', colour: '#f4b860', kinds: ['hamlet', 'farm', 'camp', 'keep'] },
   { name: 'Works', colour: '#7fc6d9', kinds: ['tower', 'lighthouse', 'dock', 'mill', 'quarry', 'causeway'] },
   {
@@ -159,11 +158,10 @@ export function layoutMarks(
           width: 2.5,
         });
       else dots.push({ shape: 'dot', ...spot, radius: 4, fill: colour, stroke: '#000000cc' });
-      // A gate's and a landing's names are their areas'; the rest are named by their kind. A ring's name stands on
+      // A landing's name is its area's; the rest are named by their kind. A ring's name stands on
       // its edge.
       const [nameX, nameY] = ring?.box ? [spot.x, ring.box.top - 3] : [spot.x, spot.y - 7];
-      if (span(box) >= SITE_NAMES_FROM_PX && site.kind !== 'gate' && site.kind !== 'landing')
-        labels.place(nameX, nameY, site.kind, colour);
+      if (span(box) >= SITE_NAMES_FROM_PX && site.kind !== 'landing') labels.place(nameX, nameY, site.kind, colour);
     }
   }
   return { below, dots };

@@ -57,14 +57,14 @@ test('the ground is painted again each time the eye moves on, and the city built
 
 test("a layout's places are its areas at their reach, and its node takes them", () => {
   const laid: NodeLayout = {
-    ...square('saltgrass-downs', 0, 0),
+    ...square('hollow', 0, 0),
     spawns: [[0, 0]],
     areas: [{ kind: 'tower', name: 'The Old Beacon', at: [10, -20], radius: 30 }],
   };
   const places = [{ name: 'The Old Beacon', at: [10, -20], radius: 30 }];
   assert.deepEqual(placesOf(laid), places);
   const drawn: Parameters<typeof laidNodes>[0][number] = {
-    id: 'saltgrass-downs',
+    id: 'hollow',
     ring: [],
     spawns: [],
     centre: [0, 0],

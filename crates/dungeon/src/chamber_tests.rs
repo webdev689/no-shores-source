@@ -55,7 +55,7 @@ fn block_of(dungeon: &Dungeon, room: usize) -> usize {
 }
 
 #[test]
-fn one_chamber_stands_in_nearly_every_patrols_and_elite_dungeon_and_none_in_a_one_storey_a_missions_or_two_blocks() {
+fn one_chamber_stands_in_nearly_every_dungeon_and_elite_dungeon_and_none_in_a_one_storey_a_missions_or_two_blocks() {
     let laid = DUNGEONS.iter().filter(|dungeon| dungeon.chamber.is_some()).count();
     assert!(laid * 100 >= DUNGEONS.len() * 99, "{laid} of {} dungeons", DUNGEONS.len());
     let elite = ELITE.iter().filter(|dungeon| dungeon.chamber.is_some()).count();
