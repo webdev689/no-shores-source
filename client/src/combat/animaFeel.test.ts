@@ -6,12 +6,13 @@ import { test } from 'node:test';
 import { SPELLS, type SeenSpell } from '../network/artMessages.ts';
 import { HOVER_M, RAISED_HAND, inWorld } from '../player/animaPoses.ts';
 import { sunAbove } from './animaMoment.ts';
+import { forkedOn } from './lashDrawers.ts';
 import { Sparks } from './sparks.ts';
 import { Lands } from './spellLands.ts';
 import { SpellLooks } from './spellLooks.ts';
 import { type Frame, BLAZE, COSMIC, VOLT } from './spellPlaces.ts';
 import { Laid } from './spellPixels.ts';
-import { EYE, NONE, type Point, fightOf, lightOf, pointsIn, spellOf, withSpells } from './spellRig.ts';
+import { EYE, NONE, type Point, fightOf, lightOf, spellOf, withSpells } from './spellRig.ts';
 
 const looksOf = () => new SpellLooks(new Sparks(() => 0.5), () => 0.5);
 const FISTS: readonly [Point, Point] = [
@@ -58,15 +59,13 @@ test('over their last 2 s the lashes fray: their light thins and the forks flick
     looksOf().marks(fightOf({ spells: withSpells(lashes(age)), own: { ...NONE, lashes: left } }), eye, 0, clock);
   const light = (age: number, left: number) => lightOf(laid(age, left, 3, [6, 3, 2]), { look: COSMIC });
   assert.ok(light(560, 40) < light(300, 300) * 0.85, `thinned: ${light(560, 40)} against ${light(300, 300)}`);
-  // A lash laid forked is its stem and two prongs, more pieces than one laid whole.
-  const pieces = (age: number, left: number, clock: number) =>
-    pointsIn(laid(age, left, clock, [6, 3, 2]), COSMIC).length;
-  const clocks = Array.from({ length: 30 }, (_unused, frame) => 3 + frame / 60);
-  const before = new Set(clocks.map((clock) => pieces(300, 300, clock)));
-  assert.equal(before.size, 1, 'forked every frame before');
-  const ending = clocks.map((clock) => pieces(560, 40, clock));
-  const forked = ending.filter((count) => count === [...before][0]).length;
-  assert.ok(forked > 0 && forked < clocks.length, `flickering at the end: forked ${forked} of ${clocks.length}`);
+  const beats = Array.from({ length: 120 }, (_unused, beat) => beat);
+  assert.ok(
+    beats.every((beat) => forkedOn(7, beat, 0)),
+    'forked on every beat before',
+  );
+  const forked = beats.filter((beat) => forkedOn(7, beat, 1)).length;
+  assert.ok(forked > 0 && forked < beats.length, `flickering at the end: forked ${forked} of ${beats.length}`);
 });
 
 test("over its last 2 s the Sunwell's sun dims", () => {

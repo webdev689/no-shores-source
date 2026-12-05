@@ -9,6 +9,8 @@ import { BOSS_RANK, rankSize } from '../rules/roster.ts';
 import { Sparks } from './sparks.ts';
 import { type Drawn, SpellLooks } from './spellLooks.ts';
 import { CHEST_M } from './spellPlaces.ts';
+import { SMEARED } from './lashDrawers.ts';
+import { MARK_FLOATS } from './marks.ts';
 import {
   EYE,
   NONE,
@@ -316,6 +318,16 @@ const lashMarks = (action: Action, eye: Point = [6, 3, 2], view = {}, more: Part
       view,
     ),
   );
+/** The own lashes' marks as `lashMarks` lays them, less the afterimage the pose before leaves. */
+const lashOnly = (action: Action) => {
+  const out = looksOf().marks(
+    fightOf({ spells: withSpells(lashes()), own: { ...NONE, lashes: 500 }, action }),
+    [6, 3, 2],
+    0,
+    3,
+  );
+  return pointsOf(out).filter((_point, vertex) => Math.abs((out[vertex * MARK_FLOATS + 6] ?? 0) - SMEARED) > 1e-6);
+};
 /** How far `point` stands to the right of the upright plane through the origin along the aim north. */
 const across = (point: Point) => point[0];
 
@@ -323,7 +335,7 @@ test('a crack rolls out from the hand as a wave, its tip snapping onto the line 
   const grip = inWorld([0, 0, 0], 0, gripAt(false, { left: false, share: 8 / 24, lands: 9 / 24 }));
   const tip: Point = [0, -LASH_REACH_M, CHEST_M];
   // A tick before the blow: the lash near the hand lies on the line out to the tip, the tip not yet.
-  const before = lashMarks(crackAt(8)).filter((point) => point[0] > 0.1);
+  const before = lashOnly(crackAt(8)).filter((point) => point[0] > 0.1);
   const onLine = (point: Point) => {
     const along = Math.max(0, Math.min(1, (grip[1] - point[1]) / (grip[1] - tip[1])));
     const line = [
