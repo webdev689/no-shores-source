@@ -451,14 +451,15 @@ export function keeperScreen(
   });
 }
 
-/** A keeper's screen, drawn each frame from the gear the room last sent; `more` stands under the wares (a faction's
- *  muster of officers, `shipPages.ts`). */
-/** A keeper's name as their side shows it: on a phone none where it only says the window's top line, their title,
- *  again (the Weaponsmith's). */
+/** A keeper's name as their side shows it. On a phone the window's top line already shows their title, so a name
+ *  that is only that title (the Weaponsmith's) is left out there. */
 function phoneName(keeper: { readonly speaker: string; readonly title: string } | null): string {
   const name = nameOf(keeper?.speaker ?? '');
   return PHONE.on && name.toUpperCase() === keeper?.title.toUpperCase() ? '' : name;
 }
+
+/** A keeper's screen, drawn each frame from the gear the room last sent; `more` stands under the wares (a faction's
+ *  muster of officers, `shipPages.ts`). */
 
 export function npcPage(context: MenuContext, kind: KeeperKind, more: readonly Child[] = []): Node {
   const { ui, gear, room, sizes } = context;

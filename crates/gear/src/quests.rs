@@ -230,8 +230,8 @@ impl Character {
 
     /// Tells both lanes among a file's quests (`tell`).
     pub fn tell_in(&mut self, defs: &'static QuestsDef, event: &Event<'_>) -> bool {
-        let place = self.tell_lane(defs, Lane::House, event);
-        self.tell_lane(defs, Lane::Story, event) | place
+        let house = self.tell_lane(defs, Lane::House, event);
+        self.tell_lane(defs, Lane::Story, event) | house
     }
 
     /// Tells one lane's quest walked (`tell`).

@@ -665,9 +665,9 @@ fn step_gear(node: &str, places: &[(&str, [f64; 2], f64)], quest: usize, task: u
     // A story's mission not yet live is walked by the test character alone.
     character.testing = true;
     // Past its quest's Art, it wears the Art, its Tenets not yet earned, as the quest leaves it.
-    let place = &gear::quests::quests().quests[quest];
-    if place.tasks.iter().position(|it| it.reward.art).is_some_and(|art| art < task) {
-        let art = gear::factions::factions().faction(place.faction).expect("its house").art;
+    let def = &gear::quests::quests().quests[quest];
+    if def.tasks.iter().position(|it| it.reward.art).is_some_and(|art| art < task) {
+        let art = gear::factions::factions().faction(def.faction).expect("its house").art;
         let earned = character.arts.earned.get_or_insert_with(Vec::new);
         earned.resize(3, 0);
         earned[usize::from(art) - 1] = gear::arts::EARNED_ART;
