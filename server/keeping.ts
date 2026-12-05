@@ -384,8 +384,8 @@ export class Keeper {
       (outsider ? ANOTHER_GUILD : '') ||
       gated;
     if (shut !== '' || !characters || !this.arrives) return shut;
-    // A judge that throws (the room's module failing to lay the web) cannot judge: refused for now, as accounts that
-    // do not answer are, and said in the room's log.
+    // A judge that throws (the room's module failing to lay what it judges by) cannot judge: refused for now, as
+    // accounts that do not answer are, and said in the room's log.
     let came: boolean | string;
     try {
       came = this.arrives(from, body);
@@ -460,8 +460,8 @@ export class Keeper {
     return this.admitted.size === 0 || companions.some((account) => this.admitted.has(account));
   }
 
-  /** Notes that a player's character changed. A move of what the next room judges their arrival by (a dive begun,
-   *  gone on, lit, gone home or ended; a lamp lit this week) is saved at once, not after SAVE_AFTER_CHANGE_MS, and so
+  /** Notes that a player's character changed. A move of what the next room judges their arrival by (a forest trip
+   *  set out on, gone on or ended) is saved at once, not after SAVE_AFTER_CHANGE_MS, and so
    *  is any change while such a move is still unsaved: the next room judges the arrival by the saved body. The room
    *  tells of a move without the character being read. */
   changed(player: number): void {

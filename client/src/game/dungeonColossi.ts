@@ -1,7 +1,7 @@
 // A great space's colossus in its style's figure (crates/dungeon/src/colossus.rs): the crypt's hooded king resting on
 // his sword point down, the halls' crowned king behind his shield, the sanctum's robed saint with her arms raised, the
 // cells' gaoler with his keys and his chain, the caverns' squat idol, the mines' drill engine, its toothed bore head on
-// a frame and its seams glowing, and the chalk's and the barrow's barrow-king with his torc and his spear. Each is laid
+// a frame and its seams glowing, and the chalk's barrow-king with his torc and his spear. Each is laid
 // once as a whole, its height 1, and cut into the parts the rules stand or topple: every part keeps to its box, a
 // toppled part lies on its side, and where it broke its stone is left raw and ragged.
 import type { MeshBuilder } from '../models/model.ts';

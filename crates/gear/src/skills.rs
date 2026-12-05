@@ -391,7 +391,7 @@ impl Character {
 
     /// Gathers with `skill` at a place of `table`, the act `clean` or not, where foes stand at `band_level` (the level
     /// a piece of gear found comes at), in `source`'s content: draws a material by the weights at the skill's level,
-    /// pays what it gives under the stock's most (an island's resource into a dive's haul, as any find), pays the
+    /// pays what it gives under the stock's most, pays the
     /// skill its XP, and rolls Aurem, a Vestige and a piece of gear, each apart. None where the table gives nothing.
     pub fn gather_by_skill(
         &mut self,

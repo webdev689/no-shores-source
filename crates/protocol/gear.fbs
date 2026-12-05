@@ -247,8 +247,9 @@ table Gear {
   week_abyss: bool;
   boon: bool;
   // The day's bounties on the board as they stand for them (none held from another day): the town's six in its
-  // order, then the three of the faction they are pledged to, then any of another faction's they hold today; and what a first tier's pays them in XP and the town's in Aurem
-  // when turned in, at their level (each bounty's tier raises it).
+  // order, then the three of the faction they are pledged to, then any of another faction's they hold today; and
+  // what a first tier's pays them in XP and the town's in Aurem when turned in, at their level (each bounty's tier
+  // raises it).
   bounties: [GearBounty];
   bounty_xp: uint;
   bounty_aurem: uint;

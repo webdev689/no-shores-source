@@ -162,8 +162,8 @@ export interface RoomDoor {
   /** A player's character as it is kept between sessions (JSON), at sea with their ship's hurts (a new one until the
    *  accounts gave theirs); null in a fleet or for no such player. */
   character(player: number): string | null;
-  /** Whether what a player's arrival in the next room is judged by (their dive and the lamps they lit) moved since this
-   *  was last asked; asking clears it. Never at sea or in a fleet. */
+  /** Whether what a player's arrival in the next room is judged by (their forest trip) moved since this was last
+   *  asked; asking clears it. Never at sea or in a fleet. */
   judgedMoved(player: number): boolean;
   /** A new character wearing a plain sword and armour (JSON): what scripted players start from. */
   kitted(): string;

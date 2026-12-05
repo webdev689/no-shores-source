@@ -375,7 +375,7 @@ impl Character {
     }
 
     /// Counts what a room saw toward each held quest's step, one step at a time; the last step done, the quest is
-    /// finished and its Atheric kept as found, outside any haul. A step of islands counts each island once. Whether
+    /// finished and its Atheric kept as found. A step of islands counts each island once. Whether
     /// any count moved.
     pub fn toward_bounties(&mut self, toward: Toward<'_>) -> bool {
         let mut moved = false;
@@ -414,7 +414,7 @@ impl Character {
         }
     }
 
-    /// Finishes a quest by its id and gives its Atheric, once a character: kept as found, outside any haul, stowed
+    /// Finishes a quest by its id and gives its Atheric, once a character: kept as found, stowed
     /// with its slot's carried else in the vault. The one call a hidden mission makes. Whether it was given.
     pub fn finish_quest(&mut self, id: &str) -> bool {
         let Some(bounty) = bounties().iter().find(|bounty| bounty.id == id) else { return false };
@@ -428,7 +428,7 @@ impl Character {
         record.rolled.remove(&bounty.id);
         let Some(named) = crate::catalogue::catalogue().named(&bounty.item) else { return true };
         let item = crate::vestige::named_item(0, named, named.kind.slot());
-        // Kept as itself, never into a haul nor a Vestige, which opens to no quest's item: the quest is done, so the
+        // Kept as itself, never a Vestige, which opens to no quest's item: the quest is done, so the
         // vault keeps it over its limit if it must.
         if let Some(item) = self.stow(item) {
             let id = self.take_id();
