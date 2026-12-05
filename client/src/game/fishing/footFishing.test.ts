@@ -119,6 +119,15 @@ test("a cast the room refuses says why in its answer's words: a full stock, a li
   assert.deepEqual(fishing.said(20), ['Cast at the water.'], 'a line on dry ground');
   fishing.frame(gear(7, 102), null);
   assert.deepEqual(fishing.said(21), ['Cast at the water.'], 'an answer after the cast was told is not its');
+  // A line put away with no answer (the angler struck): a refusal heard well after is another ask's.
+  fishing.tick(5, 0, 0, false);
+  fishing.frame({ ...gear(7, 102), held: true }, null);
+  fishing.tick(6, 0, 0, false);
+  const struck = lines(actAt(5, { 1: 4, 45: 2 }), 6);
+  fishing.heard(struck, 1, 40);
+  fishing.heard(struck, 1, 45);
+  fishing.frame(gear(8, 102), null);
+  assert.deepEqual(fishing.said(45), [], 'not told as the cast’s');
 });
 
 test("the room's word sets the line: the bite says Strike, the fight Reel with its ring, and the meter shows", () => {

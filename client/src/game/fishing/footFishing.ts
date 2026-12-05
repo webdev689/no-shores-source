@@ -42,8 +42,10 @@ export const ROD_HELD = 1;
 export const ROD_PUT_AWAY = 2;
 /** Fishing's number among the life skills, as a node names its skill. */
 const FISHING = SKILLS.indexOf('fishing');
-/** How long a line's end is told, seconds. */
+/** How long a line's end is told, seconds; and how long after a line is put away the room's answer to its cast is
+ *  still heard as the cast's, a line on dry ground being put away as it is answered. */
 const TOLD_S = 3;
+const CAST_HEARD_S = 1;
 /** The cue (content/audio/freesound.json) each beat of a line plays, silent until the owner picks its recording; null
  *  for none. */
 export const LINE_SOUNDS: Readonly<Record<LineBeat, string | null>> = {
@@ -139,9 +141,11 @@ export class FootFishing implements Angling {
   /** The dice of the player's last line whose end was told. */
   private toldOf = '';
   private told: { readonly words: string; readonly until: number } | null = null;
-  /** The room's count of answers when the player last cast, until it answers or the line ends its own way: a cast it
-   *  refuses, or a line it puts away on dry ground, is answered (`gather/fishing.rs`). The clock last heard. */
+  /** The room's count of answers when the player last cast, until it answers or the line ends: a cast it refuses, or
+   *  a line it puts away on dry ground, is answered (`gather/fishing.rs`), the answer heard up to `CAST_HEARD_S` after
+   *  the line put away is told. Until when it is watched for, and the clock last heard. */
   private castAnswered: number | null = null;
+  private castUntil = Infinity;
   private clock = 0;
   /** Each line as last drawn, by its angler, and what the lines sounded since: the cast and a line lost at the rod's
    *  tip, the rest at the float. */
@@ -179,7 +183,7 @@ export class FootFishing implements Angling {
     if (!this.line.out && pressed && (this.pond || this.sea)) {
       this.line.cast(sequence, swing, yaw);
       this.castNode = this.pond?.index ?? null;
-      this.castAnswered = here?.gear?.answered ?? null;
+      [this.castAnswered, this.castUntil] = [here?.gear?.answered ?? null, Infinity];
     } else if (this.line.out) this.line.step(sequence, held, swing, yaw);
     const away = here?.menu && this.line.out ? ROD_PUT_AWAY : 0;
     return { rod: (held ? ROD_HELD : 0) | away, out: this.line.out };
@@ -198,7 +202,7 @@ export class FootFishing implements Angling {
     const fresh = own !== null && view?.phase === 'done' && this.toldOf !== key;
     const words = fresh && view ? endWords(view.ending) : null;
     if (fresh) this.toldOf = key;
-    if (fresh && view?.ending !== 'putAway') this.castAnswered = null;
+    if (fresh) this.castUntil = view?.ending === 'putAway' ? clock + CAST_HEARD_S : clock;
     if (words) this.told = { words, until: clock + TOLD_S };
     // What came up is told once: a weapon as a line lost is, a fish as the obtained notice.
     const caught = fresh && own && view?.ending === 'landed' ? own.caught : null;
@@ -233,7 +237,7 @@ export class FootFishing implements Angling {
    *  only before a menu opens, whose asks have answers of their own. */
   private refusedHeard(here: AnglerHere): void {
     const answered = here.gear?.answered;
-    if (here.menu || answered === undefined) this.castAnswered = null;
+    if (here.menu || answered === undefined || this.clock > this.castUntil) this.castAnswered = null;
     if (this.castAnswered === null || answered === this.castAnswered) return;
     const answer = here.gear?.answer ?? 0;
     if (answer !== 0) this.told = { words: answerText(answer), until: this.clock + TOLD_S };
