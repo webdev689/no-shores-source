@@ -224,7 +224,7 @@ async function respond(request: Request, deps: Deps): Promise<Response> {
         .first<{ slot: number }>();
       return json({
         account: shown(account),
-        place: await lastPlace(database, account.id, now),
+        place: await lastPlace(database, account.id),
         playing: playing?.slot ?? 0,
       });
     }

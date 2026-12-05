@@ -618,17 +618,15 @@ time; the last done, the Atheric is kept as found, stowed with its slot's carrie
 finished for good (`finish_quest`).
 
 - **How a quest starts.** A **find**: a named thing with its words, dropped in a kind of place by a chance, to a
-  character of its level who holds the quest not and has not finished it, held from its first step as it is found
-  (the rules keep a find that goes into a passage dive's haul until it is kept at a lamp, `roll_find`, which no
-  quest's data uses: [[Passages]]); a weekly drop rolls on the character's first chance of the week alone. A
+  character of its level who holds the quest not and has not finished it, held from its first step as it is found; a
+  weekly drop rolls on the character's first chance of the week alone. A
   **keeper's**: taken by Take on that keeper's screen at their counter at the quest's level (ask 105, `take_quest`),
   never by a word alone (ask 64 counts only a held quest's talk and bring). **Hidden**: a mission finishes it with
   `finish_quest`, the one call; it has no steps. Saltfang's lies on the ground at the Old Saltworm's jaw for each who
   has not had it, finished as it is taken ([[Dungeons]], "The Worm's Throat").
-- **The steps.** A lamp lit, a Kindle and a fell in an island's passages ([[Passages]], no quest's data uses them); a
-  fell in a patrol node or in a hub town's forest (its `forest`, a block's or its dungeon's), with a weapon kind and an
-  aimed shot as the killing blow if it says; one of a forest's dead searched (`search`); a barren block's waves
-  beaten in a forest, deeper than a depth if it says (`waves`, its `past`); a **talk** with a keeper or a
+- **The steps.** A fell in a patrol node or in a hub town's forest (its `forest`, a block's or its dungeon's), with a
+  weapon kind and an aimed shot as the killing blow if it says; one of a forest's dead searched (`search`); a barren
+  block's waves beaten in a forest, deeper than a depth if it says (`waves`, its `past`); a **talk** with a keeper or a
   house's leader at their counter; the Waking won; a place of a node, or a forest, reached, living, while a
   thunderstorm stands over it; wreckage scavenged on different sea islands, each island once; counters landed after a
   perfect dodge; a boarding won, its colours cut, by a player who never fell aboard; **pieces**, several named pieces in
@@ -661,7 +659,7 @@ finished for good (`finish_quest`).
   block's waves beaten count for each player in it, and are a drop's place (`beat_forest_waves`); a questline's cache
   opened, or a block's dungeon's (once a room each), is a drop's place (`forest_cache_drop`); one of the forest's dead
   searched counts (`search_dead`). The Waking won pays `pay_gate`, which counts the Waking and rolls its find;
-  `pay_kill` gives an Elite Dungeon Boss's piece at Elite; a reliquary's cache paid gives its piece; a Tenet cast
+  `pay_kill` gives an Elite Dungeon Boss's piece at Elite; a Tenet cast
   counts where the room is the Abyss Playlist's; a wreck scavenged counts its island by its seed. A sinking's first
   piece of flotsam for each player holds their finds and pieces, opened as it is gathered, and a won deck's hold none,
   as its ship sinks after: one roll a ship (`Floating::holds_quests`); the sea marks it as sunk in

@@ -1,5 +1,5 @@
 //! A hand-built chamber, one in every patrol's, sea's and Elite Dungeon: a block storey's whole room, as an arena is,
-//! built by hand by its block's style, a flooded chapel in the crypt, the halls, the sanctum and the barrow, a mine's
+//! built by hand by its block's style, a flooded chapel in the crypt, the halls and the sanctum, a mine's
 //! great pit in the mines and the chalk, a sunken ship in the caverns and a drowned gaol in the cells. It is laid on
 //! its own lane, after the arenas, on the block storey nearest the middle of the chain it fits: no great space's, not
 //! the way in's storey nor the end's, nor an arena's. Its pieces are solids a body runs into, blocks it climbs (the
@@ -56,7 +56,7 @@ impl ChamberKind {
     #[must_use]
     pub fn of_style(key: &str) -> Option<Self> {
         match key {
-            "crypt" | "halls" | "sanctum" | "barrow" => Some(ChamberKind::Chapel),
+            "crypt" | "halls" | "sanctum" => Some(ChamberKind::Chapel),
             "mines" | "chalk" => Some(ChamberKind::Pit),
             "caverns" => Some(ChamberKind::Ship),
             "cells" => Some(ChamberKind::Gaol),

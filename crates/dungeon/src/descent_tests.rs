@@ -3,8 +3,7 @@
 
 use crate::dungeon_tests::square_of;
 use crate::{
-    BALUSTRADE_M, BLOCKS, Cell, Dungeon, FLIGHT_CELLS, Kind, PASSAGE_STYLES, SIDES, STOREYS_MOST, STYLES, Side,
-    SpaceKind, storey_floor,
+    BALUSTRADE_M, BLOCKS, Cell, Dungeon, FLIGHT_CELLS, Kind, SIDES, STOREYS_MOST, STYLES, Side, SpaceKind, storey_floor,
 };
 use std::sync::LazyLock;
 
@@ -116,14 +115,14 @@ fn doorways(dungeon: &Dungeon) -> std::collections::BTreeMap<(usize, usize), Vec
 #[test]
 fn blocks_next_in_the_chain_share_the_way_on_on_their_deepest_storey_and_others_side_by_side_one_time_in_two() {
     let (mut others, mut shared) = (0, 0);
-    // A space stands between any two of the six styles' blocks that are not next in the chain, so the passages, which
-    // lay none, show the others.
-    let passages: Vec<Dungeon> = (0..600_u32)
+    // A space stands between any two of a deep dungeon's blocks that are not next in the chain, so dungeons one storey
+    // deep, which lay none, show the others.
+    let shallow: Vec<Dungeon> = (0..600_u32)
         .map(|seed| {
-            Dungeon::forge_storeys(seed.wrapping_mul(2_654_435_761), PASSAGE_STYLES[seed as usize % 2], BLOCKS, 1)
+            Dungeon::forge_storeys(seed.wrapping_mul(2_654_435_761), STYLES[seed as usize % STYLES.len()], BLOCKS, 1)
         })
         .collect();
-    for dungeon in DUNGEONS.iter().chain(&passages) {
+    for dungeon in DUNGEONS.iter().chain(&shallow) {
         let found = doorways(dungeon);
         let squares = &dungeon.squares;
         for first in 0..squares.len() {

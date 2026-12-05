@@ -191,9 +191,6 @@ pub struct Character {
     /// Where they last left the overworld or a social space, to log back in there (`last.rs`); none before either.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub last: Option<crate::last::Last>,
-    /// The dive under way in an island's passages, with its haul (`dive.rs`); none outside one.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub passage: Option<crate::dive::Dive>,
     /// The trip under way in a hub town's forest (`trek.rs`); none outside one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub trek: Option<crate::trek::Trek>,
@@ -334,7 +331,6 @@ impl Character {
             left: None,
             errand: None,
             last: None,
-            passage: None,
             trek: None,
             forest: None,
             atheric_bounties: crate::atheric_bounty::Bounties::default(),

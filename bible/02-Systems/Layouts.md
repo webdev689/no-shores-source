@@ -688,7 +688,7 @@ instance or "Return to" the patrol area (E), and goes through the veil to arrive
 gate the layout marks as crossing to another patrol area (its `crosses`) offers "Go to" it: E plays the way between
 the two zones over the island, never the veil, framed on the two, while the room of that zone's gate toward the one
 left is joined, then the walk in (`client/src/layout/passage.ts`, `client/src/game/gates.ts`, the flow's `cross`,
-`client/src/game/passages/wayBetween.ts`, as the passages' ways play, [[Passages]]); with one patrol area on each
+`client/src/game/passages/wayBetween.ts`); with one patrol area on each
 island, no layout stands one. A way
 into a locked node ([[World Map]], "Seen whole, reached by nodes") is shut: it offers "<name> is locked", and E there
 does nothing.

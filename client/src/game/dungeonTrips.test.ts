@@ -318,7 +318,7 @@ test('a company that falls is taken out by the way it came in, the veil saying i
   assert.deepEqual(sea.ways[1], ['sea', { x: 1, y: 0.5, facing: 0 }]);
 });
 
-test('a dungeon left leads nowhere from the next place under ground, a passage zone among them', async () => {
+test("a dungeon left leads nowhere from the next place under ground, a forest block's dungeon among them", async () => {
   const here = { foot: standing(patrol, 'normal') as object | null };
   const { trips, ways, settled } = recorded(here);
   trips.enter(1, 'Gloamford Bastion');
@@ -326,8 +326,8 @@ test('a dungeon left leads nowhere from the next place under ground, a passage z
   trips.leave();
   await settled();
   assert.equal(ways.length, 2, 'in and out again');
-  // Later, under ground in a passage zone, which the page went into by no trip of these.
-  here.foot = { ...standing(patrol, 'normal'), dungeon: { room: 'passage-continent-1-w2921-z3' } };
+  // Later, under ground in a forest block's dungeon, which the page went into by no trip of these.
+  here.foot = { ...standing(patrol, 'normal'), dungeon: { room: 'forest-underbough-w2921-d3--dungeon' } };
   trips.leave();
   trips.fell();
   await settled();
@@ -336,10 +336,10 @@ test('a dungeon left leads nowhere from the next place under ground, a passage z
   here.foot = standing(patrol, 'normal');
   trips.enter(1, 'Gloamford Bastion');
   await settled();
-  here.foot = { ...standing(patrol, 'normal'), dungeon: { room: 'passage-continent-1-w2921-z3' } };
+  here.foot = { ...standing(patrol, 'normal'), dungeon: { room: 'forest-underbough-w2921-d3--dungeon' } };
   trips.fell();
   await settled();
-  assert.equal(ways.length, 3, 'in, and no way out of it from the passage zone');
+  assert.equal(ways.length, 3, 'in, and no way out of it from the forest block');
 });
 
 test('a dungeon gone back into when the way out failed is left by its exit door again', async () => {

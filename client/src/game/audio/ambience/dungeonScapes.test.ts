@@ -63,10 +63,9 @@ test('the deep, the dread and the torch drive their layers alone: none drives th
   }
 });
 
-test("a style's ambience: the passages' chalk as the caverns, their barrow as the crypt, an unknown style as the crypt", () => {
+test("a style's ambience: the chalk as the caverns, an unknown style as the crypt", () => {
   assert.equal(dungeonAmbienceOf('mines'), 'dungeon.mines');
   assert.equal(dungeonAmbienceOf('chalk'), 'dungeon.caverns');
-  assert.equal(dungeonAmbienceOf('barrow'), 'dungeon.crypt');
   assert.equal(dungeonAmbienceOf('nowhere'), 'dungeon.crypt');
   const place = { kind: 'dungeon', climate: 'swamp', style: 'halls', deep: 0.2, dread: 0, lit: 1 } as const;
   assert.equal(ambienceOf(place), 'dungeon.halls');

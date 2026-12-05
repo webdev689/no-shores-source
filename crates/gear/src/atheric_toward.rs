@@ -6,19 +6,6 @@ use crate::kinds::Kind;
 /// What a room saw that a step may count.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Toward<'a> {
-    /// A lamp lit, a Kindle finished, a foe brought down in an island's passages (the kind of the weapon whose blow
-    /// last landed).
-    Lamp {
-        island: &'a str,
-        lamp: u8,
-    },
-    Kindled {
-        island: &'a str,
-    },
-    Felled {
-        island: &'a str,
-        weapon: Option<Kind>,
-    },
     /// A foe brought down in a patrol node: the killing blow's weapon kind, and whether it was an aimed shot.
     Downed {
         node: &'a str,
@@ -74,8 +61,8 @@ pub enum Toward<'a> {
 
 /// Where something a quest wants dropped: the Spire filled in the Waking; a ship the player sank (its rank, and
 /// whether in the Lattice's waters); an Elite Dungeon's Boss downed (its roster type, and whether at Elite); an
-/// airship's waves beaten in a hub town's forest, by the hub town's node id, at a block's depth; a reliquary opened in
-/// an island's passages at a depth; a cache opened in a hub town's forest.
+/// airship's waves beaten in a hub town's forest, by the hub town's node id, at a block's depth; a cache opened in a
+/// hub town's forest.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum At<'a> {
     Waking,
@@ -90,10 +77,6 @@ pub enum At<'a> {
     Waves {
         forest: &'a str,
         depth: u32,
-    },
-    Reliquary {
-        island: &'a str,
-        depth: u8,
     },
     /// A cache opened in a hub town's forest, by the hub town's node id, at a block's depth: a questline's, or a
     /// block's dungeon's.

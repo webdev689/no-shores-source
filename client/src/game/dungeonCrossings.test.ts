@@ -34,7 +34,7 @@ const roomModule = (() => {
     return null;
   }
 })();
-const STYLES: readonly StyleKey[] = ['crypt', 'halls', 'cells', 'sanctum', 'caverns', 'mines', 'chalk', 'barrow'];
+const STYLES: readonly StyleKey[] = ['crypt', 'halls', 'cells', 'sanctum', 'caverns', 'mines', 'chalk'];
 const WOOD = [77, 3] as const;
 const NEAR = 1e-3;
 
@@ -178,9 +178,9 @@ test('a lever leans back from its gap while it stands and over toward it once th
   assert.ok(lean(0.25) > 0.3, 'over within a quarter of its crumble');
 });
 
-test("a drawbridge's sections are stone in the sanctum and the barrow", (context) => {
+test("a drawbridge's sections are stone in the sanctum", (context) => {
   if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
-  const found = crossingOf(0, ['sanctum', 'barrow']);
+  const found = crossingOf(0, ['sanctum']);
   const lever = piecesOf(found)[0]!;
   const shown = shownOf(found.layout, lever, 1);
   assert.equal(pointsIn(found.layout, [shown], ...WOOD).length, 0, 'no timber');

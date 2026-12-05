@@ -281,7 +281,7 @@ test("a patrol area's sheet leaves off its ways' patrols, marks each landing zon
   assert.equal(sheet.landings?.length, 2, 'fast travelled to from the map');
 });
 
-test("a patrol area's sheet marks its dungeons by name and its passages' mouths, its runs named at their doors", () => {
+test("a patrol area's sheet marks its dungeons by name and its sealed doors, its runs named at their doors", () => {
   const layout = {
     id: 'reach-1',
     ring: RING,
@@ -300,7 +300,6 @@ test("a patrol area's sheet marks its dungeons by name and its passages' mouths,
   const patrol: NodeInfo = { ...SOCIAL, id: 'reach-1', kind: 'patrol', name: 'The Reach', stations: [] };
   const held = {
     entrances: [{ at: [1100, 2000] as const, name: 'The Weeping Ossuary' }, { at: [1000, 2000] as const }],
-    mouths: ['The Chalk Adit'],
   };
   const sheet = landSheetOf(patrol, landmass([layout]), flat, held);
   assert.deepEqual(
@@ -308,10 +307,10 @@ test("a patrol area's sheet marks its dungeons by name and its passages' mouths,
     [
       ['dungeon', 'Dungeon'],
       ['dungeon', 'Dungeon'],
-      ['passage', 'Way into the passages'],
+      ['door', 'Sealed door'],
       ['door', 'Sealed door'],
     ],
-    "a door the passages lead down from is their way in; a run's end and a beacon giving no patrol tasks unmarked",
+    "each run's sealed door; a run's end and a beacon giving no patrol tasks unmarked",
   );
   assert.deepEqual(
     sheet.places.map((place) => [place.name, place.near]),

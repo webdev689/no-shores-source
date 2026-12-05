@@ -60,7 +60,7 @@ test('the leave is offered on foot only with nothing over the play', () => {
     assert.equal(leaveOffered({ ...clear, [over]: true }), false, over);
 });
 
-test('in a passage zone with anything carried, the leave says the haul is lost under its place', () => {
+test('the leave says the place it leaves under it', () => {
   const hold = new LeaveHold();
   heldFor(hold, 0.5);
   const said = (node: unknown): string[] => {
@@ -69,10 +69,5 @@ test('in a passage zone with anything carried, the leave says the haul is lost u
     return [...(text?.words ? [text.words] : []), ...(children ?? []).flatMap(said)];
   };
   const view = { width: 1280, height: 720 };
-  assert.ok(
-    said(hold.node(view, 'A chalk cut', 'What you carry is lost')).includes(
-      'Leave a chalk cut. What you carry is lost',
-    ),
-  );
   assert.ok(said(hold.node(view, 'A chalk cut')).includes('Leave a chalk cut'));
 });

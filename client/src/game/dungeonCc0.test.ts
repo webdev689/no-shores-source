@@ -47,7 +47,7 @@ const ready = (context: { skip: (why: string) => void }) => {
   return Boolean(roomModule);
 };
 
-const STYLES = ['crypt', 'halls', 'sanctum', 'cells', 'caverns', 'mines', 'chalk', 'barrow'] as const;
+const STYLES = ['crypt', 'halls', 'sanctum', 'cells', 'caverns', 'mines', 'chalk'] as const;
 /** Twelve dungeons of each style: seeds 1, 2 and 5 lay a Chasm, a Descent and a Shaft, the rest more rooms. */
 const LAYOUTS: readonly (readonly [StyleKey, number, DungeonLayout])[] = roomModule
   ? STYLES.flatMap((style) =>
@@ -150,7 +150,6 @@ test('every pick the page asks for is in the pack and its kits, and each is laid
     'cc0.statue.kneeling',
     'cc0.statue.demon',
     'cc0.relic.1',
-    'cc0.relic.2',
     'cc0.mill.wheel',
     'cc0.gear.broken',
     'cc0.chandelier.ring',

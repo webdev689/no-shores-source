@@ -211,8 +211,7 @@ climbing after them, is fingerprinted natively (`crates/room-wasm/src/climb_door
   stoops for; within a voxel.
 - A path's corners can sit a little off the shortest way where the lattice cuts a poly thin.
 - Of the floor a body stands on within a metre of a dungeon's solids, the mesh finds a way to 98% or more in each
-  dungeon (the patrols' nine, the 18 Elite Dungeons and four passage dungeons of chalk and barrow,
-  `dungeon_room_tests`): what is left are
+  dungeon (the patrols' nine and the 18 Elite Dungeons, `dungeon_room_tests`): what is left are
   rock-to-wall gaps of 0.7 to 0.95 m, which the 0.4 m cell cannot open, and pockets more than 0.8 m off the mesh,
   where a foe walks the last stretch straight.
 - The nearest point does not check a line of sight, so behind a thin wall it may answer the far side.

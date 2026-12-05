@@ -67,8 +67,6 @@ code:
   - server/keeping.ts#rename
   - server/arrival.ts#arrives
   - server/arrival.ts#cameOutOf
-  - server/roomNames.ts#passageRoom
-  - server/roomNames.ts#passageAsk
   - server/keeping.ts#changed
   - crates/room/src/judged.rs#mark
   - crates/room/src/entrances.rs#stand_at_spawn
@@ -366,7 +364,7 @@ will take it, by the room's own tick.
   (`room_none_kept`: the claim failed, or the page sent an input before its token; a token after it still gives it
   back where it was kept). A character given back with no place kept in it (a new one) puts to sea at Overlook's
   roadstead, wherever the page put it or asks. One given back from a patrol zone's own room (`node-<id>`, at Elite or
-  Abyss `--elite` or `--abyss`; never its dungeon, a run, a passage or one started at sea), the room the accounts say
+  Abyss `--elite` or `--abyss`; never its dungeon, a run or one started at sea), the room the accounts say
   it came from, which the keeper hands the sea with it (`restoreJoined`'s `from`), lies at the anchorage of that zone's
   region when its ship lies in the waters of the zone's island off another of its regions (the one whose centre is
   nearest it), facing as before (`Sea::came_from`, `world::regions`). A new account's
@@ -436,10 +434,10 @@ will take it, by the room's own tick.
   is, kept by their account. It lies at the one
   coast nearest it of those within 5 km, a continent's or a standing sea island's, as a sea island may stand 3 km off
   a coast or another island. It is never one of the sea's ships: no hostile ship or fight heeds it, and a sea island
-  is rolled 1.2 km clear of it. Every room on an island (a node's room, its dungeons' and runs', a passage zone's
-  under its island, a sea island's room and its dungeon's) names the players it holds to every sea, the one at Normal
+  is rolled 1.2 km clear of it. Every room on an island (a node's room, its dungeons' and runs', a sea island's room
+  and its dungeon's) names the players it holds to every sea, the one at Normal
   for now (`ashore.ts` `SEAS`), as each account is known and every 15 seconds after (`ashoreWord`,
-  `room_sea_ashore`), with its island (its node's or a passage zone's continent, a sea island's number and seed, or
+  `room_sea_ashore`), with its island (its node's continent, a sea island's number and seed, or
   none for a run started at sea) and the host's time in seconds. Each player named carries their account, as their
   character has them now (`room_named`, `ShipLook::of`) the ship they sail as others see it and their level, and their
   username and guild tag as the accounts told the room, which their parked ship takes on: a ship bought, dressed or
@@ -455,7 +453,7 @@ will take it, by the room's own tick.
   sea keeps 1,024 parked ships at most, letting go of the one parked longest ago first. It sends each ship seen to the
   players within 60 km of it, at rest, with its looks and its plate, under the number its player had as they left, and
   answers each naming with every ship seen at that island and every traffic id it has taken off its route. A room
-  whose page draws them (a node's own ground or a sea island's, not a dungeon, a run or a passage zone) sends those
+  whose page draws them (a node's own ground or a sea island's, not a dungeon or a run) sends those
   in its snapshots to every player, the ship's own too, so a page reloaded ashore still draws its own, and no page
   ashore draws a taken ship on its route (`room_parked`; with more than one sea, every room numbers the second and
   third seas' ships 2^30 and 2^31 past their own), and hands on a sea's last answer for 45 seconds at most once that
@@ -650,7 +648,7 @@ seeing the last one that did. A browser takes
 another player's dress only when it has a dress's shape, and their move only where the forge draws it for that
 figure; otherwise it shows the move their body is in.
 
-| Gear | The room, to one player alone, whenever theirs changes | Their XP, level, Prestige and Defense; their Aurem, fragments, Essence, Fruit of Dagon and each island's resource; every item they hold (its number, kind, rarity, level, name, island resource, XP and most, nodes bought and chosen, where it is, its Attack, Defense and Prestige, each column of its nodes with its traits, the XP that unlocks it and its cost, so the browser draws them without the rules, a weapon's element, and a ware's price); in a social space the day's wares; their Vestiges, and the drops lying for them (a Vestige or an Ammo box, where it lies, where it was thrown from and the ticks it still flies); the resource nodes they have spent; on a sea island, the wrecks they have scavenged there (`scavenged`); whether they stand where a Vestige opens (the Mage's counter, or the stall); the answer to their last ask; their fighter's trim, which their browser puts back on the fighter a snapshot gives before it predicts them; the arms their gear lets them take up, which their browser predicts them with, bare hands for any other; how far they are to their next level and their next Fruit of Dagon; the emblems they keep, the one they wear, and in a social space the Tailor's of the day; the titles they have earned (by their place in `content/gear/triumphs.json`), the one they wear (its place plus one, 0 none), each triumph's progress in the file's order, and the Compendium's record (`collected`, [[Titles]]); the Art they wear, each Art's Core, and how far their Anima and each Tenet have charged; and the Ranged loadout's ammunition (the shots left and the capacity of the one worn, the share of a full capacity kept) and the Ammo boxes they have taken in the room; where they stand with the factions (the pledge, each faction's reputation and packages waiting) and each Art's level, XP and fragments owned; the cosmetics they keep and wear and, in a social space, those the Tailor and the Tack sell that day; their Shapes, and while Shape is in their social space his place and wares; in a social space every faction's wares ([[Factions]]); the clock's day the room's word is of (each beginning at 09:00 UTC), which a smith's ware and a bounty's ask are asked by; in a patrol or an Elite Dungeon's node, its dungeons' entrances, each where it stands, the ground's height there, its model's yaw and which model it is; whether they have finished the prologue; their day's and week's record as kept (the day it is for and the tiers of the dungeon of the day cleared then, the week it is for, the week's two cleared and the Abyss boon), sent raw for the page to judge against its own day and week; and the day's bounties on the board as they stand for them, the town's eight (its six, then the passages' two at places 15 and 16), then the pledged faction's three, then any other faction's held that day (each one's words, target, count, whether held and whether turned in, none held from another day), each one's pool (on land, at sea, in dungeons or in the passages), name, tier, place on the board and the faction that posts it, and what a first tier's pays them at their level; and their ship's part (`GearShip`, [[Ship Power]]), with the ships they keep (each one's hull, name and dress), the hull sailed and every dress kept ([[Shipyard]]); and their dive in an island's passages with its haul and whether it is homeward, the lamps lit this week on each island and its day's lamp, and their Atheric bounties ([[Passages]]) |
+| Gear | The room, to one player alone, whenever theirs changes | Their XP, level, Prestige and Defense; their Aurem, fragments, Essence, Fruit of Dagon and each island's resource; every item they hold (its number, kind, rarity, level, name, island resource, XP and most, nodes bought and chosen, where it is, its Attack, Defense and Prestige, each column of its nodes with its traits, the XP that unlocks it and its cost, so the browser draws them without the rules, a weapon's element, and a ware's price); in a social space the day's wares; their Vestiges, and the drops lying for them (a Vestige or an Ammo box, where it lies, where it was thrown from and the ticks it still flies); the resource nodes they have spent; on a sea island, the wrecks they have scavenged there (`scavenged`); whether they stand where a Vestige opens (the Mage's counter, or the stall); the answer to their last ask; their fighter's trim, which their browser puts back on the fighter a snapshot gives before it predicts them; the arms their gear lets them take up, which their browser predicts them with, bare hands for any other; how far they are to their next level and their next Fruit of Dagon; the emblems they keep, the one they wear, and in a social space the Tailor's of the day; the titles they have earned (by their place in `content/gear/triumphs.json`), the one they wear (its place plus one, 0 none), each triumph's progress in the file's order, and the Compendium's record (`collected`, [[Titles]]); the Art they wear, each Art's Core, and how far their Anima and each Tenet have charged; and the Ranged loadout's ammunition (the shots left and the capacity of the one worn, the share of a full capacity kept) and the Ammo boxes they have taken in the room; where they stand with the factions (the pledge, each faction's reputation and packages waiting) and each Art's level, XP and fragments owned; the cosmetics they keep and wear and, in a social space, those the Tailor and the Tack sell that day; their Shapes, and while Shape is in their social space his place and wares; in a social space every faction's wares ([[Factions]]); the clock's day the room's word is of (each beginning at 09:00 UTC), which a smith's ware and a bounty's ask are asked by; in a patrol or an Elite Dungeon's node, its dungeons' entrances, each where it stands, the ground's height there, its model's yaw and which model it is; whether they have finished the prologue; their day's and week's record as kept (the day it is for and the tiers of the dungeon of the day cleared then, the week it is for, the week's two cleared and the Abyss boon), sent raw for the page to judge against its own day and week; and the day's bounties on the board as they stand for them, the town's six, then the pledged faction's three, then any other faction's held that day (each one's words, target, count, whether held and whether turned in, none held from another day), each one's pool (on land, at sea, in dungeons or in the passages), name, tier, place on the board and the faction that posts it, and what a first tier's pays them at their level; and their ship's part (`GearShip`, [[Ship Power]]), with the ships they keep (each one's hull, name and dress), the hull sailed and every dress kept ([[Shipyard]]); and their Atheric bounties ([[Quests]]) |
 | Taken | The room's host, to one socket alone, every 30th message it takes from it | How many messages the room has taken from that socket, by which the page holds what it sends ("The host") |
 
 ## The host
@@ -835,9 +833,9 @@ so every decision is Rust and the shell only carries bytes and time.
 - Each second, and before its first tick, the host gives the room the Unix minute; the rules read the day and the week
   from it (`gear::clock`).
 
-## A passage zone's room
+## What an arrival is judged by
 
-No room is a passage zone's ([[Passages]]): the host opens none, and answers a join asking for one "No such room".
+The host opens no passage zone's room ([[Passages]]), and answers a join asking for one "No such room".
 What an arrival is judged by moves the keeper to save at once (`Keeper.changed`): the trip's hub town, week and depths
 in Explore's forest ([[Explore's Forest]]). The room keeps a mark of these for each player, set from the character as
 restored and compared as their gear changes (`crates/room/src/judged.rs`), and the host asks it whether it moved

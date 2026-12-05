@@ -2,10 +2,9 @@
 //! from its quest. Each is data (`content/gear/atheric_bounties.json`): the item, the least level, how it starts, and
 //! its steps, each counted to its number. It starts with a find (a named thing dropped in a kind of place, by a
 //! chance), from a keeper (taken by speaking with them at their counter), or hidden (a mission of its own finishes it,
-//! `Character::finish_quest`). Lanternfall's find goes into a dive's haul, so a death loses it; kept at a lamp, its
-//! quest is held from its first step. Every other find is held as it is found. A step of pieces gathers named pieces
-//! in any order, each dropped once, surely, to one holding the quest at that step. The last step done, the Atheric is
-//! kept as found. A step kind is code (`StepKind`); which quest uses it is data.
+//! `Character::finish_quest`). A find is held as it is found. A step of pieces gathers named pieces in any order,
+//! each dropped once, surely, to one holding the quest at that step. The last step done, the Atheric is kept as found.
+//! A step kind is code (`StepKind`); which quest uses it is data.
 
 use crate::asks::{Done, Here, Refusal};
 use crate::character::{Character, UnknownKeys};
@@ -15,17 +14,12 @@ use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::OnceLock;
 
-/// Where a find drops, and its chance there: from the cache of a lamp's zone of the quest's island, by the lamp's
-/// number, or of any deal's zone past a depth; as the company fills the Spire in the Waking; in the flotsam of a
+/// Where a find drops, and its chance there: as the company fills the Spire in the Waking; in the flotsam of a
 /// ship the player sank of that rank or above (the foes' ranks, Minor 1 to Boss 5); from a questline's cache in a hub
 /// town's forest, by the hub town's node id; or from a forest's dungeon's cache past a depth. A weekly drop rolls on
 /// the character's first chance of the week alone.
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 pub struct Drop {
-    #[serde(default)]
-    pub lamp: Option<u8>,
-    #[serde(default)]
-    pub past: Option<u8>,
     #[serde(default)]
     pub waking: bool,
     #[serde(default)]
@@ -46,18 +40,15 @@ pub struct ForestCache {
     pub past: u32,
 }
 
-/// What a step counts: a lamp lit on the quest's island (that lamp alone, if it names one); a Kindle finished there;
-/// a foe brought down in its passages, or in a patrol node's if the step names one (with a weapon of that kind, and
-/// an aimed shot, if it says); a word with a keeper or a house's leader at their counter (`talk`, and `bring` once the
-/// pieces are held); the Waking won; a place of a node reached under a thunderstorm; wreckage scavenged on different
-/// sea islands; a counter landed after a perfect dodge; a boarding won with the colours cut and no fall; the step's
-/// pieces gathered; a blow blocked, or a riposte landed, with a weapon of that kind; a Tenet cast in the Abyss
-/// Playlist; in a hub town's forest (`forest`), a foe downed, one of its dead searched, waves beaten, a storm.
+/// What a step counts: a foe brought down in a patrol node (with a weapon of that kind, and an aimed shot, if it
+/// says); a word with a keeper or a house's leader at their counter (`talk`, and `bring` once the pieces are held);
+/// the Waking won; a place of a node reached under a thunderstorm; wreckage scavenged on different sea islands; a
+/// counter landed after a perfect dodge; a boarding won with the colours cut and no fall; the step's pieces gathered;
+/// a blow blocked, or a riposte landed, with a weapon of that kind; a Tenet cast in the Abyss Playlist; in a hub
+/// town's forest (`forest`), a foe downed, one of its dead searched, waves beaten, a storm.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum StepKind {
-    Lamp,
-    Kindle,
     Fell,
     Talk,
     Bring,
@@ -76,8 +67,7 @@ pub enum StepKind {
 
 /// Where a piece drops: from the Boss of that roster type at the Elite tier; in the flotsam of a ship the player
 /// sank of that rank or above, or of any ship sunk in the Lattice's waters; as an airship's waves are beaten in a
-/// forest past a depth; from a reliquary opened in an island's passages past a depth; from a forest's dungeon's cache
-/// past a depth.
+/// forest past a depth; from a forest's dungeon's cache past a depth.
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Source {
@@ -85,7 +75,6 @@ pub enum Source {
     Sank(u8),
     LatticeSank,
     Waves { forest: String, past: u32 },
-    Reliquary { island: String, past: u8 },
     ForestCache(ForestCache),
 }
 
@@ -103,8 +92,6 @@ pub struct Piece {
 pub struct Step {
     pub kind: StepKind,
     pub count: u32,
-    #[serde(default)]
-    pub lamp: Option<u8>,
     #[serde(default)]
     pub weapon: Option<Kind>,
     /// A fell's patrol node, or the node of a storm's place.
@@ -139,10 +126,6 @@ pub struct Bounty {
     pub item: String,
     /// The least level a character finds or takes it at.
     pub level: u8,
-    /// The island, by its continent's id, whose passages a find drops in and the steps count in; none for a quest
-    /// found elsewhere.
-    #[serde(default)]
-    pub island: String,
     /// A find's name and its words; none for a keeper's quest or a hidden one.
     #[serde(default)]
     pub find: String,
@@ -247,7 +230,7 @@ impl Drop {
             At::Sank { rank, .. } => self.sank.is_some_and(|least| rank >= least),
             At::ForestCache { forest, questline: true, .. } => self.questline.as_deref() == Some(forest),
             At::ForestCache { .. } => self.forest_cache.as_ref().is_some_and(|cache| cache.fits(at)),
-            At::Boss { .. } | At::Waves { .. } | At::Reliquary { .. } => false,
+            At::Boss { .. } | At::Waves { .. } => false,
         }
     }
 }
@@ -268,7 +251,6 @@ impl Source {
             (Self::Sank(least), At::Sank { rank, .. }) => rank >= *least,
             (Self::LatticeSank, At::Sank { lattice, .. }) => lattice,
             (Self::Waves { forest, past }, At::Waves { forest: on, depth }) => on == forest && depth > *past,
-            (Self::Reliquary { island, past }, At::Reliquary { island: on, depth }) => island == on && depth > *past,
             (Self::ForestCache(cache), at) => cache.fits(at),
             _ => false,
         }
@@ -276,16 +258,9 @@ impl Source {
 }
 
 impl Step {
-    fn counts(&self, island: &str, toward: Toward<'_>) -> bool {
+    fn counts(&self, toward: Toward<'_>) -> bool {
         let weapon_fits = |weapon: Option<Kind>| self.weapon.is_none_or(|want| weapon == Some(want));
         match (self.kind, toward) {
-            (StepKind::Lamp, Toward::Lamp { island: on, lamp }) => {
-                on == island && self.lamp.is_none_or(|want| want == lamp)
-            }
-            (StepKind::Kindle, Toward::Kindled { island: on }) => on == island,
-            (StepKind::Fell, Toward::Felled { island: on, weapon }) => {
-                self.node.is_none() && self.forest.is_none() && on == island && weapon_fits(weapon)
-            }
             (StepKind::Fell, Toward::Downed { node, weapon, aimed }) => {
                 self.node.as_deref() == Some(node) && weapon_fits(weapon) && (aimed || !self.aimed)
             }
@@ -316,40 +291,6 @@ impl Step {
 }
 
 impl Character {
-    /// Rolls for a find in a cache of a zone of an island's passages (its lamp's number in a lamp's zone): for a
-    /// character of its level who holds none, has not finished its quest and holds none in the haul, at the first of
-    /// its drops that fits, on the character's first cache of that zone in the zone's week; found, it goes into the
-    /// haul. Whether one was found.
-    pub fn roll_find(&mut self, at: crate::lamps::Zone<'_>, lamp: Option<u8>, dice: &Dice) -> bool {
-        let (island, depth, level) = (at.island, at.depth, self.level());
-        let Some(dive) = self.passage.as_mut().filter(|dive| dive.here && dive.haul.lantern.is_none()) else {
-            return false;
-        };
-        let held = &self.atheric_bounties;
-        for (nth, bounty) in (0..).zip(bounties()) {
-            if bounty.island != island || level < bounty.level || !held.free(&bounty.id) {
-                continue;
-            }
-            let fits = |drop: &&Drop| match (drop.lamp, drop.past) {
-                (Some(want), _) => lamp == Some(want),
-                (None, Some(past)) => depth > past,
-                (None, None) => false,
-            };
-            let Some(drop) = bounty.drops.iter().find(fits) else { continue };
-            let record = &mut self.activity;
-            let first = at.week >= record.this_week.week
-                && record.this_week(at.week).passage_finds.entry(island.to_owned()).or_default().insert(at.zone);
-            if !first {
-                return false;
-            }
-            if dice.roll(Purpose::Passage, 1 + nth) < drop.chance {
-                dive.haul.lantern = Some(bounty.id.clone());
-                return true;
-            }
-        }
-        false
-    }
-
     /// What a drop at `at` gives the character in week `week`: each quest's find whose drop fits, for one of its
     /// level who holds it not and has not finished it, by its chance (a weekly drop rolls once a week); and each piece
     /// from there of a quest held at its step of pieces, surely, that they hold not yet. Nothing is taken
@@ -410,25 +351,6 @@ impl Character {
         found.into_iter().filter(|found| self.take_found(found)).collect()
     }
 
-    /// Whether a lamp of an island stands cold for the character: it is the lamp a held quest's last step lights, to
-    /// be kindled under waves as a Kindle's dead lamps are, not lit as any other.
-    #[must_use]
-    pub fn lamp_cold(&self, island: &str, lamp: u8) -> bool {
-        bounties().iter().any(|bounty| {
-            let at = self.atheric_bounties.held.get(&bounty.id).map(|(step, _)| usize::from(*step));
-            at.is_some_and(|at| at + 1 == bounty.steps.len())
-                && bounty.island == island
-                && bounty.steps.last().is_some_and(|step| step.kind == StepKind::Lamp && step.lamp == Some(lamp))
-        })
-    }
-
-    /// Holds the quest of a find kept at a lamp, from its first step.
-    pub(crate) fn hold_bounty(&mut self, id: &str) {
-        if !self.atheric_bounties.finished.contains(id) {
-            self.atheric_bounties.held.entry(id.to_owned()).or_insert((0, 0));
-        }
-    }
-
     /// Takes the Atheric quest a keeper offers, by the number ask 64 sends, at their counter (ask 105): one of their
     /// own the character is of the level for and holds not and has not finished. A word alone takes none.
     ///
@@ -453,14 +375,14 @@ impl Character {
     }
 
     /// Counts what a room saw toward each held quest's step, one step at a time; the last step done, the quest is
-    /// finished and its Atheric kept as found, outside any haul. A step of islands counts each island once. Whether
+    /// finished and its Atheric kept as found. A step of islands counts each island once. Whether
     /// any count moved.
     pub fn toward_bounties(&mut self, toward: Toward<'_>) -> bool {
         let mut moved = false;
         for bounty in bounties() {
             let record = &mut self.atheric_bounties;
             let Some(wanted) = held_step(record, bounty) else { continue };
-            if !wanted.counts(&bounty.island, toward) {
+            if !wanted.counts(toward) {
                 continue;
             }
             let count = if let Toward::Scavenged { isle } = toward {
@@ -492,7 +414,7 @@ impl Character {
         }
     }
 
-    /// Finishes a quest by its id and gives its Atheric, once a character: kept as found, outside any haul, stowed
+    /// Finishes a quest by its id and gives its Atheric, once a character: kept as found, stowed
     /// with its slot's carried else in the vault. The one call a hidden mission makes. Whether it was given.
     pub fn finish_quest(&mut self, id: &str) -> bool {
         let Some(bounty) = bounties().iter().find(|bounty| bounty.id == id) else { return false };
@@ -506,7 +428,7 @@ impl Character {
         record.rolled.remove(&bounty.id);
         let Some(named) = crate::catalogue::catalogue().named(&bounty.item) else { return true };
         let item = crate::vestige::named_item(0, named, named.kind.slot());
-        // Kept as itself, never into a haul nor a Vestige, which opens to no quest's item: the quest is done, so the
+        // Kept as itself, never a Vestige, which opens to no quest's item: the quest is done, so the
         // vault keeps it over its limit if it must.
         if let Some(item) = self.stow(item) {
             let id = self.take_id();

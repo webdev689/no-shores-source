@@ -102,8 +102,7 @@ const GREAT_FLAME_M = { tall: 1.5, wide: 0.7 };
 const LEDGERS_LANTERN: Burning = { ...LIGHT_KINDS.lantern, reach: 5 };
 
 /** The faint light everywhere, by style: the crypt's cold grey-blue, the halls' plain grey, the cells' sickly green,
- *  the sanctum's pale gold, the caverns' deep teal, the mines' dusty brown, the chalk's pale cream and the barrow's
- *  grey-green. */
+ *  the sanctum's pale gold, the caverns' deep teal, the mines' dusty brown and the chalk's pale cream. */
 export const MOODS: Readonly<Record<StyleKey, Colour>> = {
   crypt: [0.17, 0.2, 0.28],
   halls: [0.2, 0.2, 0.22],
@@ -112,7 +111,6 @@ export const MOODS: Readonly<Record<StyleKey, Colour>> = {
   caverns: [0.13, 0.24, 0.26],
   mines: [0.25, 0.2, 0.15],
   chalk: [0.26, 0.25, 0.22],
-  barrow: [0.17, 0.22, 0.2],
 };
 
 /** A story mission's dig (its last block, in the mines' look) wears a darker mood than the mines' dusty brown: the

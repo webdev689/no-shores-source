@@ -591,7 +591,7 @@ shape.
     strikes the foes within 4 m of the slain for a third of the blow, in Cosmic, and Exposes each it lands on.
   - Lanternfall, a thunderlock. Last Light: a kill reloads it at once and gives back 25 Grace. Lantern's Wake: a
     kill bursts in Blaze, half the shot on the foes within 4 m of the slain. No Vestige or Shape gives it: it comes
-    from its Atheric bounty alone ([[Passages]]).
+    from its Atheric bounty alone ([[Quests]], "Atheric quests").
   - The Last Bell, a warhammer. Tolling: a foe it fells stays Felled half again as long. Knell: a blow that fells a
     foe strikes the foes within 5 m of it for a quarter of the blow, in Volt.
   - The Reefwall, a Sword & Shield. Coral Guard: a blow it blocks gives back 15 Grace and bites its striker for a
@@ -730,23 +730,21 @@ The calls are in [[A Player's Feedback as Claude Acts On It]]. Everything a play
 reads or uses lying or standing in the world asks the same reach of the room (`combat::sight::reaches`), beside how near
 across each thing asks: a drop walked over, the open land's or a dungeon's chest or container, a
 resource node, a chapter of the lore, a wreck, the Breach's Lodestone and its
-hidden chests, and a passage's dead lamps, reliquary and lamp. A keeper's counter, the bounty board and a dungeon's door
+hidden chests. A keeper's counter, the bounty board and a dungeon's door
 are not among them: a keeper is reached across their counter, and the marks over them are seen through walls.
 
 - **On its level.** The thing's foot lies within 2 m of the player's feet, up or down, so nothing is taken from a
   storey above or below.
 - **Nothing solid between.** A straight line from the player's chest (1.1 m over the feet) to 0.3 m over the thing's
   foot passes clear of every block and of the ground's own walls. The line ends 0.3 m short of the thing toward the
-  player, so the wall a lamp hangs on or a reliquary stands set into never refuses it from the room's side, while the
-  same wall refuses a player on its far side.
+  player, so the wall a thing stands set into never refuses it from the room's side, while the same wall refuses a
+  player on its far side.
 - **A box.** A container stands as a box (its sides, its foot and its top), and may stand as a solid itself: its line
   ends just short of the point of the box nearest the player's chest (`reaches_box`).
-- **Its own solids.** A wreck's hull stands over its heap, and a passage's lamp, dead lamp or reliquary over its
-  foot, as solids of their own: every block over the foot is the thing's and is left out of its line
-  (`reaches_solid`).
+- **Its own solids.** A wreck's hull stands over its heap, as solids of its own: every block over the foot is the
+  thing's and is left out of its line (`reaches_solid`).
 - **Its foot.** A thing with no height of its own (a node on a sea island or in a forest block, a chapter of the lore, a
-  wreck's heap) lies on the ground under it, the ground's height there and never the top of a block over it; a
-  passage's node and its pieces keep the height they are laid at.
+  wreck's heap) lies on the ground under it, the ground's height there and never the top of a block over it.
 - **On the page.** The page offers E only where the room would take it (`client/src/game/reach.ts`): it asks the same
   rule of the room's rules running in the browser (`fighter_reaches`, `fighter_reaches_box`, `fighter_reaches_solid`),
   on the course and ground the player's prediction stands on, set as each room on foot is entered.
@@ -798,10 +796,9 @@ are not among them: a keeper is reached across their counter, and the marks over
   (`fill_ammo`), but into a node's dungeon or run from that node's own room, or back out of one to it: a patrol's
   dungeons at any tier, a story mission's cave, an Elite Dungeon by its door, a guild's dungeon by its Delve Gate and
   the Breach by the Sunken Gate; nor into a sea island's dungeon from that island, or out of it to the sea; nor
-  another copy of the passage zone it was in. A log-in keeps it as it was, wherever it puts the player: the page joins
+  another copy of the forest block it was in. A log-in keeps it as it was, wherever it puts the player: the page joins
   its first room after the title with `?login=1`. The rooms' host judges it by the room the character came from
-  (`fillsAmmo`), and the page, playing alone, as it carries the character into each passage zone
-  ([[Each Place Arrived In Fills the Ammo, but Not a Dungeon's Door]]).
+  (`fillsAmmo`) ([[Each Place Arrived In Fills the Ammo, but Not a Dungeon's Door]]).
 - **Back.** Besides, an Ammo box gives back a quarter of the capacity, at least one shot of any kind, and the Brass
   Chorus's Encore two shots on a kill ("Atherics"). There is no Ammo crate: a kept character still holding some is paid
   250 Aurem for each, five at most, as it is read (`ammo::refund_crates`).

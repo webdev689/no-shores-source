@@ -1,7 +1,7 @@
 //! The asks' numbers, by their names here, for the page's tests to hold its own `ASKS` to: so a page test reads them
 //! from what this writes, never from the protocol's source.
 
-use crate::{finds_wire, forest_wire, gear_wire, lore_wire, passage_wire};
+use crate::{finds_wire, forest_wire, gear_wire, lore_wire};
 
 #[test]
 fn the_asks_numbers_are_written_for_the_page() {
@@ -27,12 +27,6 @@ fn the_asks_numbers_are_written_for_the_page() {
         ("SPEAK", gear_wire::SPEAK),
         ("CHOOSE_FRAGMENT", gear_wire::CHOOSE_FRAGMENT),
         ("ACQUIRE", gear_wire::ACQUIRE),
-        ("PASSAGE_GO_ON", passage_wire::PASSAGE_GO_ON),
-        ("PASSAGE_KINDLE", passage_wire::PASSAGE_KINDLE),
-        ("PASSAGE_LIGHT", passage_wire::PASSAGE_LIGHT),
-        ("PASSAGE_HOME", passage_wire::PASSAGE_HOME),
-        ("PASSAGE_BEGIN", passage_wire::PASSAGE_BEGIN),
-        ("PASSAGE_OPEN", passage_wire::PASSAGE_OPEN),
         ("FOREST_SET_OUT", forest_wire::FOREST_SET_OUT),
         ("FOREST_GO_ON", forest_wire::FOREST_GO_ON),
         ("FOREST_GO_BACK", forest_wire::FOREST_GO_BACK),

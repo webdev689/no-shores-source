@@ -1,7 +1,6 @@
 //! A tract laid whole: its ground, a grid of heights 2 m apart over its floors and the steep wooded banks round them,
-//! ending a little past their top (a wall of the ground no body climbs, as a passage's hollow ends); its trail from its
-//! way in to its way on; where a body arrives; its dressing (`dress`); and what a room takes of it (`sites`), all from
-//! its kind and its seed.
+//! ending a little past their top (a wall of the ground no body climbs); its trail from its way in to its way on; where
+//! a body arrives; its dressing (`dress`); and what a room takes of it (`sites`), all from its kind and its seed.
 
 use crate::dress::dress;
 use crate::forest::{Forest, TractKind};

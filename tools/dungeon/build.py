@@ -3,7 +3,7 @@ the packs.
 
     <python with bpy> -I tools/dungeon/build.py --out DIR [--style S ...] [--cc0 DIR] [--preview [flat]] [--pictures D]
 
-Each style (all of kits.json's, the passages' and cc0, by default) is built (styles/<style>.py, or cc0_build.py over
+Each style (all of kits.json's and cc0, by default) is built (styles/<style>.py, or cc0_build.py over
 the picks as the mirror holds them, kept in --cc0's folder for the next build) and checked (envelope.py). It writes
 DIR/<style>.modules for each that passes, DIR/modules.blend, and with --preview DIR/previews/<sheet>.png by torchlight
 in the pictures from --pictures (else painted by previewPictures.ts) or in flat parts. It fails listing every problem.
@@ -108,10 +108,9 @@ def build_cc0(folder):
 
 def sheets_of(style, modules, kind):
     """The contact sheets a pack makes, each (its name, the style whose pictures it wears or None for flat parts, its
-    modules): a passage piece wears the barrow's pictures, and a CC0 piece has a sheet in each style its pick fits."""
-    worn = catalog.PASSAGE_PICTURES if style == catalog.PASSAGE else style
+    modules): a CC0 piece has a sheet in each style its pick fits."""
     if style != catalog.CC0 or kind == 'flat':
-        return [(style, worn if kind == 'pictures' else None, modules)]
+        return [(style, style if kind == 'pictures' else None, modules)]
     picks = cc0_files.picks()
     fits = {module: picks[catalog.CC0_MODULES[module]['pick']]['styles'] for module in modules}
     return [(f'{style}.{each}', each, {module: item for module, item in modules.items() if each in fits[module]})
@@ -122,7 +121,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     parser.add_argument('--out', required=True, help='the folder to write into, outside the repository')
     parser.add_argument('--style', action='append', choices=[*catalog.PACKS, catalog.CC0],
-                        help='a style, passage or cc0 (repeat for more)')
+                        help='a style or cc0 (repeat for more)')
     parser.add_argument('--cc0', help='a folder of the CC0 picks as the mirror names them; one missing is fetched '
                         'and kept there')
     parser.add_argument('--preview', nargs='?', const='pictures', choices=['pictures', 'flat'],

@@ -1,6 +1,6 @@
 // The light the islands' modules give where their ember glows, as the land's fires and lamps (../sky/lamps.ts): a camp
-// fire's coals burn a fire that casts its own light; a lantern's glass (a mine adit's, a passage's lamp and a dead lamp
-// lit, in their hollows) glows, no flame seen, its light at the lantern. An ember stood cold (a lamp unlit) gives none.
+// fire's coals burn a fire that casts its own light; a lantern's glass (a mine adit's) glows, no flame seen, its light
+// at the lantern. An ember stood cold (a lamp unlit) gives none.
 import { coalsFire, type FirePlace, type LampPlace, lanternLamp } from '../sky/lamps.ts';
 import { type KitPack, MODULE_NAMES, PARTS, VERTEX_BYTES } from './isleModules.ts';
 import type { IslePlacement, IsleShown } from './islePlan.ts';
@@ -12,8 +12,6 @@ export type EmberBox = readonly [number, number, number, number, number, number]
 /** How wide an ember stands at the least to be coals a fire burns on (a camp fire's); narrower, it is a lantern's
  *  glass. */
 const COALS_LEAST_M = 0.5;
-/** The modules whose ember is no flame: an open mouth's way on, daylight beyond it. */
-const NOT_FLAMES: ReadonlySet<string> = new Set(['passage.mouth.open']);
 const EMBER = PARTS.indexOf('ember');
 
 const boxes = new WeakMap<KitPack, Map<string, EmberBox | null>>();
@@ -51,8 +49,7 @@ export function isleLights(isles: readonly IsleShown[], boxOf: (module: string) 
   const lights: IsleLights = { lamps: [], fires: [] };
   for (const isle of isles)
     for (const placement of isle.plan.placements) {
-      const name = MODULE_NAMES[placement[0]] ?? '';
-      const box = placement[7] === 1 || NOT_FLAMES.has(name) ? null : boxOf(name);
+      const box = placement[7] === 1 ? null : boxOf(MODULE_NAMES[placement[0]] ?? '');
       if (box) emberLight(isle, placement, box, lights);
     }
   return lights;

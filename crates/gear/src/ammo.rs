@@ -15,15 +15,13 @@ pub const BOX_SHARE: u16 = AMMO_FULL / 4;
 pub const CRATE_REFUND: u32 = 250;
 pub const CRATES_MOST: u32 = 5;
 
-/// Takes every Ammo crate count out of a kept character's JSON (its own materials and a dive's haul, each a
-/// `Materials`, though a haul only ever held none) and its Compendium's crate key, so none stays among its unknown
-/// keys or its record, and answers the Aurem its own crates are worth.
+/// Takes every Ammo crate count out of a kept character's JSON (its materials) and its Compendium's crate key, so
+/// none stays among its unknown keys or its record, and answers the Aurem its crates are worth.
 pub(crate) fn refund_crates(kept: &mut serde_json::Value) -> u32 {
     let crates = |materials: Option<&mut serde_json::Value>| {
         let count = materials.and_then(serde_json::Value::as_object_mut).and_then(|held| held.remove("crates"));
         count.and_then(|count| count.as_u64()).unwrap_or(0)
     };
-    crates(kept.pointer_mut("/passage/haul/materials"));
     if let Some(collected) = kept.get_mut("collected").and_then(serde_json::Value::as_array_mut) {
         collected.retain(|key| key != "material:crates");
     }

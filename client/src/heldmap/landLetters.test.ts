@@ -236,18 +236,18 @@ test('two names on one line keep a gap: the second does not run on from the firs
 });
 
 test("a name kept by its mark stands only where it is nearer its own mark than any other's, else is left off", () => {
-  // Kindle's mark at (200, 200) on the map; its name under it would stand nearer the Hold's mark below and right.
+  // Bridge's mark at (200, 200) on the map; its name under it would stand nearer the Fold's mark below and right.
   const near = (other: readonly [number, number]): LandSheet => ({
     ...SHEET,
-    places: [{ name: 'Kindle', at: [100, 100], near: true }],
+    places: [{ name: 'Bridge', at: [100, 100], near: true }],
     marks: [
-      { glyph: 'kindle', at: [100, 100], word: 'Kindle' },
-      { glyph: 'hold', at: other, word: 'Hold' },
+      { glyph: 'gate', at: [100, 100], word: 'Bridge' },
+      { glyph: 'door', at: other, word: 'Fold' },
     ],
   });
   const placed = (sheet: LandSheet) => {
     const { calls } = paint({ sheet });
-    const named = calls.findIndex((call) => call.name === 'fillText' && call.args[0] === 'Kindle');
+    const named = calls.findIndex((call) => call.name === 'fillText' && call.args[0] === 'Bridge');
     return named < 0
       ? null
       : calls
@@ -256,10 +256,10 @@ test("a name kept by its mark stands only where it is nearer its own mark than a
           .at(-1)?.args;
   };
   assert.deepEqual(placed(near([150, 100])), [200, 218], 'alone, under its mark');
-  // Its glyph clear of the name under Kindle's, but 8.2 from it where Kindle's mark stands 9 off.
+  // Its glyph clear of the name under Bridge's, but 8.2 from it where Bridge's mark stands 9 off.
   const crowded = placed(near([113.1, 109]));
   assert.ok(crowded, 'lettered elsewhere by its own mark');
-  assert.notDeepEqual(crowded, [200, 218], 'not under it, nearer the Hold’s mark than its own');
+  assert.notDeepEqual(crowded, [200, 218], 'not under it, nearer the Fold’s mark than its own');
 });
 
 /** Other players in the world: the sheet's origin is (1000, 2000), and the view 2 pixels a metre. */
@@ -311,7 +311,6 @@ test("on a phone the table's words stand at 11 px, no bar under them, the table 
   const keyed = [
     ['landing', 'Landing zone'],
     ['gate', 'Gate'],
-    ['passage', 'Way into the passages'],
     ['dungeon', 'Dungeon'],
     ['beacon', 'Patrol beacon'],
     ['foes', 'Foes'],
@@ -343,7 +342,6 @@ test("held sideways on a phone the table stands clear of the gauntlets' fingers"
   const keyed = [
     ['landing', 'Landing zone'],
     ['gate', 'Gate'],
-    ['passage', 'Way into the passages'],
     ['dungeon', 'Dungeon'],
     ['beacon', 'Patrol beacon'],
     ['foes', 'Foes'],

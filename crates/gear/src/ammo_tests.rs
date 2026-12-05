@@ -111,14 +111,12 @@ fn ammo_crates_a_kept_character_holds_are_paid_for_in_aurem_once() {
 }
 
 #[test]
-fn a_dives_haul_and_the_compendium_read_without_any_crate() {
-    let mut diving = crate::dive::dive_tests::diving();
-    diving.collected.insert("material:fruit".to_owned());
-    let mut old: serde_json::Value = serde_json::from_str(&diving.to_json()).expect("json");
-    old["passage"]["haul"]["materials"]["crates"] = serde_json::json!(0);
+fn the_compendium_reads_without_any_crate() {
+    let mut character = Character::starting();
+    character.collected.insert("material:fruit".to_owned());
+    let mut old: serde_json::Value = serde_json::from_str(&character.to_json()).expect("json");
     old["collected"] = serde_json::json!(["material:crates", "material:fruit"]);
     let read = Character::from_json(&old.to_string()).expect("reads");
-    assert!(read.passage.as_ref().is_some_and(|dive| dive.haul.is_empty()), "an empty haul is empty");
     assert!(!read.to_json().contains("crates"), "no crate is written back: {}", read.to_json());
     assert!(read.collected.contains("material:fruit"), "the rest of the record kept");
 }

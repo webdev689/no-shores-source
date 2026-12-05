@@ -70,8 +70,6 @@ pub fn gear_bytes(room: &Room, player: PlayerId) -> Option<Vec<u8>> {
     let cleared = Some(builder.create_vector(&cleared));
     let bounties = crate::bounty_wire::bounties_of(&mut builder, character, room.day());
     let (bounty_xp, bounty_aurem) = gear::bounties::bounty_pay(character.level(), 1);
-    let (dive, island_lamps) =
-        crate::passage_wire::passages_of(&mut builder, character, (room.day(), gear::clock::week_of(room.minute)));
     let atheric_bounties = crate::atheric_wire::atheric_bounties_of(&mut builder, character);
     let (chests_opened, chests_total) = room.chests_counted(player);
     let titles: Vec<u8> = character.titles.iter().filter_map(|id| gear::triumphs::number_of(id)).collect();
@@ -174,8 +172,6 @@ pub fn gear_bytes(room: &Room, player: PlayerId) -> Option<Vec<u8>> {
         chests: Some(crate::finds_wire::chests_of(&mut builder, room, player)),
         searchables: Some(crate::finds_wire::searchables_of(&mut builder, room, player)),
         opened: room.last_opened(player),
-        dive,
-        island_lamps,
         atheric_bounties,
         chests_opened: u16::try_from(chests_opened).unwrap_or(u16::MAX),
         chests_total: u16::try_from(chests_total).unwrap_or(u16::MAX),

@@ -72,7 +72,7 @@ pub struct NodeFile {
     /// points, the first at its quay, the rest at anchor.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub moorings: Vec<[f64; 3]>,
-    /// In a patrol area, each run's name and the place of its sealed door, where an island's passages begin.
+    /// In a patrol area, each run's name and the place of its sealed door.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub doors: Vec<Place>,
     /// In a patrol area, its gates crossing to another patrol area, each named for the node it leads to: a player
@@ -485,7 +485,7 @@ mod tests {
         let named = |name: &str| node.places.iter().filter(|place| place.name == name).count();
         assert_eq!((named("The Keep"), named("The Cut")), (1, 1), "the area alone, and the run of its own name");
         let doors: Vec<&str> = node.doors.iter().map(|door| door.name.as_str()).collect();
-        assert_eq!(doors, ["The Keep", "The Cut"], "every run's sealed door, where the passages begin");
+        assert_eq!(doors, ["The Keep", "The Cut"], "every run's sealed door");
     }
 
     #[test]

@@ -23,7 +23,7 @@ export const ICONS = {
     ],
     tones: { a: OUTLINE, b: '#9a9079', c: '#c2b79a', d: '#5a5446', e: '#e6dcc0' },
   },
-  /** The passages: the lamp that burns on nothing, gold on its plinth of the grey-green stone. */
+  /** A lamp that burns on nothing, gold on its plinth of the grey-green stone: an Atheric quest's mark. */
   'lamp': {
     rows: [
       '.....aa.....',

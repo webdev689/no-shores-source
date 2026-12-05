@@ -4,21 +4,21 @@
 import type { Difficulty } from '../heldmap/heldMap.ts';
 import type { Happening } from './flow.ts';
 import { regionDungeonRoom } from '../../../server/roomNames.ts';
-import { nodeOfRoom, passageRoom, startedAtSea } from './rooms.ts';
+import { nodeOfRoom, startedAtSea } from './rooms.ts';
 import { onOtherLand } from './tripBack.ts';
 import { type NodeInfo, type WorldData, arrivalAt } from './worldData.ts';
 
-/** Why the player cannot go now to their company's member who plays in the room `place`: something else under way, a
- *  fight at sea, the player fallen, or the member in the passages, which are gone into at a mouth; null for none. */
-export function notYet(
-  place: string,
-  now: { readonly free: boolean; readonly fighting: boolean; readonly fallen: boolean },
-): string | null {
+/** Why the player cannot go now to their company's member: something else under way, a fight at sea, or the player
+ *  fallen; null for none. */
+export function notYet(now: {
+  readonly free: boolean;
+  readonly fighting: boolean;
+  readonly fallen: boolean;
+}): string | null {
   if (!now.free) return 'Choose Go to them once you are free.';
   // As other games keep travel out of a fight, and the fallen respawn before they go anywhere.
   if (now.fighting) return 'Go to them after the fight.';
-  if (now.fallen) return 'Go to them once you respawn.';
-  return passageRoom(place) ? 'They are in the passages. Enter a mouth on your company’s route.' : null;
+  return now.fallen ? 'Go to them once you respawn.' : null;
 }
 
 /** A join's work made from what it does with the member's node as its landmass lays it, once that landmass is open. */
@@ -47,7 +47,7 @@ export function companyJoin<Land extends { readonly id: string; readonly nodes: 
   game: JoinGame<Land>,
 ): (place: string, name?: string) => string | null {
   return (place, name) => {
-    const yet = notYet(place, game.now());
+    const yet = notYet(game.now());
     if (yet) return yet;
     if (place === 'sea' && name !== undefined && game.board) return (game.board(name), null);
     if (regionDungeonRoom(place)) return (game.intoRegion(place), null);

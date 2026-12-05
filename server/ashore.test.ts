@@ -43,13 +43,9 @@ test('every room on land names its players to the one sea, at Normal, at its isl
   // An island landed at Abyss and its dungeon's run at Elite are the one sea's islands, as every island is.
   for (const name of ['isle-7-00000000000000ff--abyss', 'sea-dungeon-continent-1-crypt-0000002a--elite--run-a1b2c3d4'])
     assert.deepEqual(placeOf(name, null, { id: 7, seed: '255' })?.seas, SEAS, name);
-  assert.deepEqual(placeOf('passage-continent-1-w12-z3--run-a1b2c3d4', null, null), {
-    seas: SEAS,
-    island: { continent: 'continent-1' },
-    draws: false,
-  });
-  // Only an island's own ground draws the ships parked off it: a dungeon, a run or a passage zone names its players,
-  // keeping their ships seen at sea, but is sent none.
+  assert.equal(placeOf('passage-continent-1-w12-z3--run-a1b2c3d4', null, null), null, 'no room stands a passage');
+  // Only an island's own ground draws the ships parked off it: a dungeon or a run names its players, keeping their
+  // ships seen at sea, but is sent none.
   assert.equal(placeOf('node-saltgrass-downs--dungeon-1', reach(), null)?.draws, false);
   assert.equal(placeOf('sea-dungeon-continent-1-crypt-0000002a', null, { id: 7, seed: '42' })?.draws, false);
   assert.equal(placeOf('node-saltgrass-downs', null, null), null, 'a node whose island is unknown');

@@ -95,7 +95,7 @@ pub use storeys::{
 };
 #[cfg(test)]
 pub(crate) use styles::EVERY_STYLE;
-pub use styles::{Form, PASSAGE_STYLES, STYLES, Style};
+pub use styles::{CHALK_STYLE, Form, STYLES, Style};
 pub use torches::{TORCH_M, TORCH_REACH_M, Torch};
 pub use vista::{LAKE_OVER_M, SHORE_M};
 
@@ -182,11 +182,11 @@ impl Side {
     }
 }
 
-/// The style a key names (crypt, halls, cells, sanctum, caverns or mines, or the passages' chalk or barrow), for a
-/// dungeon laid by a seed where there is no patrol, as on a sea island or in a passage.
+/// The style a key names (crypt, halls, cells, sanctum, caverns or mines, or the chalk), for a dungeon laid by a seed
+/// where there is no patrol, as on a sea island or for a mission.
 #[must_use]
 pub fn style_of(key: &str) -> Option<Style> {
-    STYLES.into_iter().chain(PASSAGE_STYLES).find(|style| style.key == key)
+    STYLES.into_iter().chain([CHALK_STYLE]).find(|style| style.key == key)
 }
 
 /// A patrol's dungeon by its number: its seed, from the patrol's id, and its style. A patrol's six dungeons take the

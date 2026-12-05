@@ -32,7 +32,6 @@ const labels = (from: Roster, name: string, place: string | null = 'node-overloo
 
 test('where a player is reads as its place: a node by name and its difficulty, the sea, or away', () => {
   assert.equal(placeWords('node-overlook-social'), 'Overlook');
-  assert.equal(placeWords('passage-continent-1-w2900-z7--run-a1b2c3d4'), 'In the passages · Saltmere');
   assert.equal(
     placeWords('region-dungeon-continent-1-r2-d20420-n1--elite--run-zzzzzzzz'),
     'Saltmere · Dungeon · Elite',

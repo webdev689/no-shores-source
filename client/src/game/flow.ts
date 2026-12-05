@@ -7,15 +7,15 @@ export type Flow =
   | { readonly mode: 'story' }
   | { readonly mode: 'loading'; readonly words: string; readonly then: Flow }
   | { readonly mode: 'foot'; readonly node: string }
-  /** The way between passage zones, or across between two patrol zones (passages/passageWay.ts), played instead of
-   *  the veil while the room changes. */
+  /** The way across between two patrol zones (passages/passageWay.ts), played instead of the veil while the room
+   *  changes. */
   | { readonly mode: 'passing'; readonly then: Flow }
   | { readonly mode: 'sea' }
   | { readonly mode: 'landing'; readonly chosen: string | null };
 
 /** The veil stays down until everything round the player is ready, or this long; and once it is, for this many frames
  *  more drawn whole under it, so the first frames' own work (pipelines made, pictures sent) is done unseen. The way
- *  between passage zones waits as long on the body its room stands. */
+ *  across between patrol zones waits as long on the body its room stands. */
 export const READY_WAIT_S = 20;
 
 /** Something that happened, from the player or the world. */
@@ -58,7 +58,7 @@ export function onTheSea(flow: Flow): boolean {
 export function next(flow: Flow, happening: Happening): Flow {
   switch (happening.kind) {
     case 'loaded':
-      // Behind the veil the place has come; on the way between passage zones, the way has played to its end too.
+      // Behind the veil the place has come; on the way across, the way has played to its end too.
       return flow.mode === 'loading' || flow.mode === 'passing' ? flow.then : flow;
     case 'cross':
     case 'onward':

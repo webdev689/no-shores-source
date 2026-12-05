@@ -58,7 +58,6 @@ as the pages disagree ([[Soundings Follows the Breach, and Valeguard's Chapel St
     metres from its middle at `bearing` degrees clockwise from north (none lies at a run).
   - `breach`: as a Breach's encounter is first won or its hidden chest first opened, the Breach's id and the find's
     key ([[Breaches]]).
-  - `lamp`: as the character lights their first lamp in the passages ([[Passages]]); no chapter is found so.
   - `forest_dead`: as the character first searches one of a hub town's forest's dead, the hub town's node id
     ([[Explore's Forest]]).
   - `hidden_vault`: as a dungeon's hidden vault's chest is opened, the first of them the character does not hold, in

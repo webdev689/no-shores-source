@@ -323,8 +323,8 @@ fn a_kept_activity_holds_only_the_boards_bounties() {
     character.activity.today.faction_bounties.extend([(1, 7), (6, 3), (14, 5), (15, 6)]);
     let mut read = Character::from_json(&character.to_json()).expect("a character");
     let today = read.activity.today(20_778);
-    let town = std::collections::BTreeMap::from([(0, 1), (5, 2), (15, 7), (16, 8)]);
-    assert_eq!(today.bounties, town, "the town's six and the passages' two");
+    let town = std::collections::BTreeMap::from([(0, 1), (5, 2)]);
+    assert_eq!(today.bounties, town, "the town's six");
     assert_eq!(today.faction_bounties, std::collections::BTreeMap::from([(6, 3), (14, 5)]), "the factions' nine");
 }
 

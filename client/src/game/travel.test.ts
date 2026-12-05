@@ -45,7 +45,7 @@ test('a trip that fails from a zone joined for no run joins it again as any node
   assert.deepEqual(asked, [{ way: 'foot' }]);
 });
 
-test('a trip that fails from a passage zone joins that zone again on its dive, not the dungeon it is laid as', async () => {
+test('a trip that fails from a forest block joins that block again on its trip, not the dungeon it is laid as', async () => {
   const { game, asked } = standing({ launchedFor: null }, true);
   const back = wayBackOf(game);
   assert.deepEqual(back?.flow, stood);

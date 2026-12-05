@@ -42,7 +42,6 @@ const RELIEFS: Partial<Record<StyleKey, readonly string[]>> = {
   halls: ['cc0.relief.slab', 'cc0.relief.ogre'],
   sanctum: ['cc0.relief.slab', 'cc0.relief.ogre'],
   chalk: ['cc0.relief.slab', 'cc0.relief.ogre'],
-  barrow: ['cc0.relief.slab', 'cc0.relief.ogre', 'cc0.relief.aurochs'],
   caverns: ['cc0.relief.aurochs'],
 };
 /** A mural's panel (`dungeonDress.ts`): its frame's width and how far its relief stands proud of it at most (m). */
@@ -84,7 +83,6 @@ export function cc0Relief(mesh: MeshBuilder, cc0: Cc0 | null, style: StyleKey, p
 const STATUES: Partial<Record<StyleKey, string>> = {
   crypt: 'cc0.statue.kneeling',
   halls: 'cc0.statue.kneeling',
-  barrow: 'cc0.statue.kneeling',
   sanctum: 'cc0.statue.demon',
   cells: 'cc0.statue.demon',
 };
@@ -111,8 +109,8 @@ export function cc0Statue(
   return true;
 }
 
-/** The relic a style's is, where one of the picks is its kind: the sanctum's chalice and the barrow's grave vase. */
-const RELICS: Partial<Record<StyleKey, string>> = { sanctum: 'cc0.relic.1', barrow: 'cc0.relic.2' };
+/** The relic a style's is, where one of the picks is its kind: the sanctum's chalice. */
+const RELICS: Partial<Record<StyleKey, string>> = { sanctum: 'cc0.relic.1' };
 /** How far from its middle and how high over its plinth a relic stands at most (m). */
 const RELIC = { half: 0.22, high: 0.4 } as const;
 

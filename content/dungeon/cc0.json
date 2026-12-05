@@ -16,7 +16,7 @@
       "size": 577413,
       "members": ["Statue/Statue_With_Lamp_LP.obj"]
     },
-    "styles": ["halls", "barrow", "crypt"],
+    "styles": ["halls", "crypt"],
     "part": "stone",
     "uses": ["cc0.colossus.standing", "cc0.colossus.fallen", "cc0.colossus.head"]
   }, {
@@ -35,7 +35,7 @@
       "size": 510380,
       "members": ["stone_bridge_2/stone_bridge_2.blend"]
     },
-    "styles": ["halls", "crypt", "barrow"],
+    "styles": ["halls", "crypt"],
     "part": "stone",
     "uses": ["cc0.bridge.span"]
   }, {
@@ -73,7 +73,7 @@
       "size": 519624,
       "members": ["stone_bridge_mesh.blend"]
     },
-    "styles": ["barrow", "halls", "mines"],
+    "styles": ["halls", "mines"],
     "part": "stone",
     "uses": ["cc0.bridge.stone"]
   }, {
@@ -87,7 +87,7 @@
     "file": "fantasy_ruins_pack_for_blender.blend",
     "sha256": "1f712b434c09e61c85ffb7f5f3753ccfa239a2dfe62a0ebdfe7e5103d36862e1",
     "size": 27375112,
-    "styles": ["halls", "crypt", "barrow", "sanctum"],
+    "styles": ["halls", "crypt", "sanctum"],
     "part": "stone",
     "parts": {
       "Concrete1": "trim",
@@ -105,7 +105,7 @@
     "file": "modular_fort_01_1k.blend",
     "sha256": "588dd0f6f4a57dd64592d442a9fc9914820126dde666361b0709eadd06b2e273",
     "size": 551401,
-    "styles": ["halls", "barrow", "crypt"],
+    "styles": ["halls", "crypt"],
     "part": "stone",
     "parts": {
       "modular_fort_01_trim_1": "trim"
@@ -160,7 +160,7 @@
     "file": "medievalstonestairs.blend",
     "sha256": "f2317583bd159fbccb1a3025e32973bc07ce6b41b4795637907b31c1cfe212f6",
     "size": 2239356,
-    "styles": ["halls", "crypt", "barrow", "chalk"],
+    "styles": ["halls", "crypt", "chalk"],
     "part": "stone",
     "parts": {
       "Stone": "trim"
@@ -196,7 +196,7 @@
     "file": "dungeon_stairs.blend",
     "sha256": "acd44150d51a42b751db49d04c3a5420e2a60bc55a868d5a693b4f678411efb8",
     "size": 4932340,
-    "styles": ["crypt", "cells", "barrow"],
+    "styles": ["crypt", "cells"],
     "part": "stone",
     "parts": {
       "floor": "floor",
@@ -367,7 +367,7 @@
     "file": "well.coveredopen.blend",
     "sha256": "d68324371ba0409c3a194f70c537e0c2499621332e3d09b9160414d9f4e44218",
     "size": 4124028,
-    "styles": ["mines", "barrow"],
+    "styles": ["mines"],
     "part": "stone",
     "uses": ["cc0.mine.winch"]
   }, {
@@ -395,7 +395,7 @@
     "file": "rock_moss_set_02_1k.blend",
     "sha256": "f4f975d41f2df5f3502544f6e9027af3557805391fb5573ccc8d00abdefeeb50",
     "size": 2470540,
-    "styles": ["caverns", "barrow", "crypt", "halls"],
+    "styles": ["caverns", "crypt", "halls"],
     "part": "stone",
     "uses": ["cc0.rubble.1", "cc0.rubble.2"]
   }, {
@@ -423,7 +423,7 @@
     "file": "rocks 3.7z",
     "sha256": "c5c108b6847403d87e662e219d79e82508d906b3f5658971fb2e4131bbbb2799",
     "size": 19988007,
-    "styles": ["caverns", "mines", "barrow"],
+    "styles": ["caverns", "mines"],
     "part": "stone",
     "uses": ["cc0.rubble.4"]
   }, {
@@ -456,7 +456,7 @@
       "size": 248035,
       "members": ["FantasyRuins_Ready/game/art/shapes/Ruins/PillarSegment_01/PillarSegment_01.DAE", "FantasyRuins_Ready/game/art/shapes/Ruins/RuinWallSegment_01/RuinWallSegment_01.dae"]
     },
-    "styles": ["halls", "crypt", "sanctum", "barrow"],
+    "styles": ["halls", "crypt", "sanctum"],
     "part": "stone",
     "parts": {
       "MossyConcrete1": "stoneAlt"
@@ -473,7 +473,7 @@
     "file": "Stone_model_tex.7z",
     "sha256": "945b30513b0f4625573d72924981bc852e45dd007b160f46fb39a84a1b5b4e50",
     "size": 11331970,
-    "styles": ["barrow", "caverns"],
+    "styles": ["caverns"],
     "part": "stone",
     "uses": ["cc0.rubble.5"]
   }, {
@@ -501,7 +501,7 @@
     "file": "brokenstoneslab.7z",
     "sha256": "cde41f482e9d5181231a3f630674b127c138d9b84112971f2daca80f5e582d98",
     "size": 6517233,
-    "styles": ["crypt", "halls", "barrow", "sanctum"],
+    "styles": ["crypt", "halls", "sanctum"],
     "part": "relief",
     "uses": ["cc0.relief.slab"]
   }, {
@@ -520,7 +520,7 @@
       "size": 48086,
       "members": ["ogreRelief.obj"]
     },
-    "styles": ["crypt", "caverns", "barrow"],
+    "styles": ["crypt", "caverns"],
     "part": "stone",
     "uses": ["cc0.relief.ogre"]
   }, {
@@ -548,7 +548,7 @@
     "file": "knight_statue.blend",
     "sha256": "c1c32a81e041baf4fd3abdcb1af0f0d10a473b07e71cafde01dd002a126dd7b8",
     "size": 2139732,
-    "styles": ["crypt", "halls", "barrow"],
+    "styles": ["crypt", "halls"],
     "part": "stone",
     "uses": ["cc0.statue.kneeling"]
   }, {
@@ -562,7 +562,7 @@
     "file": "knight_statue_lying.blend",
     "sha256": "8e980d2ca95099de0f6a73ba4c763e107c9da80e6d80dbae37ca20b1e0043e6e",
     "size": 2089200,
-    "styles": ["crypt", "barrow"],
+    "styles": ["crypt"],
     "part": "stone",
     "uses": ["cc0.statue.effigy"]
   }, {
@@ -636,7 +636,7 @@
     "file": "Stone coffin.7z",
     "sha256": "086dcf19d7d0db4af8c57a710e7d8e980e48571cbe2ac638a8b072568540c38d",
     "size": 1004262,
-    "styles": ["crypt", "barrow"],
+    "styles": ["crypt"],
     "part": "stone",
     "uses": ["cc0.coffin"]
   }, {
@@ -688,7 +688,7 @@
       "size": 522226,
       "members": ["bloody_altar/altar.blend"]
     },
-    "styles": ["crypt", "cells", "barrow"],
+    "styles": ["crypt", "cells"],
     "part": "stone",
     "uses": ["cc0.chapel.altar"]
   }, {

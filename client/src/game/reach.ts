@@ -38,8 +38,8 @@ export function reachesSolid(feet: Point3, x: number, y: number): boolean {
   return judged ? judged.reachesSolid(feet, [x, y, judged.groundAt(x, y)]) : true;
 }
 
-/** Whether the player reaches a thing standing with its foot at `foot` as solids of its own over it, as a passage's
- *  lamp, dead lamp or reliquary does; with no rules yet, on their level. */
+/** Whether the player reaches a thing standing with its foot at `foot` as solids of its own over it, as a fishing
+ *  node does; with no rules yet, on their level. */
 export function reachesStanding(feet: Point3, foot: Point3): boolean {
   return judged ? judged.reachesSolid(feet, foot) : Math.abs(feet[2] - foot[2]) <= REACH_HEIGHT_M;
 }

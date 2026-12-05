@@ -11,7 +11,6 @@ import { FURNITURE_ASKS, type FurnitureState, furnitureOf } from './furnitureMes
 import type { PatrolState } from './patrolMessages.ts';
 import { LORE_ASKS, type LoreState, loreOf } from './loreMessages.ts';
 import { type AthericGearState, athericBountiesOf } from './athericMessages.ts';
-import { PASSAGE_ASKS, type PassageGearState, passagesOf } from './passageMessages.ts';
 import { type GearShip, shipOf } from './shipMessages.ts';
 import { columnsOf, itemOf } from './gearItems.ts';
 
@@ -116,7 +115,6 @@ export const ASKS = {
   takeLetter: 71,
   takeAllLetters: 72,
   ...LORE_ASKS,
-  ...PASSAGE_ASKS,
   ...FOREST_ASKS,
   ...FIND_ASKS,
   ...FURNITURE_ASKS,
@@ -276,15 +274,7 @@ export interface GearNode {
  *  Fragments, Weapon and Armor Essence and Fruit of Dagon; `answer` is their last ask's (0 done), `identified` the
  *  item a Vestige last opened to, `answered` how many asks have been answered. */
 export interface GearState
-  extends
-    LoreState,
-    PassageGearState<GearItem>,
-    AthericGearState,
-    ForestGearState,
-    FindState,
-    PatrolState,
-    FurnitureState,
-    FishState {
+  extends LoreState, AthericGearState, ForestGearState, FindState, PatrolState, FurnitureState, FishState {
   readonly xp: bigint;
   readonly level: number;
   readonly prestige: number;
@@ -388,14 +378,13 @@ export interface GearBounty {
   readonly count: number;
   readonly held: boolean;
   readonly paid: boolean;
-  /** Where it counts: 0 on land, 1 at sea, 2 in dungeons, 3 in the passages. */
+  /** Where it counts: 0 on land, 1 at sea, 2 in dungeons. */
   readonly pool: number;
   /** Its short name, as its card heads it. */
   readonly name: string;
   /** Its tier, 1 to 3: it pays a first tier's pay, half again or twice that, rounded down. */
   readonly tier: number;
-  /** Its place on the board, which its take and turn-in ask by: the town's 0 to 5, then each faction's three, then
-   *  the passages' two (the town's) at 15 and 16. */
+  /** Its place on the board, which its take and turn-in ask by: the town's 0 to 5, then each faction's three. */
   readonly place: number;
   /** The faction that posts it, by its number, paying its reputation for the town's Aurem; 0 the town's. */
   readonly faction: number;
@@ -548,7 +537,6 @@ export function gearOf(gear: Gear): GearState {
     bountyAurem: gear.bountyAurem(),
     mail: mailOf(gear, itemOf),
     ...loreOf(gear),
-    ...passagesOf(gear, itemOf),
     ...athericBountiesOf(gear),
     ...trekOf(gear),
     ...findsOf(gear),

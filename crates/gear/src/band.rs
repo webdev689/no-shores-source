@@ -6,11 +6,6 @@
 //! and the table are in `Activities` ("The band").
 
 use crate::chests::{CHEST_AUREM, CHEST_FRAGMENTS, CHEST_RESOURCE, CHEST_XP, FIRST_HEROIC_ESSENCE};
-use crate::lamps::{
-    KILL_SHARE, LAMP_PAY, LAMP_VESTIGE, MISSION_PAY, MISSION_VESTIGE, RELIQUARY_FRAGMENTS, RELIQUARY_PAY,
-    RELIQUARY_VESTIGE, SKIRMISH_PAY, SKIRMISH_VESTIGE, VAULT_ITEM, VAULT_PAY, VEIN_FRAGMENTS, VEIN_PAY, find_times,
-    pay_times,
-};
 use crate::playlist::Playlist;
 use crate::power::gap;
 use crate::rewards::{Clear, Foe, at_level, worth};
@@ -87,23 +82,8 @@ pub const SEA_FOES: [Foe; 4] = [Foe::Skirmisher, Foe::Swordsman, Foe::Brute, Foe
 /// The pieces a sunk ship leaves each player, Minor to Miniboss (`room::flotsam::pieces_of`).
 pub const SEA_PIECES: [f64; 4] = [3.0, 4.0, 5.0, 6.0];
 
-/// A passage zone: its foes felled and the seconds a scripted player takes over its deal to done, on foot
-/// (`room::deal_measure_tests::measure_the_deals`, six weeks' zones, three of each deal and lamp, the 43 of 45 it did:
-/// 6.4 foes and 202 s a zone, each deal weighed as the web deals it, 38 s a foe against the open land's 12), and the
-/// passage between zones, 1.5 s up, 2 s across and 1.5 s down and in.
-pub const PASSAGE_FOES: f64 = 6.4;
-pub const PASSAGE_SECONDS: f64 = 202.0;
-pub const PASSAGE_BETWEEN_SECONDS: f64 = 5.0;
-/// The passages' island, Saltmere's band.
-pub const PASSAGE_BAND: (u8, u8) = (1, 4);
-/// The depth whose foes stand at the top of the players' levels (`depth_levels`), a passage's deepest.
+/// The depth whose foes stand at the top of the players' levels (`depth_levels`).
 pub const DEPTHS: u8 = 20;
-/// The share of a haul lost to death between lamps: one dive in twenty at the first depth, one
-/// in four at the twentieth, rising evenly.
-#[must_use]
-pub fn haul_lost(depth: u8) -> f64 {
-    0.05 + 0.20 * f64::from(depth.clamp(1, DEPTHS) - 1) / f64::from(DEPTHS - 1)
-}
 
 /// An hour's pay, on average.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -149,12 +129,6 @@ impl Hour {
             materials: self.materials * by,
             essence: self.essence * by,
         }
-    }
-
-    /// What a death's share takes: the finds a haul holds (Vestiges, items, materials and Essence), never XP or Aurem.
-    fn less_finds(self, lost: f64) -> Hour {
-        let kept = self.times(1.0 - lost);
-        Hour { xp: self.xp, aurem: self.aurem, ..kept }
     }
 }
 
@@ -254,7 +228,7 @@ fn weekly(hour: Hour) -> Hour {
 
 /// What a node of `skill` gives on average, by its own yield (`Worked::yields`, each as likely, through
 /// `skills::yielded`) at skill level 0, as no skill's level follows a player's; clean only for a fish landed, which is
-/// always paid as a clean act (`room::gather::fishing`). Forager's and a Rich Seam's one more are not counted.
+/// always paid as a clean act (`room::gather::fishing`). Forager's one more is not counted.
 fn node_yield(skill: Skill) -> f64 {
     let [least, most] = skill.works().yields();
     let each = (least..=most).map(|base| {
@@ -374,156 +348,13 @@ pub fn sea(level: u8) -> Hour {
     sinking.times(3_600.0 / (SIGHTING_SECONDS + SEA_FIGHT_SECONDS))
 }
 
-/// The band of foe levels at a depth, the island's raised toward the top of the players' levels by DEPTHS: a passage
-/// zone's (`passage::levels`) and a block of a hub town's forest's (`room::forest_dead::forest_levels`).
+/// The band of foe levels at a depth, the island's raised toward the top of the players' levels by DEPTHS: a block of
+/// a hub town's forest's (`room::forest_dead::forest_levels`).
 #[must_use]
 pub fn depth_levels((low, high): (u8, u8), depth: u8) -> (u8, u8) {
     let share = f64::from(depth.clamp(1, DEPTHS) - 1) / f64::from(DEPTHS - 1);
     let rise = libm::round(f64::from(30_u8.saturating_sub(high)) * share * share) as u8;
     (low.saturating_add(rise).min(32), high.saturating_add(rise).min(32))
-}
-
-/// The deepest a player of `level` reaches: where no foe stands four levels over them, whose blows would do nothing.
-#[must_use]
-pub fn deepest(level: u8) -> u8 {
-    (1..=DEPTHS).take_while(|&depth| depth_levels(PASSAGE_BAND, depth).1 < level + 4).last().unwrap_or(0)
-}
-
-/// The depths a player of `level` plays for their pay: from the first whose highest foe stands at their level or over
-/// it to the deepest they reach. A shallower zone is walked through, as an island below a player's is, and pays at its
-/// foes' level.
-#[must_use]
-pub fn depths(level: u8) -> std::ops::RangeInclusive<u8> {
-    let first = (1..=DEPTHS).find(|&depth| depth_levels(PASSAGE_BAND, depth).1 >= level).unwrap_or(DEPTHS);
-    first.min(deepest(level))..=deepest(level)
-}
-
-/// What one zone's deal pays as its cache at a depth and level, each deal as often as the web deals it (skirmish 30,
-/// mission 35, vault 10, vein 12, reliquary 13 in a hundred, `passage::web::DEALS`, a vault under ground alone, half
-/// the zones, else a skirmish), its finds raised by depth.
-fn cache(depth: u8, level: u8) -> Hour {
-    let tier = Difficulty::Normal;
-    let (pays, finds) = (pay_times(depth), find_times(depth));
-    let raised = |(xp, aurem): (u32, u32)| paid((xp, aurem), level, tier).times(pays);
-    let elite = shares(colours(3), level);
-    let found = |chance: f64, colour| vestiges(if chance >= 1.0 { 1.0 } else { (chance * finds).min(1.0) }, colour);
-    let skirmish = raised(SKIRMISH_PAY).plus(found(SKIRMISH_VESTIGE, elite));
-    let mission = raised(MISSION_PAY).plus(found(MISSION_VESTIGE, elite));
-    let miniboss = shares(colours(4), level);
-    let reeve = kill(Foe::Captain, 4, level, tier).times(KILL_SHARE);
-    let vault = raised(VAULT_PAY).plus(found(chance(4), miniboss)).plus(items(VAULT_ITEM, miniboss, level)).plus(reeve);
-    let vein = Hour { materials: 6.0 * node_yield(Skill::Quarrying) + f64::from(VEIN_FRAGMENTS), ..raised(VEIN_PAY) };
-    let (least, most) = RELIQUARY_FRAGMENTS;
-    let reliquary = Hour {
-        materials: f64::from(least + most) / 2.0,
-        ..raised(RELIQUARY_PAY).plus(found(RELIQUARY_VESTIGE, elite))
-    };
-    [(skirmish, 0.35), (mission, 0.35), (vault, 0.05), (vein, 0.12), (reliquary, 0.13)]
-        .into_iter()
-        .fold(Hour::default(), |sum, (hour, share)| sum.plus(hour.times(share)))
-}
-
-/// A passage zone's bands at a depth as they pay, each member as likely, by kind and rank, and the kinds of the
-/// Elites that lead them (`room::passage_foes`'s rosters off a strand): the open land's Minors and Majors to depth
-/// 5, the Enforcer among them to 10, Majors alone past it; the Enforcer and the Marksman leading, the Tithe-Taker past
-/// 10 and the Reeve past 15. A strand's deck crew pays as near as makes no odds.
-#[must_use]
-pub fn passage_roster(depth: u8) -> (&'static [(Foe, u8)], &'static [Foe]) {
-    use Foe::{Archer, Brute, Captain, Skirmisher, Swordsman};
-    const SHALLOW: [(Foe, u8); 6] =
-        [(Skirmisher, 1), (Skirmisher, 2), (Swordsman, 1), (Swordsman, 2), (Archer, 1), (Archer, 2)];
-    const MIDDLE: [(Foe, u8); 6] =
-        [(Skirmisher, 1), (Skirmisher, 2), (Swordsman, 2), (Archer, 1), (Archer, 2), (Brute, 2)];
-    const DEEP: [(Foe, u8); 5] = [(Skirmisher, 2), (Swordsman, 2), (Archer, 2), (Brute, 2), (Swordsman, 2)];
-    match depth {
-        0..=5 => (&SHALLOW, &[Brute, Archer]),
-        6..=10 => (&MIDDLE, &[Brute, Archer]),
-        11..=15 => (&DEEP, &[Brute, Archer, Captain]),
-        _ => (&DEEP, &[Brute, Archer, Captain, Captain]),
-    }
-}
-
-/// A passage zone's foes at a depth: its roster's, an Elite leading every third band from depth 6 and every band
-/// from 11, three foes a band (`room::passage_foes`).
-fn passage_kill(depth: u8, level: u8) -> Hour {
-    let tier = Difficulty::Normal;
-    let elites = match depth {
-        0..=5 => 0.0,
-        6..=10 => 1.0 / 9.0,
-        _ => 1.0 / 3.0,
-    };
-    let (members, kinds) = passage_roster(depth);
-    let each = 1.0 / members.len() as f64;
-    let band =
-        members.iter().fold(Hour::default(), |sum, &(foe, rank)| sum.plus(kill(foe, rank, level, tier).times(each)));
-    band.times(1.0 - elites).plus(kill_of(kinds, 3, level, tier).times(elites))
-}
-
-/// A lamp's zone at its number: its cache, a sure Vestige, and its guard of its depth's Elites (an Elite band at the
-/// first, a Miniboss and an Elite band at the second and third, an Elite Dungeon's Boss and two Elite bands at the
-/// fourth).
-fn lamp_zone(number: u8, depth: u8, level: u8) -> Hour {
-    let tier = Difficulty::Normal;
-    let chance = if LAMP_VESTIGE >= 1.0 { 1.0 } else { (LAMP_VESTIGE * find_times(depth)).min(1.0) };
-    let paid_cache =
-        paid(LAMP_PAY, level, tier).times(pay_times(depth)).plus(vestiges(chance, shares(colours(3), level)));
-    let elites = if number >= 4 { 6.0 } else { 3.0 };
-    let guard = kill_of(passage_roster(depth).1, 3, level, tier).times(elites * KILL_SHARE);
-    let leader = match number {
-        0 | 1 => Hour::default(),
-        2 | 3 => kill(Foe::Captain, 4, level, tier),
-        _ => kill(Foe::Captain, 5, level, tier),
-    };
-    paid_cache.plus(guard).plus(leader.times(KILL_SHARE))
-}
-
-/// The lamps a player of `level` lights in a day and a week: the day's first (a dungeon of the day's clear and a sure
-/// Vestige in a Boss's colours) and each of the week's they reach (a Boss's Vestige, Essence from the second, the
-/// fourth's roll as the game rolls it, `lamps::FOURTH_LAMP_ROLL`).
-fn lamps_paid(level: u8) -> Hour {
-    let lamps = deepest(level) / 5;
-    if lamps == 0 {
-        return Hour::default();
-    }
-    let at = |number: u8| {
-        let (low, high) = depth_levels(PASSAGE_BAND, number * 5);
-        ((u16::from(low) + u16::from(high)) / 2) as u8
-    };
-    let day = daily(day_clear(at(1), Difficulty::Normal));
-    let week = (1..=lamps).fold(Hour::default(), |sum, number| {
-        let essence = 2.0
-            * f64::from(match number {
-                1 => 0_u8,
-                2 => 1,
-                _ => 2,
-            });
-        let boss = Hour { essence, ..vestiges(1.0, shares(colours(5), at(number))) };
-        let roll = if number >= 4 {
-            vestiges(1.0, shares(crate::lamps::FOURTH_LAMP_ROLL.colours(), at(number)))
-        } else {
-            Hour::default()
-        };
-        sum.plus(boss).plus(roll)
-    });
-    day.plus(weekly(week))
-}
-
-/// An hour in the passages at `depth` for a player of `level`: its zones in turn, a lamp's one in five standing its
-/// guard alone, their kills and caches, the haul's finds less the share a death takes at that depth, and the day's and
-/// the week's lamps; none at a depth they do not play for its pay (`depths`).
-#[must_use]
-pub fn passage(depth: u8, level: u8) -> Option<Hour> {
-    if !depths(level).contains(&depth) {
-        return None;
-    }
-    let (low, high) = depth_levels(PASSAGE_BAND, depth);
-    let foes_at = ((u16::from(low) + u16::from(high)) / 2) as u8;
-    let zone_seconds = PASSAGE_SECONDS * slowed(level, foes_at) + PASSAGE_BETWEEN_SECONDS;
-    let lamp = lamp_zone(depth.div_ceil(5), depth, foes_at);
-    let dealt = passage_kill(depth, foes_at).times(PASSAGE_FOES * KILL_SHARE).plus(cache(depth, foes_at));
-    let zone = dealt.times(0.8).plus(lamp.times(0.2));
-    let zones = zone.times(3_600.0 / zone_seconds).less_finds(haul_lost(depth));
-    Some(zones.plus(lamps_paid(level)))
 }
 
 #[cfg(test)]

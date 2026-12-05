@@ -1,5 +1,5 @@
 // A Crossing drawn as the room's snapshot says it stands (crates/room/src/dungeon_crossings.rs, the rules'
-// crates/dungeon/src/crossing.rs). A drawbridge's sections are timber decks (stone in the sanctum and the barrow) on
+// crates/dungeon/src/crossing.rs). A drawbridge's sections are timber decks (stone in the sanctum) on
 // iron chains from posts at their hinges, each upright on the platform it hinges on till its lever is thrown, then
 // swinging down about its hinge over CRUMBLE_S, its chains running out; each lever an iron lever on a stone post,
 // thrown as it is struck. A flood's great iron wheel turns as its water rises over CROSSING_RISE_S with its floats on
@@ -90,7 +90,7 @@ export function crossingMesh(
     // The hinge's side faces the platform; the section reaches the other way.
     const way = SIDE_STEPS[(hinge + 2) % 4] ?? [1, 0];
     leverMesh(mesh, stone, each.solid, way, ease((each.fallen ?? 0) * CROSSING_LEVER.quicker));
-    const hewn = !['sanctum', 'barrow'].includes(layout.looks[look]?.style ?? '');
+    const hewn = layout.looks[look]?.style !== 'sanctum';
     sectionMesh(mesh, hewn ? wood : stone, section, way, ease(each.fallen ?? 0));
     return;
   }

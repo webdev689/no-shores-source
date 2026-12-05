@@ -10,7 +10,7 @@ use crate::{SIDES, Side, storey_floor};
 /// The figures, by the style a space is laid in: the crypt's hooded king, his sword point-down before him; the halls'
 /// crowned king with his shield; the sanctum's robed saint, arms raised; the cells' gaoler with his keys and chain;
 /// the caverns' squat stone idol; the mines' great drill engine, its toothed bore head on a frame; and the chalk's
-/// and the barrow's barrow-king with his torc and spear.
+/// barrow-king with his torc and spear.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Figure {
     King,

@@ -95,7 +95,7 @@ export const journalCard = (): Node => {
 const ATHERIC_READY: GearState = { ...GEAR, level: 24, athericBounties: [] };
 export const armorsmithAtheric = menuShot('armorsmith', ATHERIC_READY);
 export const mageAtheric = menuShot('mage', ATHERIC_READY);
-/** The Storm-Split Stave found as the Spire filled, told at the foot as the cold lantern is in its passages. */
+/** The Storm-Split Stave found as the Spire filled, told at the foot. */
 const STAVE = { id: 'gullwing', step: 0, count: 0, finished: false };
 const [STAVE_NOTICE] = lootNotices(gainsOf(ATHERIC_READY, { ...ATHERIC_READY, athericBounties: [STAVE] }));
 export const staveNotice = withNotice('journal', { ...ATHERIC_READY, athericBounties: [STAVE] }, STAVE_NOTICE!);

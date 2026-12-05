@@ -108,8 +108,8 @@ test("a pack whose parts are not the kits' own, in their order, is refused", () 
   assert.throws(() => readModulePack(packOf([FOOT], { style: 'barrows' })), /style/);
 });
 
-test('the passages’ own pack reads as a style’s, worn in any of them', () => {
-  assert.equal(readModulePack(packOf([FOOT], { style: 'passage' })).style, 'passage');
+test('a pack for the passages or the barrow is for no style the kits know', () => {
+  for (const style of ['passage', 'barrow']) assert.throws(() => readModulePack(packOf([FOOT], { style })), /style/);
 });
 
 test('the CC0 picks’ pack reads as a style’s, and comes from its own key in the manifest', async (context) => {

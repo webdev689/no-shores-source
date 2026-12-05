@@ -1,7 +1,6 @@
 // What a dungeon wears past its code-built rooms: each style's kit pieces and its landmarks, laid from the style's
 // pack into the dungeon's one mesh in the pictures of the cell each stands on. A landmark whose style has no pack
-// stands as plain stone boxes of its solids, so nothing unseen stands in the way. A passage zone's own pieces come
-// from the passages' pack, laid as the deal stands for the player into a mesh of their own.
+// stands as plain stone boxes of its solids, so nothing unseen stands in the way.
 import type { MeshBuilder } from '../models/model.ts';
 import type { Climate } from '../textures/climate.ts';
 import { besideCell, type Rect } from './dungeonCells.ts';
@@ -11,22 +10,19 @@ import { type KitPlacement, kitsOf } from './dungeonKits.ts';
 import { placedLandmarks } from './dungeonLandmarks.ts';
 import { type DungeonLayout, ROCK, STAIR, styleAt, type StyleKey, VOID } from './dungeonLayout.ts';
 import { pieceFlames } from './dungeonFlames.ts';
-import { type FlameAt, LIGHT_KINDS, type Light } from './dungeonLight.ts';
-import { box, COLOUR, type Kitted, lookAt } from './dungeonMesh.ts';
+import type { FlameAt } from './dungeonLight.ts';
+import { box, type Kitted, lookAt } from './dungeonMesh.ts';
 import {
   layModule,
   loadStylePack,
   type ModuleMesh,
   type ModulePack,
-  PARTS,
   partPicture,
   type Place,
   placedPoint,
 } from './dungeonModules.ts';
 import { storeyKits } from './dungeonStoreyKits.ts';
 import { raised, type StoreyPlane, storeyPlanes } from './dungeonStoreyPlanes.ts';
-import type { PassagePiece } from '../rules/passageRules.ts';
-import { pieceModule, type PieceState } from './passages/passagePieces.ts';
 
 /** The packs of every style the layout's looks wear that has one, each fetched once. */
 export async function stylePacks(
@@ -170,87 +166,4 @@ export function dressingOf(
     lay,
     flames,
   };
-}
-
-/** A piece turned to `facing` (clockwise from north, x east and y south) about its foot, normals with it. */
-function facingModule(module: ModuleMesh, facing: number): ModuleMesh {
-  const [sine, cosine] = [Math.sin(facing), Math.cos(facing)];
-  const turned = (from: Float32Array) => {
-    const to = from.slice();
-    for (let vertex = 0; vertex < from.length / 3; vertex++) {
-      const [x, y] = [from[vertex * 3], from[vertex * 3 + 1]];
-      to[vertex * 3] = x * cosine - y * sine;
-      to[vertex * 3 + 1] = x * sine + y * cosine;
-    }
-    return to;
-  };
-  return { ...module, positions: turned(module.positions), normals: turned(module.normals) };
-}
-
-const GLOW = PARTS.indexOf('glow');
-const STONE = PARTS.indexOf('stone');
-
-/** A passage zone's pieces from the passages' pack, each the module the deal stands it as for the player
- *  (`pieceModule`, `done` whether the deal is done), at its foot turned to its facing, in the pictures of the cell it
- *  stands on; the lamp's and a dead lamp's `glow` lit, or the cell's stone while cold, and an open mouth's the daylight
- *  down its way on. A piece the pack lacks is left out. */
-export function passagePiecesLaid(
-  layout: DungeonLayout,
-  pack: ModulePack,
-  climate: Climate,
-  pieces: readonly PassagePiece[],
-  state: PieceState,
-  done: boolean,
-): (mesh: MeshBuilder) => void {
-  return (mesh) => {
-    for (const piece of pieces) {
-      const module = pack.modules.get(pieceModule(piece, state, done) ?? '');
-      if (!module) continue;
-      const [x, y, z] = piece.at;
-      const column = Math.min(layout.columns - 1, Math.max(0, Math.floor(x / layout.cell)));
-      const row = Math.min(layout.rows - 1, Math.max(0, Math.floor(y / layout.cell)));
-      const look = lookAt(layout, row * layout.columns + column);
-      const lit =
-        piece.kind === 'lamp' ? state.lampLit : piece.kind === 'kindle' && state.kindled.includes(piece.number);
-      const daylit = piece.kind === 'mouth' && state.openMouths.includes(piece.number);
-      const pictureOf = (part: number) =>
-        part === GLOW && daylit
-          ? ([COLOUR.daylight, 0] as const)
-          : partPicture(part === GLOW && !lit ? STONE : part, look, climate);
-      layModule(mesh, facingModule(module, piece.facing), { origin: [x, y, z], turns: 0 }, pictureOf);
-    }
-  };
-}
-
-/** How far behind an open mouth's face its light stands, metres, and how high. */
-const MOUTH_LIGHT = { back: 0.4, up: 1.5 } as const;
-/** The lamp's light at its cage's middle, over its foot (metres). */
-const LAMP_LIGHT_UP = 3.2;
-/** A dead lamp's light at its small cage's middle, hung from its crook out from its post along its facing. */
-const KINDLE_LIGHT = { out: 0.17, up: 2.16 } as const;
-/** The lamp lit, home's light: a lantern's, reaching across its room. */
-const LAMP_LIT = { ...LIGHT_KINDS.lantern, colour: [1.8, 1.25, 0.65], reach: 13 } as const;
-
-/** The lights a passage zone's pieces burn under ground as `state` finds them, numbered from 0 among their own: the
- *  lamp lit and each dead lamp lit burn as a lantern, their caged glass glowing with no flame seen, and an open mouth
- *  shows its way on in daylight's pale light behind its face; cold and shut, none. */
-export function passagePieceLights(pieces: readonly PassagePiece[], state: PieceState): Light[] {
-  const lights: Light[] = [];
-  const burn = (place: readonly [number, number, number], burning: Light['burning']) =>
-    lights.push({ at: place, number: lights.length, burning });
-  for (const piece of pieces) {
-    const [x, y, z] = piece.at;
-    if (piece.kind === 'lamp' && state.lampLit) burn([x, y, z + LAMP_LIGHT_UP], LAMP_LIT);
-    if (piece.kind === 'kindle' && state.kindled.includes(piece.number)) {
-      // The cage hangs off the crook, turned with the piece as its module is (`facingModule`).
-      const [east, south] = [Math.cos(piece.facing) * KINDLE_LIGHT.out, Math.sin(piece.facing) * KINDLE_LIGHT.out];
-      burn([x + east, y + south, z + KINDLE_LIGHT.up], LIGHT_KINDS.lantern);
-    }
-    if (piece.kind === 'mouth' && state.openMouths.includes(piece.number)) {
-      // A door faces into the room, so its way on lies behind it.
-      const [east, south] = [Math.sin(piece.facing), -Math.cos(piece.facing)];
-      burn([x - east * MOUTH_LIGHT.back, y - south * MOUTH_LIGHT.back, z + MOUTH_LIGHT.up], LIGHT_KINDS.daylight);
-    }
-  }
-  return lights;
 }

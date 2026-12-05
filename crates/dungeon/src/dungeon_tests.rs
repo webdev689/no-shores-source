@@ -419,24 +419,22 @@ fn the_six_styles_keys_breaks_pictures_and_entrances() {
 }
 
 #[test]
-fn the_passages_two_styles_are_found_by_key_and_never_drawn_for_a_patrol() {
-    use crate::PASSAGE_STYLES;
-    assert_eq!(PASSAGE_STYLES.map(|style| style.key), ["chalk", "barrow"]);
-    assert_eq!(PASSAGE_STYLES.map(|style| style.style_below().key), ["barrow", "caverns"]);
-    assert_eq!(PASSAGE_STYLES.map(|style| style.pictures), [[123, 120], [124, 122]]);
-    assert_eq!(PASSAGE_STYLES[0].entrances, &[43603, 43604]);
-    assert_eq!(PASSAGE_STYLES[1].entrances, &[43601, 43602]);
+fn the_chalk_is_found_by_key_and_never_drawn_for_a_patrol() {
+    use crate::CHALK_STYLE;
+    assert_eq!((CHALK_STYLE.key, CHALK_STYLE.style_below().key), ("chalk", "caverns"));
+    assert_eq!(CHALK_STYLE.pictures, [123, 120]);
+    assert_eq!(CHALK_STYLE.entrances, &[43603, 43604]);
+    assert_eq!(crate::style_of("chalk"), Some(CHALK_STYLE));
+    assert_eq!(crate::style_of("barrow"), None, "no barrow");
     for patrol in (0..300).map(|nth| format!("patrol-{nth}")) {
         for number in 0..PER_PATROL {
             let (_, style) = of_patrol(&patrol, number);
             assert!(STYLES.iter().any(|kept| kept.key == style.key), "{} is drawn for {patrol}", style.key);
         }
     }
-    for style in PASSAGE_STYLES {
-        let dungeon = Dungeon::forge(7, style);
-        assert_eq!(dungeon.style.key, style.key);
-        assert!(dungeon.rooms.iter().all(|room| !room.name.is_empty()));
-    }
+    let dungeon = Dungeon::forge(7, CHALK_STYLE);
+    assert_eq!(dungeon.style.key, "chalk");
+    assert!(dungeon.rooms.iter().all(|room| !room.name.is_empty()));
 }
 
 #[test]

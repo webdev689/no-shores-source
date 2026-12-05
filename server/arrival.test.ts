@@ -334,41 +334,6 @@ test('the week’s run turns away, saying why, one not docked at a port, though 
   assert.deepEqual(sent, [[2, DOCK_AT_PORT]]);
 });
 
-test('a passage zone takes no one of a company playing there who is not on its dive', async () => {
-  const made = accounts();
-  const tokens: Record<string, string> = {};
-  for (const name of ['Ada', 'Ben']) {
-    tokens[name] = (await made.ask('POST', '/v1/guest')).body['token'] as string;
-    await made.ask('POST', '/v1/register', { username: name, password: 'long enough' }, tokens[name]);
-  }
-  await made.ask('POST', '/v1/social/company/invite', { name: 'Ben' }, tokens['Ada']);
-  await made.ask('POST', '/v1/social/company/accept', { name: 'Ada' }, tokens['Ben']);
-  const kept = characters(
-    made.deps.database,
-    () => made.clock.now,
-    () => Promise.resolve(),
-  );
-  const [now, here] = [() => made.clock.now, () => true];
-  // Ben begins his dive elsewhere and comes in on it; the zone judges by the dive alone.
-  const before = roomOf();
-  before.held.set(1, '{"passage":1}');
-  const patrol = new Keeper(kept, before, 'node-tidewall', () => undefined);
-  assert.equal(await patrol.signIn(1, tokens['Ben'] ?? '', now, here), true);
-  await patrol.leave(1);
-  const name = 'passage-continent-1-w2900-z4';
-  const zone = roomOf();
-  for (const player of [1, 2]) zone.held.set(player, '{}');
-  const sent: [number, string | undefined][] = [];
-  const keeper = new Keeper(kept, zone, name, (player, why) => sent.push([player, why])).judgingArrivals(
-    (_from, body) => body?.includes('passage') === true,
-    true,
-  );
-  assert.equal(await keeper.signIn(1, tokens['Ben'] ?? '', now, here), true, 'on his dive');
-  // Ada, of his company and on no dive, is not let in through him, as she would be into a node's room.
-  assert.equal(await keeper.signIn(2, tokens['Ada'] ?? '', now, here), false);
-  assert.deepEqual(sent, [[2, NO_WAY_HERE]]);
-});
-
 test('a player walks between an outpost site’s wild ground and a guild’s plot on it, and no farther', () => {
   const plot = 'node-oakfast-landing--guild-0a1b2c3d4e5f60718293a4b5c6d7e8f9';
   assert.equal(arrives(plot, 'node-oakfast-landing', null, reach()), true);
@@ -615,22 +580,16 @@ test('a character comes into each place with its ammunition full, but not by a d
   assert.equal(fillsAmmo('sea', cave), false, 'out to the sea');
   assert.equal(fillsAmmo(cave, 'isle-8-0000000000000001'), true, 'in from another island');
   assert.equal(fillsAmmo(isle, 'sea'), true, 'ashore on the island');
-  // Every other way is an arrival: a gate to the next zone, the sea, a passage zone and the next, home, the Throat.
-  const [zone, next] = ['passage-continent-1-w2900-z4', 'passage-continent-1-w2900-z12'];
+  // Every other way is an arrival: a gate to the next zone, the sea, the Throat.
   assert.equal(fillsAmmo(patrol, 'node-highwater-fells'), true, 'through a gate');
   assert.equal(fillsAmmo(patrol, 'sea'), true, 'ashore');
   assert.equal(fillsAmmo('sea', patrol), true, 'to sea');
-  assert.equal(fillsAmmo(zone, patrol), true, 'into the passages');
-  assert.equal(fillsAmmo(next, zone), true, 'on to the next passage zone');
-  assert.equal(fillsAmmo('passage-continent-1-w2901-z4', zone), true, 'that zone in another week');
-  for (const copy of [`${zone}--2`, `${zone}--run-k3j4h5g6`]) assert.equal(fillsAmmo(copy, zone), false, copy);
-  assert.equal(fillsAmmo(patrol, next), true, 'home');
   const throat = 'node-saltworm-warrens--worms-throat--run-k3j4h5g6';
   assert.equal(fillsAmmo(throat, 'node-saltworm-warrens--elite--run-k3j4h5g6'), true, 'through the wall');
   assert.equal(fillsAmmo('node-saltworm-warrens--elite--run-k3j4h5g6', 'sea'), true, 'a run begun at sea');
   assert.equal(fillsAmmo(patrol, null), true, 'a character no room held before');
   // A rejoin keeps it as it was.
-  for (const room of [patrol, `${patrol}--dungeon-1`, 'sea', zone]) assert.equal(fillsAmmo(room, room), false, room);
+  for (const room of [patrol, `${patrol}--dungeon-1`, 'sea']) assert.equal(fillsAmmo(room, room), false, room);
 });
 
 test('the Worm’s Throat is come into from its Warrens’ run at Elite alone, and left back to the Warrens at Elite', () => {

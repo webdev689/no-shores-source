@@ -4,8 +4,8 @@
 
 use crate::descent_tests::DUNGEONS;
 use crate::{
-    BLOCK_CELLS, BLOCK_M, CELL_M, Cell, Dungeon, Kind, LEDGE_THICK_M, LINTEL_M, Lit, PASSAGE_STYLES, SPACE_ROOF_M,
-    SPACE_STOREYS_LEAST, STYLES, Space, SpaceKind, storey_floor,
+    BLOCK_CELLS, BLOCK_M, CELL_M, Cell, Dungeon, Kind, LEDGE_THICK_M, LINTEL_M, Lit, SPACE_ROOF_M, SPACE_STOREYS_LEAST,
+    STYLES, Space, SpaceKind, storey_floor,
 };
 
 /// A space's block's west and north edges (m).
@@ -46,10 +46,10 @@ fn the_block_before_the_last_is_a_space_as_deep_as_the_dungeon_and_in_five_the_o
 }
 
 #[test]
-fn a_passage_and_a_missions_way_lay_none() {
+fn a_one_storey_dungeon_and_a_missions_way_lay_none() {
     for seed in 0..40 {
-        let passage = Dungeon::forge_storeys(seed, PASSAGE_STYLES[seed as usize % 2], (3, 5), 1);
-        assert!(passage.spaces.is_empty());
+        let shallow = Dungeon::forge_storeys(seed, STYLES[seed as usize % STYLES.len()], (3, 5), 1);
+        assert!(shallow.spaces.is_empty());
         let mission = Dungeon::forge_linear(seed, STYLES[0], STYLES[1], &[2, 5, 5, 3]);
         assert!(mission.spaces.is_empty());
     }

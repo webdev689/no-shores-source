@@ -1,9 +1,8 @@
 //! The pace of play on foot measured for the band (`gear::band`): a level 1 player with the starting sword, held
 //! whole, walking to the nearest foe standing and swinging every half second, clears a patrol zone's garrison, a
 //! patrol's dungeon and an Elite Dungeon (its seals broken), but their Minibosses and Bosses, every foe set to the
-//! player's level. A dungeon is walked as a passage zone under ground is (`passage::Walk`), the garrison's open ground
-//! by the navmesh. What it prints is what `gear::band`'s times name. Run by hand, in release:
-//! `cargo test -p room --release measure_the_pace -- --ignored --nocapture`.
+//! player's level, each walked by its navmesh. What it prints is what `gear::band`'s times name. Run by hand, in
+//! release: `cargo test -p room --release measure_the_pace -- --ignored --nocapture`.
 
 use super::*;
 use crate::RunOf;
@@ -20,14 +19,12 @@ const LONGEST_TICKS: u32 = 60 * 1_800;
 /// and how often the way is found again, ticks.
 pub(super) const REACH_M: f64 = 1.0;
 const REPATH_TICKS: u32 = 15;
-const ON_FOOT_TICKS: u32 = 15;
-/// How near a way's next point a body comes before it makes for the one after, metres: a walk's square, or a
-/// navmesh's corner, which may stand a few tenths of a metre past the last round a wall's end.
+/// How near a way's next point a body comes before it makes for the one after, metres: a navmesh's corner, which may
+/// stand a few tenths of a metre past the last round a wall's end.
 const AHEAD_M: f64 = 0.3;
 /// How near its target a body makes straight for it while no solid or wall stands between, metres: a navmesh's way its
-/// last 3 m, a walk's within a blow; round every corner till then.
+/// last 3 m; round every corner till then.
 const STRAIGHT_ON_MESH_M: f64 = 3.0;
-const STRAIGHT_M: f64 = 2.0;
 /// How far forward a body leans while it swings within reach, a share of a step, and how near its foe it stops
 /// leaning (m): bodies pass through each other, and one that crept onto a foe standing still would lunge past it with
 /// each swing and turn its blow after it, behind.
@@ -59,20 +56,17 @@ pub(super) fn level_one(room: &mut Room) {
 /// The scripted player in a room: their id, the way they walk and the ticks played.
 pub(super) struct Walker {
     pub player: PlayerId,
-    /// A passage zone's ground as a body walks it (`passage::Walk`), whose ways it takes; elsewhere the navmesh's.
-    walk: Option<passage::Walk>,
     way: Vec<[f64; 2]>,
     pub ticks: u32,
 }
 
 impl Walker {
-    pub(super) fn into(room: &mut Room, walk: Option<passage::Walk>) -> Self {
-        Walker { player: room.join().expect("a room with space"), walk, way: Vec::new(), ticks: 0 }
+    pub(super) fn into(room: &mut Room) -> Self {
+        Walker { player: room.join().expect("a room with space"), way: Vec::new(), ticks: 0 }
     }
 
     /// One tick played: held whole, walking toward `there` until within `stop` of it, swinging every half second
-    /// at it within a metre past `stop` when `swing`. In a passage zone the way is the walk's, square by square, found
-    /// again each quarter second or as it runs out; elsewhere the navmesh's, corner by corner.
+    /// at it within a metre past `stop` when `swing`, by the navmesh's way, corner by corner.
     pub(super) fn step(&mut self, room: &mut Room, there: [f64; 3], stop: f64, swing: bool) {
         self.steer(room, there, stop, swing);
         room.tick();
@@ -84,12 +78,7 @@ impl Walker {
         let me = *room.fighter(self.player).expect("in");
         let apart = libm::hypot(there[0] - me.body.x, there[1] - me.body.y);
         let from = [me.body.x, me.body.y, me.body.z];
-        if let Some(walk) = &self.walk {
-            if self.ticks.is_multiple_of(ON_FOOT_TICKS) || self.way.is_empty() {
-                let mut ways = walk.ways([from[0], from[1]], &[[there[0], there[1]]]);
-                self.way = ways.pop().unwrap_or_default();
-            }
-        } else if self.ticks.is_multiple_of(REPATH_TICKS) {
+        if self.ticks.is_multiple_of(REPATH_TICKS) {
             let way = room.mesh_at(there).find_path(from, there).unwrap_or_default();
             self.way = way.into_iter().map(|point| [point[0], point[1]]).collect();
         }
@@ -98,7 +87,7 @@ impl Walker {
         }
         let chest = |at: [f64; 3]| [at[0], at[1], at[2] + combat::tuning::CHEST];
         let open = combat::sight::clear_line(&room.blocks, &room.floor, chest(from), chest(there));
-        let straight = open && apart <= if self.walk.is_none() { STRAIGHT_ON_MESH_M } else { STRAIGHT_M };
+        let straight = open && apart <= STRAIGHT_ON_MESH_M;
         let toward = self.way.first().copied().filter(|_| !straight).unwrap_or([there[0], there[1]]);
         room.set_fighter(self.player, combat::fighter::Fighter { health: me.health_max * HELD_HEALTH, ..me });
         let attack = (swing && self.ticks.is_multiple_of(30) && apart < stop + 1.0).then_some(Stroke::Down);
@@ -125,12 +114,12 @@ impl Walker {
     }
 }
 
-/// Clears the foes a room stands as the player comes, nearest first, by `walk` where it is given (a dungeon's), else
-/// by the navmesh: the foes felled, those given up and the seconds counted. A group that stands again is not cleared
-/// again, and a Miniboss or a Boss is left, as the band times its fight by `measure_blows`.
-fn clear_all(room: &mut Room, walk: Option<passage::Walk>) -> (usize, usize, f64) {
+/// Clears the foes a room stands as the player comes, nearest first, by the navmesh: the foes felled, those given up
+/// and the seconds counted. A group that stands again is not cleared again, and a Miniboss or a Boss is left, as the
+/// band times its fight by `measure_blows`.
+fn clear_all(room: &mut Room) -> (usize, usize, f64) {
     level_one(room);
-    let mut walker = Walker::into(room, walk);
+    let mut walker = Walker::into(room);
     let great = |foe: &Foe| matches!(foe.brain.rank, ::foes::Rank::Miniboss | ::foes::Rank::Boss);
     let standing: BTreeSet<FighterId> = room.foes.iter().filter(|(_, foe)| !great(foe)).map(|(id, _)| *id).collect();
     let (mut felled, mut given_up) = (BTreeSet::new(), BTreeSet::new());
@@ -171,14 +160,6 @@ fn clear_all(room: &mut Room, walk: Option<passage::Walk>) -> (usize, usize, f64
     (felled.len(), given_up.len(), f64::from(walker.ticks.saturating_sub(stalled)) / 60.0)
 }
 
-/// A dungeon's ground as a body walks it, round its rock, its solids and the room's blocks, as a passage zone's under
-/// ground is walked.
-fn dungeon_walk(laid: &dungeon::Dungeon, room: &Room) -> passage::Walk {
-    let blocks: Vec<[f64; 5]> =
-        room.blocks.iter().map(|block| [block.min_x, block.min_y, block.max_x, block.max_y, block.top]).collect();
-    passage::Walk::under(laid, &blocks)
-}
-
 fn row(name: &str, (felled, given_up, seconds): (usize, usize, f64)) {
     let each = if felled > 0 { seconds / felled as f64 } else { 0.0 };
     eprintln!("| {name} | {felled} | {given_up} | {seconds:.0} | {each:.1} |");
@@ -192,27 +173,14 @@ fn measure_the_pace() {
         assert!(gear::activities::island_of(patrol).is_some(), "{patrol} is a patrol zone that stands");
         for number in 0..dungeon::PER_PATROL {
             let Some(mut room) = Room::dungeon(patrol, number, Some((1, 1))) else { continue };
-            let (seed, style) = dungeon::of_patrol(patrol, number);
-            let laid = dungeon::Dungeon::forge(seed, style);
-            // A walk under ground maps one storey: a deeper dungeon is left out of the measure.
-            if laid.storeys > 1 {
-                continue;
-            }
-            let walk = dungeon_walk(&laid, &room);
-            row(&format!("Patrol dungeon ({patrol} {number})"), clear_all(&mut room, Some(walk)));
+            row(&format!("Patrol dungeon ({patrol} {number})"), clear_all(&mut room));
         }
     }
     for elite in gear::activities::elite_dungeons().take(6) {
         let of = RunOf::Elite { place: elite.id.to_owned() };
         let Some(mut room) = Room::dungeon_run(&of, Difficulty::Normal, 29_919_420) else { continue };
         crate::encounters::encounters_tests::unseal(&mut room);
-        let (seed, style) = crate::elite_laid(elite.id).expect("its dungeon");
-        let laid = dungeon::Dungeon::forge_elite(seed, style);
-        if laid.storeys > 1 {
-            continue;
-        }
-        let walk = dungeon_walk(&laid, &room);
-        row(&format!("Elite Dungeon ({})", elite.id), clear_all(&mut room, Some(walk)));
+        row(&format!("Elite Dungeon ({})", elite.id), clear_all(&mut room));
     }
 }
 

@@ -160,17 +160,13 @@ export function nodeOfRoom(room: string): {
 }
 
 // A run's instance is drawn as the server's Find a Company draws one, and a run started at sea read, by one rule; a
-// passage zone's and a forest block's rooms are named, and a full one's refusal said, as the servers name and say them.
+// forest block's rooms are named, and a full one's refusal said, as the servers name and say them.
 export {
   FOREST_COPIES,
   FOREST_FULL,
   forestDungeonBase,
   forestRoom,
   forestRoomName,
-  PASSAGE_COPIES,
-  PASSAGE_FULL,
-  passageRoom,
-  passageRoomName,
   runInstance,
   startedAtSea,
 } from '../../../server/roomNames.ts';

@@ -69,18 +69,14 @@ export class LeaveHold {
     return true;
   }
 
-  /** The prompt in a view `width` by `height` CSS pixels, naming the `place` left, where the use prompt stands, and
-   *  what leaving costs (`warning`: a passage's haul lost); none while it does not show. */
-  node(
-    view: { readonly width: number; readonly height: number },
-    place: string,
-    warning: string | null = null,
-  ): Node | null {
+  /** The prompt in a view `width` by `height` CSS pixels, naming the `place` left, where the use prompt stands; none
+   *  while it does not show. */
+  node(view: { readonly width: number; readonly height: number }, place: string): Node | null {
     if (!this.shown) return null;
     const refusal = this.refusal;
     // A place's article small inside the sentence: "Leave a chalk cut".
     const named = place.replace(/^(A|An|The) /, (article) => article.toLowerCase());
-    const under = [place === '' ? null : `Leave ${named}`, warning].filter((said) => said !== null).join('. ');
+    const under = place === '' ? '' : `Leave ${named}`;
     const chip = refusal
       ? promptChip(refusal, null, boundCap('leave'))
       : promptChip('Return to ship', this.share, boundCap('leave'), under === '' ? null : under);

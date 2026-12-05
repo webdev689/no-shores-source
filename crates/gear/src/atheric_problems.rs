@@ -36,14 +36,7 @@ fn start_problems(bounty: &Bounty) -> impl Iterator<Item = &'static str> {
     let keeper = bounty.keeper.as_deref();
     let ways = [found, keeper.is_some(), bounty.hidden].into_iter().filter(|way| *way).count();
     let bad_drop = bounty.drops.iter().any(|drop| {
-        let places = [
-            drop.lamp.is_some(),
-            drop.past.is_some(),
-            drop.waking,
-            drop.sank.is_some(),
-            drop.questline.is_some(),
-            drop.forest_cache.is_some(),
-        ];
+        let places = [drop.waking, drop.sank.is_some(), drop.questline.is_some(), drop.forest_cache.is_some()];
         places.into_iter().filter(|place| *place).count() != 1 || !(0.0..=1.0).contains(&drop.chance)
     });
     [
@@ -72,6 +65,7 @@ fn step_problem(step: &super::Step) -> Option<&'static str> {
     let to_keeper = step.to.as_deref().is_some_and(|key| crate::quest_defs::keeper_number(key).is_some());
     match step.kind {
         StepKind::Talk | StepKind::Bring if !to_keeper => Some("it names a keeper"),
+        StepKind::Fell if step.node.is_none() && step.forest.is_none() => Some("it names a node or a forest"),
         StepKind::Storm
             if step.climate.is_none() || (step.forest.is_none() && (step.node.is_none() || step.place.is_none())) =>
         {

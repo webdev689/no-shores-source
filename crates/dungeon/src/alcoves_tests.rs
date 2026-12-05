@@ -1,25 +1,12 @@
-//! The secret alcoves' laws over the 2000 dungeons and 300 Elite Dungeons, and none in 600 passages' zones.
+//! The secret alcoves' laws over the 2000 dungeons and 300 Elite Dungeons.
 
 use crate::descent_tests::DUNGEONS;
-use crate::{Cell, Dungeon, PASSAGE_STYLES, SIDES, STYLES};
+use crate::{Cell, Dungeon, SIDES, STYLES};
 use std::sync::LazyLock;
 
 static OTHERS: LazyLock<Vec<Dungeon>> = LazyLock::new(|| {
     (0..300_u32).map(|seed| Dungeon::forge_elite(seed, STYLES[seed as usize % STYLES.len()])).collect()
 });
-
-#[test]
-fn a_passages_zone_lays_no_alcove_collapse_or_rubble_as_its_room_stands_none() {
-    let (mut rooms, mut corridors) = (0, 0);
-    for seed in 0..600_u32 {
-        let style = PASSAGE_STYLES[seed as usize % 2];
-        let passage = Dungeon::forge_storeys(seed.wrapping_mul(2_654_435_761), style, crate::BLOCKS, 1);
-        assert!(passage.alcoves.is_empty() && passage.collapses.is_empty() && passage.rubble.is_empty(), "{seed}");
-        rooms += passage.rooms.len();
-        corridors += passage.cells.iter().filter(|cell| matches!(cell, Cell::Corridor)).count();
-    }
-    assert!(rooms > 3000 && corridors > 3000, "{rooms} rooms, {corridors} corridor cells that could hold them");
-}
 
 /// How many alcoves a dungeon of so many blocks holds.
 const fn wanted(blocks: usize) -> usize {

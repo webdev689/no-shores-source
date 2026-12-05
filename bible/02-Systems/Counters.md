@@ -160,7 +160,7 @@ Mage", "Shape"). The room serves each ask only at its own counter ([[Gear]], "In
   - **Beside it**: under the crest the player's Aurem and, pledged, their faction's rank by its emblem, each named by
     its card; then in a scroll of their
     own, so every row stays in reach on a short screen, "Available bounties" ruled under (a step smaller on a phone);
-    the town's eight in a row (the passages' two after its six) and the pledged faction's three under them, then any
+    the town's six in a row and the pledged faction's three under them, then any
     other faction's held that day, or three locked wells with a padlock while pledged to none; and right under the
     tiles, as the Tracker lays its refresh, a sunk well with "New bounties" and the time to the next board.
   - **A tile** has no words. Its face says who posts it (`bountyFaces.ts`), a sign 24 cells square grounded and
@@ -172,8 +172,8 @@ Mage", "Shape"). The room serves each ask only at its own counter ([[Gear]], "In
     the keys it is ringed white just outside its edge. A screen reader hears its name, kind, task and state, what it
     pays, for a faction's whether it counts now, and what pressing it does, or why the board is shut.
   - **The card** of the tile pointed at or holding the keys floats beside it (`bountyCardNode`): its name in capitals
-    and its kind ("Land bounty" by the mark of where it counts, two peaks, a wave, an arched door, or for the
-    passages' "Passage bounty" a lamp; or "Lamplighters bounty" by its faction's emblem) on a
+    and its kind ("Land bounty" by the mark of where it counts, two peaks, a wave, an arched door; or "Lamplighters
+    bounty" by its faction's emblem) on a
     band in its poster's colour; its words, and under them the line of its tale in faint italics ([[Activities]],
     "Bounties"); its count once taken, green once done; "Rewards" with what it pays the player now by its tier (`payOf`:
     XP by its letters, and the town's Aurem by its coin or the faction's reputation by its emblem), resting once turned

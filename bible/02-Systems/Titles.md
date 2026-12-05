@@ -49,7 +49,6 @@ one of them is done, worn one at a time and shown under the player's name wherev
 | `breach` | each kept player as a Breach's encounter is won, every time, and as a hidden chest is first opened in a week (`breach_cleared`) | `breach`, `tier`, `find` (the encounter's or the chest's key) |
 | `garrison` | each player a node's clear pays (`pay_garrison_clear`) | `node`, `clear` (mission, dungeon, boss) |
 | `gathered` | each gather by a life skill, a fish caught too (`Character::gather_by_skill`) | `resource` (its material's id) |
-| `lamp` | a passage lamp first lit in a week (`light_lamp`) | `island` |
 | `road` | a quest's last task done | `quest` |
 | `waves` | each player in a barren block of a hub town's forest as its last wave is down (`Room::beat_forest_waves`) | `forest` (the hub town's node id), `tier` (the tier the block's dungeon stands at by its depth: normal to depth 10, elite to 20, abyss deeper) |
 | `searched` | one of a hub town's forest's dead searched, a questline's marked body among them (`Character::search_dead`) | `forest` |

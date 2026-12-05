@@ -170,7 +170,7 @@ fn a_chandelier_hangs_over_a_tall_hewn_rooms_middle_cell_its_ring_three_point_tw
     for dungeon in every() {
         for collapse in dungeon.collapses.iter().filter(|each| each.falls == Falls::Chandelier) {
             let found = &dungeon.rooms[collapse.room];
-            assert!(["crypt", "halls", "sanctum", "cells", "barrow"].contains(&dungeon.looks[found.look].key));
+            assert!(["crypt", "halls", "sanctum", "cells"].contains(&dungeon.looks[found.look].key));
             assert!(found.width >= 5 && found.depth >= 5 && found.height >= 4.4 && found.shape != Shape::Cave);
             assert_eq!(collapse.fall, None, "straight down");
             let floor = storey_floor(found.storey);

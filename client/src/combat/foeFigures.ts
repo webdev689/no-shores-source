@@ -45,8 +45,6 @@ export interface FoeFeel {
   smear?(id: number): CardAt['smear'];
 }
 
-/** A Sever's tally post's name over it, as the room stands it (crates/room `passage_deal.rs`). */
-const TALLY_POST = 'Tally Post';
 /** A foe that dies dissolves once its fall is over (seconds after it died) when nothing gave its death an element. */
 const PLAIN_DISSOLVE_AFTER_S = (FIGHT_TICKS.death + 6) / 60;
 
@@ -191,11 +189,11 @@ export class FoeFigures {
       this.drawnIn = fight.joins;
     }
     const cards: CardAt[] = [];
-    // A Sever's tally post is a foe the room strikes like one, but only the post stands there: no figure.
     const tick = this.ticks.now(fight.roomTick, clock);
     for (const kept of fight.foes.values()) {
-      // Nor the Warrens' hollow wall: the dungeon's own wall stands there (`saltfang.ts`).
-      if (kept.name === TALLY_POST || isHollowWall(kept)) continue;
+      // The Warrens' hollow wall is a foe the room strikes like one, but the dungeon's own wall stands there
+      // (`saltfang.ts`): no figure.
+      if (isHollowWall(kept)) continue;
       // A foe not yet let down from its airship, nor begun forming under its crown, is not seen (`foeArrivals.ts`).
       const arriving = arrivalLook(kept.arrival, kept.faction, tick);
       if (arriving.hidden) continue;

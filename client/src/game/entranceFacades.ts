@@ -345,7 +345,6 @@ const FACADES: Readonly<Record<StyleKey, (frame: Frame, look: FacadeLook) => voi
   caverns: caveMouth,
   mines: adit,
   chalk: caveMouth,
-  barrow: mausoleum,
 };
 
 /** The frame a facade is laid in round `door`, into `mesh`, from `origin` (x, y): its points and its draws. */

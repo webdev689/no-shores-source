@@ -1,4 +1,4 @@
-"""The chalk's pieces, for the passages: cut chalk, white to cream, dark flint lying through it in bands, the shells
+"""The chalk's pieces: cut chalk, white to cream, dark flint lying through it in bands, the shells
 and urchins of a sea that once came this far inland set in its walls, the cutters' pick marks, the oak they propped
 it with where it is cut, chalk dust and spoil underfoot, and a lamp hook for a sconce.
 

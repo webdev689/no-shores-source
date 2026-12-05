@@ -21,7 +21,6 @@ interface QuestStep {
   readonly kind: string;
   readonly count: number;
   readonly words: string;
-  readonly lamp?: number;
   readonly to?: string;
   readonly pieces?: readonly { readonly id: string; readonly name: string; readonly words: string }[];
 }
@@ -31,7 +30,6 @@ interface Quest {
   readonly id: string;
   readonly item: string;
   readonly level: number;
-  readonly island?: string;
   readonly find?: string;
   readonly words?: string;
   readonly keeper?: string;
@@ -131,10 +129,9 @@ export function athericOffered(
 const RANKS = ['Minor', 'Major', 'Elite', 'Miniboss', 'Boss'];
 
 /** Where an Atheric's own quest begins, as the Compendium tells it, by the Atheric's id: its find and where it drops,
- *  or the keeper who gives it, and the level; none for a hidden one, whose mission tells its own, or Lanternfall's,
- *  found in its passages (`namedSource`). */
+ *  or the keeper who gives it, and the level; none for a hidden one, whose mission tells its own. */
 export function questStart(item: string): string | null {
-  const quest = QUESTS.find((each) => each.item === item && !each.hidden && !each.island);
+  const quest = QUESTS.find((each) => each.item === item && !each.hidden);
   if (!quest) return null;
   const keeper = quest.keeper ? keeperOf(quest.keeper) : null;
   if (keeper) return `Its own Atheric quest, from ${keeper.title.replace(/^The /, 'the ')} from level ${quest.level}.`;
@@ -173,7 +170,7 @@ export function athericTalkAt(held: readonly AthericBountyState[] | undefined, k
 }
 
 /** A found quest's find, or a piece newly held, between two words of the rules: its name and its words, for the
- *  moment it is told. A find told in its passages (a quest of an island's) is none of these. */
+ *  moment it is told. */
 export function athericFinds(
   before: readonly AthericBountyState[] | undefined,
   after: readonly AthericBountyState[] | undefined,
@@ -182,26 +179,13 @@ export function athericFinds(
     const [was, now] = [before?.find((each) => each.id === quest.id), after?.find((each) => each.id === quest.id)];
     if (!now) return [];
     const found =
-      !was && quest.find && !quest.island
-        ? [{ key: `atheric-find-${quest.id}`, name: quest.find, words: quest.words ?? '' }]
-        : [];
+      !was && quest.find ? [{ key: `atheric-find-${quest.id}`, name: quest.find, words: quest.words ?? '' }] : [];
     const pieces = (quest.steps ?? []).flatMap((step) => step.pieces ?? []);
     const gained = pieces.filter((piece) => now.pieces?.includes(piece.id) && !was?.pieces?.includes(piece.id));
     return [
       ...found,
       ...gained.map((piece) => ({ key: `atheric-piece-${piece.id}`, name: piece.name, words: piece.words })),
     ];
-  });
-}
-
-/** Whether lamp `lamp` of `island`'s passages stands cold for the player: the lamp the last step of a quest they
- *  hold kindles, as the rules judge it (crates/gear `Character::lamp_cold`). */
-export function lampCold(held: readonly AthericBountyState[] | undefined, island: string, lamp: number): boolean {
-  return QUESTS.some((quest) => {
-    const state = held?.find((each) => each.id === quest.id && !each.finished);
-    const steps = quest.steps ?? [];
-    const last = steps[steps.length - 1];
-    return !!state && state.step === steps.length - 1 && quest.island === island && last?.lamp === lamp;
   });
 }
 

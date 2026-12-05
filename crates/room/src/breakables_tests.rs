@@ -395,7 +395,7 @@ fn pots_urns_and_barrels_stand_in_corners_by_style_clear_of_the_way_doorways_kep
             if style == "mines" {
                 assert!(kind == Kind::Barrel || at[5] - at[4] < 0.6, "the mines' are mostly barrels");
             }
-            if ["crypt", "sanctum", "barrow"].contains(&style) {
+            if ["crypt", "sanctum"].contains(&style) {
                 assert_eq!(kind, Kind::Clay, "{style}: clay");
             }
             if kind == Kind::Barrel { barrels += 1 } else { pots += 1 }

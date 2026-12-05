@@ -111,7 +111,7 @@ impl Character {
         self.reward_share(foe, (rank, foe_level), weapon, (difficulty, 1.0))
     }
 
-    /// `reward_kill` at `share` of its XP and Aurem, as a passage zone's foe pays (`lamps::KILL_SHARE`).
+    /// `reward_kill` at `share` of its XP and Aurem, as a weekly dungeon's foe pays run again (`week_share`).
     pub fn reward_share(
         &mut self,
         foe: Foe,
@@ -139,7 +139,7 @@ impl Character {
         self.loot_share((rank, foe_level), (difficulty, 1.0), source, dice)
     }
 
-    /// `loot_kill` at `share` of its chances, as a passage zone's foe drops (`lamps::KILL_SHARE`).
+    /// `loot_kill` at `share` of its chances, as a weekly dungeon's foe drops run again (`week_share`).
     pub fn loot_share(
         &mut self,
         (rank, foe_level): (u8, u8),
@@ -150,13 +150,6 @@ impl Character {
         let raised = difficulty.reward() * share;
         let chances = (vestige::chance(rank) * raised, vestige::item_chance(rank) * raised);
         self.loot(chances, rank, foe_level, source, dice)
-    }
-
-    /// More Vestiges of a kill, as a passage's Bountiful gives: its rank's chance times `share`, on dice apart from
-    /// the kill's own.
-    pub fn loot_more(&mut self, share: f64, rank: u8, foe_level: u8, source: Source, dice: &Dice) -> Vec<Vestige> {
-        let dice = Dice { seed: dice.seed ^ 0x6d6f_7265, ..*dice };
-        self.loot((vestige::chance(rank) * share, 0.0), rank, foe_level, source, &dice)
     }
 
     /// Pays a cleared node to a player who fought it: its clear's XP and Aurem at its level, raised by a harder voyage
@@ -249,10 +242,6 @@ impl Character {
     /// its colour and slot at `level`, its foe's, to be laid, so nothing found is lost and none opens above what that
     /// foe could drop (a named item stands at 20, a cloak at 1, whatever its foe).
     pub fn keep_found(&mut self, item: Item, level: u8) -> Option<Vestige> {
-        // In a passage zone it goes into the dive's haul, kept only once a lamp is lit (`dive.rs`).
-        if self.haul_item(&item) {
-            return None;
-        }
         match self.stow(item) {
             None => None,
             Some(item) if item.rarity == Rarity::Normal => {
@@ -264,9 +253,9 @@ impl Character {
     }
 
     /// An item a kill, a clear or a find gives: set aside with `level`, its foe's, while `laying`, numbered as it goes
-    /// so the next common's dice are its own (`unsealed`); else kept (`keep_found`). The haul takes it first.
+    /// so the next common's dice are its own (`unsealed`); else kept (`keep_found`).
     fn found(&mut self, item: Item, level: u8) -> Option<Vestige> {
-        if self.laid.is_none() || self.passage.as_ref().is_some_and(|dive| dive.here) {
+        if self.laid.is_none() {
             return self.keep_found(item, level);
         }
         let id = self.take_id();
@@ -324,9 +313,6 @@ impl Character {
 
     /// Takes a Vestige off the ground into the carried ten; refused, leaving it lying, when they are full.
     pub fn pick_up(&mut self, vestige: Vestige) -> bool {
-        if self.haul_vestige(&vestige) {
-            return true;
-        }
         if self.vestiges_held(false) >= crate::character::VESTIGES_MOST {
             return false;
         }

@@ -342,7 +342,7 @@ export class GameScene {
       readonly drain?: number;
       readonly dark?: number;
       readonly edge?: number;
-      /** A place drawn alone (a passage's hollow): none of the open landmass's ground or sea under or round it, and its
+      /** A place drawn alone (a forest block): none of the open landmass's ground or sea under or round it, and its
        *  sky its own climate's over where it lies in the world. */
       readonly bare?: Alone | null;
       /** The place's solids on foot, which its fires' smoke rises up the face of. */
