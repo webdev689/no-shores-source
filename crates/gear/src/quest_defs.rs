@@ -1,14 +1,12 @@
 //! What `content/quests/quests.json` says, built into the rules so the rooms and every browser read one file: each
 //! quest and task by its id (a task's old ids beside it), the quests each comes after, each task's goals
-//! (`quest_goals.rs`) and reward, checked whole as it is read; and the cast's speakers in their file's order, by which
-//! a figure's look is numbered on the wire.
+//! (`quest_goals.rs`) and reward, checked whole as it is read.
 
 use crate::arts::arts;
 use crate::factions::factions;
 use crate::kinds::Slot;
 use crate::quest_goals::{Goal, GoalDef, Slay, Tail};
 use serde::Deserialize;
-use serde::de::{Deserializer, IgnoredAny, MapAccess, Visitor};
 use std::sync::OnceLock;
 
 /// The ranks a goal names, lowest first: a foe's rank by its number (the foes crate's, 1 to 5) is its place plus one.
@@ -237,8 +235,8 @@ impl QuestsDef {
 
     /// A house's quests, their tasks in the file's order: its Art given before either Tenet, each once (a house gives
     /// its Tenets in its own order, the Lamplighters' second, Dawnflare, first); every spell a task asks cast its
-    /// Art's, earned before that task (the Anima with the Art, each Tenet its own); and foes asked felled with the Art
-    /// only after the Art is given.
+    /// Art's, earned before that task (the Anima with the Art, each Tenet its own); foes asked felled with the Art
+    /// only after the Art is given; and every mission a goal names its house's own (the story's none's).
     fn house_problems(&self, faction: u8) -> Vec<String> {
         let tasks: Vec<&crate::quest_defs::TaskDef> =
             self.quests.iter().filter(|quest| quest.faction == faction).flat_map(|quest| &quest.tasks).collect();
@@ -254,8 +252,13 @@ impl QuestsDef {
             problems.push(format!("faction {faction}: its Art and its two Tenets come once each, the Art first"));
         }
         let spells = factions().faction(faction).and_then(|house| arts().art(house.art));
+        let key = factions().faction(faction).map(|house| house.key.as_str());
         for (at, task) in tasks.iter().enumerate() {
             for goal in &task.goals {
+                let mission = crate::missions::missions().missions.iter().find(|mission| mission.holds(&goal.goal));
+                if let Some(mission) = mission.filter(|mission| mission.house.as_deref() != key) {
+                    problems.push(format!("{}: mission {} is another house's", task.task, mission.id));
+                }
                 if let Goal::Kill(slay) = &goal.goal
                     && slay.art
                     && art.is_none_or(|given| given >= at)
@@ -303,11 +306,6 @@ fn story_problem(quest: &QuestDef) -> Option<String> {
 /// Whether a value is none, or one of those named.
 fn among(value: Option<&str>, names: &[&str]) -> bool {
     value.is_none_or(|value| names.contains(&value))
-}
-
-/// Whether a speaker of the cast has this key.
-fn speaks(who: Option<&str>) -> bool {
-    who.is_none_or(|who| speaker_place(who).is_some())
 }
 
 impl GoalDef {
@@ -404,8 +402,8 @@ fn slain(slay: &Slay) -> Option<&'static str> {
 }
 
 fn tailed(tail: &Tail) -> Option<&'static str> {
-    if tail.who.is_some() == tail.foe.is_some() || !speaks(tail.who.as_deref()) {
-        Some("who")
+    if tail.foe.is_none() {
+        Some("foe")
     } else if tail.far <= 0.0 {
         Some("far")
     } else {
@@ -439,50 +437,4 @@ pub fn quests_with(more: &[String]) -> &'static QuestsDef {
     let mut defs = quests().clone();
     defs.quests.extend(more.iter().map(|quest| serde_json::from_str(quest).expect("a quest of the test's")));
     Box::leak(Box::new(defs))
-}
-
-/// A JSON object's keys in the order its text writes them, its values passed over.
-struct KeysInOrder(Vec<String>);
-
-impl<'de> Deserialize<'de> for KeysInOrder {
-    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        struct Keys;
-        impl<'de> Visitor<'de> for Keys {
-            type Value = KeysInOrder;
-            fn expecting(&self, formatter: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-                formatter.write_str("an object")
-            }
-            fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<KeysInOrder, A::Error> {
-                let mut keys = Vec::new();
-                while let Some((key, IgnoredAny)) = map.next_entry::<String, IgnoredAny>()? {
-                    keys.push(key);
-                }
-                Ok(KeysInOrder(keys))
-            }
-        }
-        deserializer.deserialize_map(Keys)
-    }
-}
-
-/// The cast's speakers, as `content/story/cast.json` writes them.
-#[derive(Deserialize)]
-struct Cast {
-    speakers: KeysInOrder,
-}
-
-/// A speaker's place among the cast's speakers, in its file's order (the page's order too), by its key.
-///
-/// # Panics
-///
-/// Never for the file in the repository, which
-/// `the_quests_file_reads_whole_and_names_only_scenes_nodes_places_and_spells_that_are` reads.
-#[must_use]
-pub fn speaker_place(key: &str) -> Option<usize> {
-    static READ: OnceLock<Vec<String>> = OnceLock::new();
-    let speakers = READ.get_or_init(|| {
-        let cast: Cast = serde_json::from_str(include_str!("../../../content/story/cast.json"))
-            .expect("content/story/cast.json reads: its test says so");
-        cast.speakers.0
-    });
-    speakers.iter().position(|speaker| speaker == key)
 }

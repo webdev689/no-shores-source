@@ -34,14 +34,13 @@ code:
   - crates/room/src/sea_lessons.rs#lay_hulk
   - crates/room/src/sea_lessons.rs#charted
   - client/src/game/quests/lessons.ts#lessonKeys
-  - crates/gear/src/quest_defs.rs#speaker_place
   - crates/room/src/steps.rs#Step
   - crates/room/src/steps.rs#way_between
   - crates/room/src/forest_waves.rs#unbounded
   - crates/room/src/steps_kinds.rs#step_seen
   - client/src/network/questMessages.ts#questOf
   - client/src/game/quests/questFigures.ts#questActors
-  - client/src/game/quests/questLooks.ts#FACES
+  - client/src/game/quests/questLooks.ts#faceOf
   - client/src/game/quests/questNews.ts#momentsBetween
   - client/src/game/quests/questNews.ts#metBetween
   - client/src/game/quests/questNews.ts#giftsBetween
@@ -129,12 +128,12 @@ as that task, its counts at nothing. A goal has its tracker words (`text`), a `c
 | `dead_searched` | A body searched in a block of Explore's forest, a questline's marked body among them ([[Explore's Forest]]) | |
 | `dungeon` | A dungeon begun from the region panel run to its end with the player in it, as its cache opens (no other dungeon, mission, passage or Breach) | |
 | `enter` | Arriving in a node | `node` |
-| `tail` | Following a figure from place to place at a distance: never nearer than `far`, never past `near`; nearer, it notices and walks back to start again | `node`, `from`, `to`, `who` or `foe` (a roster type's look), `far`, `near`, `noticed` (its line), `greet` (said as its figure first walks) |
+| `tail` | Following a figure from place to place at a distance: never nearer than `far`, never past `near`; nearer, it notices and walks back to start again | `node`, `from`, `to`, `foe` (a roster type's look), `far`, `near`, `noticed` (its line), `greet` (said as its figure first walks) |
 | `buy` | A smith's ware bought, of the day's or the starter stock: the character keeps each slot a smith has sold it a piece for (`bought`), so one bought before its task counts as the task begins; a piece looted or given never does; the slots are let go once a task with a buy goal is met, so a later one counts only its own purchases | `slot`: `melee`, `ranged`, `head`, `torso`, `arms` or `legs` |
 | `wear` | A piece worn in a slot; one worn already counts as its task begins (the room hears every piece worn after each ask) | `slot`, as `buy`'s |
 | `ride` | A rider's act, as the room steps them each tick, however it was pressed: `mount` up on a horse, `walk` 10 m ridden at a walk, `gallop` 30 m ridden faster than 10.5 m/s, `boost` a boost running, `dismount` down from the saddle after riding there, `arrive` within 8 m of a keeper's counter, ridden or on foot | `act`, `to` (an arrival's counter, as `talk`'s, and no other act's) |
 | `sail` | A captain's act, as the sea sails their ship each tick: `board` aboard at sea, `sail` under way, `steer` turned 30 degrees in all while under way (a ship putting to sea turns onto its first leg unsteered), `trim` the pace changed between the ladder's paces while under way (sailing on at ×60, a voyage planned at ×200), `map` the held map raised at the helm (the page's word, ask 4), `fire` a ball of theirs striking the Harbourmaster's hulk ("The lessons") | `act` |
-| `clear` | A story mission's fight cleared in its run, told to every player there and again, in order, to one who arrives after ([[Dungeons]], "A story mission's run") | `node`: the run's (`<town>--<mission id>`), `place`: one of the mission's fights' or its boss's, as `content/quests/missions.json` names them; the file is refused otherwise |
+| `clear` | A mission's fight cleared in its run (the story's or a house's), told to every player there and again, in order, to one who arrives after ([[Dungeons]], "A story mission's run") | `node`: the run's (`<town>--<mission id>`), `place`: one of the mission's fights' or its boss's, as `content/quests/missions.json` names them, a mission of the quest's own house (the story's of none); the file is refused otherwise |
 
 A `kill` goal with a `spawn` stands its foes at its place: a list of `[type, rank]`, each the roster's name and a rank
 it comes in. A player on that goal coming within 150 m of the place stands the group there, at the node's island levels
@@ -577,8 +576,12 @@ place past it, or a count at it, reads as acquired. The acquired are kept by que
     ([[The Houses Send Their Own North to the Tithe's Sea, and the Compass Points There From Home Waters]];
     `openSeaNear`, found again as the ship sails into another kilometre's square), and past them at nothing, its step
     saying "None in sight: sail the open sea"; from land, "Hold N to return to your ship";
-  - a goal done anywhere (an Art's spell cast, a piece worn, a dungeon finished, begun from the region panel, a riding
-    act but riding up to a counter, and at sea a sailing act but the gunnery) at nothing, its step saying "Anywhere";
+  - a goal done in a hub town's forest (the dead searched, the horde's waves) at the town's Pathway Gate, its step
+    saying "The forest past" the town; out past the gate, in the forest, at nothing, saying the same; from elsewhere,
+    the town as any zone;
+  - a goal done anywhere (an Art's spell cast, a piece worn, a dungeon finished, begun from the region panel, foes
+    felled at no place, of no types and on no island, a riding act but riding up to a counter, and at sea a sailing
+    act but the gunnery) at nothing, its step saying "Anywhere";
     the stranger, heard anywhere in a city's social space, "Anywhere here" there; riding up to a counter at the
     counter, as a talk; the gunnery at sea at the sea's mark, and from land "Hold N to return to your ship", as every
     sailing act;
@@ -723,8 +726,8 @@ Opened, it gives the crossbow (`finish_quest`), once a character.
   within the place's reach that the mesh holds. **Land** is told only once the sea says the player's ship lies at the
   island, and an isle's kills count for its goals only after that. A core a quest gives past those its Art has left to
   choose is its price at the counter in Aurem (7,500).
-- **Goal kinds no quest asks now** (`gather`, `cast`, `sea`, `land`, `scavenge`, `enter`): the rules keep them for the
-  quests to come; the room's tests walk them on a road of their own (`crates/room/src/test_roads.json`), the page's
-  likewise.
+- **Goal kinds no quest asks** (`gather`, `cast`, `sea`, `land`, `scavenge`): the rules keep them for the quests to
+  come ([[The Houses' Quests as Claude Shapes Them]]); the room's tests walk them on a road of their own
+  (`crates/room/src/test_roads.json`), the page's likewise.
 - **The horde's foes** are a barren block's: two waves of two to four at the first blocks, more the deeper
   ([[Explore's Forest]]).

@@ -1396,7 +1396,8 @@ as standing none (`readDungeon`).
     surface, the cold light one drawn as itself (`DUNGEON_LAYERS`, from 236; a test holds every dungeon's own
     pictures under the first).
 - **The boss's moments in a dig** (`bossMoments.ts`): as a player first stands on the dig's floor (the end room, on its
-  storey) while their story is at the boss's `clear`, the page says the boss's `wakes` scene (`missions.json`; Hask's
+  storey) while their story (in a house's mission, their house's quest, `laneOfRun`) is at the boss's `clear`, the
+  page says the boss's `wakes` scene (`missions.json`; Hask's
   `haskWakes`), and once he is seen the view eases over 0.5 s to a look at him across the pit, from 0.9 m past its edge
   on the player's side at a standing head's height or a little under, on his chest, framing him from the belt up over
   the far kerb and the canvas (his feet stand under the kerb's top seen from there), turned round the pit as little as

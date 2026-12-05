@@ -5,7 +5,7 @@
 
 use crate::{PlayerId, Room};
 use combat::fighter::FighterId;
-use gear::quests::{Event, Goal, GoalDef, Place, Tail, speaker_place};
+use gear::quests::{Event, Goal, GoalDef, Place, Tail};
 use movement::Terrain;
 use std::collections::BTreeSet;
 
@@ -157,12 +157,11 @@ pub fn way_length(way: &[[f64; 2]]) -> f64 {
     way.windows(2).map(|leg| apart(leg[0], leg[1])).sum()
 }
 
-/// A figure's look on the wire: a speaker's place in the cast plus 1, or a roster type's number plus 100.
-fn look_of(who: Option<&str>, foe: Option<&str>) -> u16 {
-    let speaker = who.and_then(speaker_place).map(|at| at + 1);
+/// A figure's look on the wire: a roster type's number plus 100.
+fn look_of(foe: Option<&str>) -> u16 {
     let roster =
         foe.and_then(|foe| ::foes::ROSTER.iter().find(|it| it.name == foe)).map(|it| 100 + usize::from(it.number));
-    u16::try_from(speaker.or(roster).unwrap_or(0)).unwrap_or(0)
+    u16::try_from(roster.unwrap_or(0)).unwrap_or(0)
 }
 
 impl Room {
@@ -231,20 +230,20 @@ impl Room {
     /// A step begun: its figure at its way's start. Whether it began: a tail whose places this room does not hold
     /// does not.
     fn begin_step(&mut self, player: PlayerId, key: [usize; 3], goal: &'static GoalDef) -> bool {
-        let Goal::Tail(Tail { from, to, who, foe, .. }) = &goal.goal else { return false };
-        let Some(figure) = self.figure_at(from, to, who.as_deref(), foe.as_deref()) else { return false };
+        let Goal::Tail(Tail { from, to, foe, .. }) = &goal.goal else { return false };
+        let Some(figure) = self.figure_at(from, to, foe.as_deref()) else { return false };
         self.quests.arrived.remove(&player);
         self.quests.steps.insert(player, Step { key, goal, fails: 0, figure });
         true
     }
 
     /// A figure waiting at the start of its way between two places of this room.
-    fn figure_at(&mut self, from: &str, to: &str, who: Option<&str>, foe: Option<&str>) -> Option<Figure> {
+    fn figure_at(&mut self, from: &str, to: &str, foe: Option<&str>) -> Option<Figure> {
         let (from, to) = (self.place_named(from)?, self.place_named(to)?);
         let way = self.way(&from, &to);
         let ([x, y], facing) = along_way(&way, 0.0);
         let at = [x, y, self.floor.height_at(x, y)];
-        let look = look_of(who, foe);
+        let look = look_of(foe);
         Some(Figure { look, way, along: 0.0, at, facing, state: WAITING, noticed: None, ambush: None })
     }
 

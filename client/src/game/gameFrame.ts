@@ -12,7 +12,7 @@ import { DUNGEON_MAP } from './dungeonMap/dungeonMap.ts';
 import { fingersOnMaps } from './mapFingers.ts';
 import { inForest } from './missions.ts';
 import { dungeonHeardAt } from './audio/ambience/dungeonHeard.ts';
-import { BossMoments, clearedFights } from './bossMoments.ts';
+import { BossMoments, clearedFights, laneOfRun } from './bossMoments.ts';
 import { musiciansOf } from './audio/music/band.ts';
 import { next, READY_WAIT_S } from './flow.ts';
 import type { FrameParts } from './frameParts.ts';
@@ -176,13 +176,15 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
       roomHeld: parts.ways.overIsland(),
     });
     // A mission's boss's moments: his waking said as the dig is first seen, a look at him across the pit, his calls;
-    // asked only in a mission's run, or while its look still holds the view.
+    // asked only in a mission's run, or while its look still holds the view. The run reads the lane whose quest names
+    // it.
+    const lane = laneOfRun(here.gear?.gear, here.dungeon?.layout.mission?.id ?? here.landRun?.mission);
     if (here.dungeon?.layout.mission || here.landRun || bossMoments.looking)
       for (const scene of bossMoments.frame({
         layout: here.dungeon?.layout ?? null,
         land: here.landRun,
         run: here.dungeon?.room ?? here.landRun?.room ?? null,
-        story: here.gear?.gear?.story,
+        story: lane,
         feet: [walker.player.body.x, walker.player.body.y, walker.player.body.z],
         foes: here.fight.foes.values(),
         fallen: here.held.cache?.open ?? false,
@@ -216,7 +218,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
       fighting: parts.music.fighting,
       fallen: here.held.cache?.open ?? false,
       trip: here.dungeon ?? undefined,
-      cleared: clearedFights(here.gear?.gear?.story),
+      cleared: clearedFights(lane),
     };
     const dungeonHeard = here.dungeon && dungeonHeardAt(here.dungeon.layout, [feet.x, feet.y, feet.z], digNow);
     // Heard from the head in either view; from a tour's or a way's own eye while one holds the view.

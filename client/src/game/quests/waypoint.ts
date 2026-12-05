@@ -1,8 +1,8 @@
 // Where the compass points for the quest walked, wherever the player stands, step by step: in the zone a goal is in,
 // at the goal (the room's own mark where it gives one); in a patrol whose gate leads to that zone, at the gate; on any
 // other land, across the water at the zone's landing, with a word to return to the ship; at sea, at that landing. A
-// goal with no single place points at the nearest place it can be done, and one done anywhere at nothing, its step
-// saying so. The rules judge every goal; this only points.
+// goal with no single place points at the nearest place it can be done, one done in a hub town's forest at its Pathway
+// Gate, and one done anywhere at nothing, its step saying so. The rules judge every goal; this only points.
 import { PHONE } from '../../player/phone.ts';
 import type { QuestState } from '../../network/questMessages.ts';
 import type { LayoutArea } from '../../layout/layouts.ts';
@@ -13,6 +13,7 @@ import { doneAnywhere } from './lessons.ts';
 import { askedKey } from '../controls.ts';
 import { missionOfGoal, mouthOf } from '../missions.ts';
 import { isExploreHub } from '../nodes.ts';
+import { beyond } from '../explore/pathwayGate.ts';
 
 type Point = readonly [number, number];
 
@@ -68,6 +69,12 @@ export interface Guide {
 
 /** The goals done anywhere, which nothing points at: a dungeon is begun from the region panel. */
 const ANYWHERE: ReadonlySet<string> = new Set(['cast', 'wear', 'dungeon']);
+/** Whether a goal is done anywhere: one of those, or a kill of any foes at no place, of no types and on no island. */
+const anywhere = (goal: Goal): boolean =>
+  ANYWHERE.has(goal.kind) ||
+  (goal.kind === 'kill' && goal.node === undefined && goal.types === undefined && goal.island === undefined);
+/** The goals done in a hub town's forest, past its Pathway Gate: the dead searched and the horde. */
+const IN_FOREST: ReadonlySet<string> = new Set(['dead_searched', 'waves']);
 /** The goals done at sea, or on an island the sea holds: pointed at the nearest in sight; a sailing lesson's at the
  *  sea's own mark. */
 const AT_SEA: ReadonlySet<string> = new Set(['sea', 'land', 'scavenge', 'sail']);
@@ -90,6 +97,7 @@ export const LEGS = {
   },
   sail: (name: string) => `Sail to ${name}`,
   gate: (name: string) => `Through the gate to ${name}`,
+  forest: (town: string) => `The forest past ${town}`,
   anywhere: 'Anywhere',
   here: 'Anywhere here',
   search: 'None in sight: sail the open sea',
@@ -145,6 +153,12 @@ function zoneOf(goal: Goal, standing: Standing, chart: Chart): NodeInfo | 'sea' 
   if (goal.island !== undefined || AT_SEA.has(goal.kind)) return 'sea';
   if (goal.node !== undefined) return chart.nodes.find((node) => node.id === goal.node) ?? null;
   const open = chart.nodes.filter((node) => !node.locked);
+  if (IN_FOREST.has(goal.kind))
+    return nearest(
+      from,
+      open.filter((node) => node.pathway !== undefined),
+      landingOf,
+    );
   if (atCounter(goal)) {
     const counters = countersOf(goal);
     const socials = open.filter((node) => node.kind === 'social');
@@ -268,6 +282,11 @@ function legOf(asked: Goal, standing: Standing, chart: Chart): Leg | null {
     return open ? { at: open, note: LEGS.open } : { at: null, note: LEGS.search };
   }
   if (zone === null) return null;
+  if (standing.on === 'land' && standing.node.id === zone.id && IN_FOREST.has(goal.kind) && zone.pathway) {
+    // In the town, its gate; out past it in the forest, where the goal is done, nothing.
+    const out = beyond(zone.pathway, standing.at);
+    return { at: out ? null : [zone.pathway[0], zone.pathway[1]], note: LEGS.forest(zone.name), here: true };
+  }
   if (standing.on === 'land' && standing.node.id === zone.id) {
     const here = zone.kind === 'social' && countersOf(goal).length === 0 && goal.kind === 'talk';
     return here ? { at: null, note: LEGS.here } : { at: within(goal, zone, standing), note: null, here: true };
@@ -293,7 +312,7 @@ export function guideOf(state: QuestState | null | undefined, standing: Standing
   let point: Point | null = null;
   let led: Goal | null = null;
   for (const { goal, index } of open) {
-    if (ANYWHERE.has(goal.kind) || doneAnywhere(goal, standing.on === 'sea')) {
+    if (anywhere(goal) || doneAnywhere(goal, standing.on === 'sea')) {
       notes[index] = LEGS.anywhere;
       continue;
     }

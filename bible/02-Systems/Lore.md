@@ -74,10 +74,12 @@ Houses":
 
 Each house's book's twelve chapters are found along its house's quest's ten steps ([[Quests]], "The houses' quests"),
 in the book's order: two as its first step is done, one at each step between, and two as the quest ends. The Art's
-chapter comes with the Art, the horde's with the horde, and each Tenet's at the boss that gives it, so the
-Lamplighters' Dawnflare chapter is found at the first mission's boss and their Mend chapter at the second's, out of the
-book's order. Together they tell where each Art came from. Claude's call: the chapters' words stand as written, their
-closing margins sending the player on as they always did ([[The Houses' Quests as Claude Shapes Them]]).
+chapter comes with the Art, the horde's with the horde, and each Tenet's at the boss that gives it, out of the book's
+order where the two differ: the Lamplighters' Dawnflare chapter is found at the first mission's boss and their
+Mend chapter at the second's, and the Stormcallers' Arc Lash chapter and the Veiled's Vanish chapter (the ninth of
+each book) at the second mission's boss, a step before the eighth. Together they tell where each Art came from. Claude's
+call: the chapters' words stand as written, their closing margins sending the player on as they always did
+([[The Houses' Quests as Claude Shapes Them]]).
 
 In "The Passages" (the lantern), "Longer Than the Chart" (grey-green, the lantern) holds one chapter, "The First
 Lamp", a Grey Tithe reckoning of the ways under Saltmere, found as the first of Underbough's forest's dead is searched.

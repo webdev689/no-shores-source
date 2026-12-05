@@ -8,7 +8,16 @@ import { BRINGER } from '../network/arrivalMessages.ts';
 import { BOSS_RANK } from '../rules/roster.ts';
 import { type Line, castOf } from '../speech/cast.ts';
 import type { Shot } from './camera.ts';
-import { acrossThePit, BARK_APART_S, BossMoments, type FoeSeen, LOOK, QA_BOSS } from './bossMoments.ts';
+import {
+  acrossThePit,
+  BARK_APART_S,
+  BossMoments,
+  clearedFights,
+  type FoeSeen,
+  laneOfRun,
+  LOOK,
+  QA_BOSS,
+} from './bossMoments.ts';
 import { digOf, SHEAR_HEAD_M, shearFeet } from './dungeonDig.ts';
 import { askLayout, type DungeonLayout, floorOf } from './dungeonLayout.ts';
 import { clothOf, crosses, type Point } from './digSightRig.ts';
@@ -431,4 +440,16 @@ test('on a run laid on land the posts are overheard at their places and Calder w
   assert.deepEqual(moments.frame(here('portreeve-calder', 300)), [], 'short of the quay, he waits');
   assert.deepEqual(moments.frame(here('portreeve-calder', 405)), [mission.boss.wakes], 'on the quay, he wakes');
   assert.equal(moments.looking, false, 'and the view stays the player’s own');
+});
+
+test("a house's mission's run reads the house's quest, its fights cleared the quest's; the story's runs, the story", () => {
+  const quest = QUESTS.findIndex((each) => each.id === 'stormcallers-quest');
+  const task = QUESTS[quest]?.tasks.findIndex((each) => each.id === 'first-fight-2') ?? -1;
+  const house: QuestState = { quest: quest + 1, task, counts: [0], done: [], choices: [], at: null };
+  const lanes = { story: storyAt('the-first-post'), quest: house };
+  assert.equal(laneOfRun(lanes, 'stormcallers-1'), house);
+  assert.deepEqual([...clearedFights(laneOfRun(lanes, 'stormcallers-1'))], ["The diggers' camp"]);
+  assert.equal(laneOfRun(lanes, 'mission-1'), lanes.story);
+  assert.equal(laneOfRun(lanes, 'veiled-1'), lanes.story, "another house's mission is no lane's");
+  assert.equal(laneOfRun(lanes, undefined), lanes.story);
 });

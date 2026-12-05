@@ -1,4 +1,4 @@
-// What one word on a player's character says that the one before it did not, for the houses' roads: where they walk
+// What one word on a player's character says that the one before it did not, for the houses' quests: where they walk
 // and what each step holds (`Kept`), the lines a step says as it goes (a goal met, a failure, an ambush), and the
 // notices of what the player obtains (obtained.ts): a keeper's gift, a road's reward, a quest acquired, a step done.
 // The watch (questWatch.ts) decides when they are said.

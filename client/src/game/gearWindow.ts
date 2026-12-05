@@ -35,6 +35,7 @@ import {
   type Tab,
   type View,
   setGearScreenOpen,
+  setMenuOpen,
 } from './gearScreen.ts';
 import { cardFloat } from './gearCardFloat.ts';
 import { PHONE_VIEW, TAB_PRESSES, bannerNode, bannerOn, footerNode, pageBody, screenNode, tabId } from './gearShell.ts';
@@ -160,6 +161,7 @@ export function startGearWindow(
     hush();
     play('close');
     setGearScreenOpen(false);
+    setMenuOpen(false);
     // The pages go with the menu, so nothing on them, a list asked for again among them, runs while it is shut.
     [roster, accountPanel] = [null, null];
     settings.show(settings.tab);
@@ -203,6 +205,7 @@ export function startGearWindow(
     npcOpened(wanted);
     play(opening ? 'open' : 'tab');
     setGearScreenOpen(true);
+    setMenuOpen(true);
     document.exitPointerLock();
     // Opened, or moved to a station: the tab, or the station's first press.
     focusNext = isTab(wanted) ? tabId(wanted) : null;

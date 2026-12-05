@@ -73,6 +73,9 @@ chose; each mission is begun at Underbough's pathway and is a fight through its 
 - **The steps between** (Claude's calls): three of the forest's dead searched at the first and eighth steps; 15 foes
   felled at the fifth and 25 at the ninth, only with the spells of the quest's own house, as the owner answered; a
   dungeon finished at the second and sixth.
+- **Where the compass points** (Claude's call): the dead searched and the horde at Underbough's Pathway Gate, their
+  steps saying "The forest past Underbough", and at nothing out past it; the foes felled with the house's spells at
+  nothing, "Anywhere".
 - **Lore** (Claude's call): each house's book's twelve chapters are found along its quest, two at its first step, two
   at its last and one at each step between, each Tenet's chapter at the boss that gives it. The chapters' words stand
   as written.
@@ -88,6 +91,9 @@ chose; each mission is begun at Underbough's pathway and is a fight through its 
   ([[Missions 1 and 2 Come In Now, Begun Through the Pathway Gate, With the Downs' Rewards in Overlook's Region]]);
   the roads and their deprecated tasks are out of the game. Following someone unseen stays a kind of step a quest may
   ask, as the story's second mission follows its porter.
+- **The goal kinds no quest asks** (Claude's call): gathering, casting a spell, a ship beaten at sea, an isle landed
+  on and wrecks searched stay kinds of step a quest may ask, kept by the rules for the quests to come and walked in the
+  room's and the page's tests on a test road of their own.
 
 ## The Stormcallers: The Stolen Storm
 

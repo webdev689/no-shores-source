@@ -1,15 +1,11 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { layersOf } from '../../forge/looks.ts';
 import type { QuestState } from '../../network/questMessages.ts';
-import { figureOf } from '../../player/dressing.ts';
 import { foeDress } from '../../player/foeDress.ts';
 import type { FoeType } from '../../rules/roster.ts';
-import { KEEPERS } from '../keepers.ts';
 import { QUESTS } from './questBook.ts';
 import { FIGURE_MOVES, FigureGlides, cratesCarried, questActors } from './questFigures.ts';
-import { FACES, ROSTER_LOOKS, SPEAKERS, faceOf, speakerFace } from './questLooks.ts';
+import { ROSTER_LOOKS, faceOf } from './questLooks.ts';
 
 const COLLECTOR: FoeType = {
   type: 7,
@@ -22,53 +18,13 @@ const COLLECTOR: FoeType = {
   right: null,
   left: null,
 };
-/** The look a speaker's figure comes in on the wire. */
-const lookOf = (speaker: string) => SPEAKERS.indexOf(speaker) + 1;
+/** The Collector's look on the wire. */
+const COLLECTOR_LOOK = ROSTER_LOOKS + COLLECTOR.type;
 
-/** The forge's own tables for a body: the layers it drew in each move (its fitted table, and the body's own strips). */
-function drawnBy(body: string): Record<string, string[]> {
-  const forge = new URL('../../../../tools/forge/tools/sprite-forge/', import.meta.url);
-  const read = (path: string) => JSON.parse(readFileSync(new URL(path, forge), 'utf8')) as Record<string, unknown>;
-  const fitted = read(`fitted/${body}.json`) as Record<string, Record<string, string[]>>;
-  const keys = read(`keys/keys-${body}.json`);
-  const drawn: Record<string, string[]> = {};
-  for (const [anim, sets] of Object.entries(fitted))
-    for (const layer of Object.values(sets).flat()) if (!drawn[layer]?.includes(anim)) (drawn[layer] ??= []).push(anim);
-  drawn.body = Object.keys(fitted).filter((anim) => keys[`body_${anim}`]);
-  return drawn;
-}
-
-test("the roads' new faces are clothed, hair and all, in every move a step draws them in, by the forge's own table", () => {
-  const tables = { male: drawnBy('male'), female: drawnBy('female') };
-  assert.deepEqual(Object.keys(FACES).sort(), ['corvane', 'pell', 'reeve', 'tobin', 'wren']);
-  for (const [speaker, { dress }] of Object.entries(FACES)) {
-    assert.ok(SPEAKERS.includes(speaker), `${speaker} speaks in the cast`);
-    const drawn = tables[dress.body as 'male' | 'female'];
-    for (const anim of ['idle', 'walk']) {
-      const layers = layersOf(figureOf(dress, drawn, anim), anim, {
-        bodies: { [dress.body]: { anims: {}, layers: drawn } },
-      });
-      // A garment under armour is drawn in its fitted variant (`short_tunic_plated`).
-      const shows = (worn: string) => layers.some((layer) => layer === worn || layer.startsWith(`${worn}_`));
-      for (const worn of ['body', `hair_${dress.outfit.hair?.style}`, ...dress.outfit.garments])
-        assert.ok(shows(worn), `${speaker}'s ${worn} is drawn in ${anim}: ${layers.join(', ')}`);
-    }
-  }
-});
-
-test("a figure's look is a speaker's face, a keeper's own dress, or a roster type's; one known to neither is none", () => {
-  assert.equal(faceOf(lookOf('tobin'), [])?.scale, 0.85, 'Tobin, a boy');
-  assert.deepEqual(faceOf(lookOf('wren'), [])?.dress, FACES.wren?.dress);
-  assert.deepEqual(
-    faceOf(lookOf('maren'), [])?.dress,
-    KEEPERS.lamplighters.dress,
-    'Elder Maren Hale as at her counter',
-  );
-  assert.deepEqual(speakerFace('stormcaller').dress, KEEPERS.stormcallers.dress);
-  assert.deepEqual(faceOf(ROSTER_LOOKS + COLLECTOR.type, [COLLECTOR])?.dress, foeDress(COLLECTOR), 'the Collector');
+test("a figure's look is a roster type's; one the roster does not hold is none", () => {
+  assert.deepEqual(faceOf(COLLECTOR_LOOK, [COLLECTOR])?.dress, foeDress(COLLECTOR), 'the Collector');
   assert.equal(faceOf(ROSTER_LOOKS + 99, [COLLECTOR]), null);
-  assert.equal(faceOf(SPEAKERS.length + 1, []), null);
-  assert.ok(faceOf(lookOf('mate'), [])?.dress, 'a speaker with no face of their own in plain dress');
+  assert.equal(faceOf(1, [COLLECTOR]), null, 'under the roster looks');
 });
 
 /** The Lamplighters' quest at its first task, with the step's fields `more`. */
@@ -79,20 +35,20 @@ function lamp(more: Partial<QuestState> = {}): QuestState {
 
 test('the figures a step walks stand where the room sends them, going or standing by their state, facing as sent', () => {
   const figures = [
-    { look: lookOf('tobin'), x: 10, y: 20, z: 3, facing: 1.2, state: 1 },
-    { look: lookOf('tobin'), x: 11, y: 21, z: 3, facing: 0.4, state: 4 },
-    { look: ROSTER_LOOKS + COLLECTOR.type, x: 0, y: 0, z: 0, facing: 0, state: 2 },
+    { look: COLLECTOR_LOOK, x: 10, y: 20, z: 3, facing: 1.2, state: 1 },
+    { look: COLLECTOR_LOOK, x: 11, y: 21, z: 3, facing: 0.4, state: 4 },
+    { look: COLLECTOR_LOOK, x: 0, y: 0, z: 0, facing: 0, state: 2 },
     { look: 999, x: 0, y: 0, z: 0, facing: 0, state: 1 },
-    { look: lookOf('tobin'), x: 50, y: 60, z: 2, facing: 2.5, state: 3 },
+    { look: COLLECTOR_LOOK, x: 50, y: 60, z: 2, facing: 2.5, state: 3 },
   ];
   const actors = questActors(lamp({ figures }), [COLLECTOR]);
   assert.deepEqual(
-    actors.map(({ anim, x, y, z, facing, scale }) => [anim, x, y, z, facing, scale]),
+    actors.map(({ anim, x, y, z, facing }) => [anim, x, y, z, facing]),
     [
-      ['walk', 10, 20, 3, 1.2, 0.85],
-      ['idle', 11, 21, 3, 0.4, 0.85],
-      ['walk', 0, 0, 0, 0, undefined],
-      ['idle', 50, 60, 2, 2.5, 0.85],
+      ['walk', 10, 20, 3, 1.2],
+      ['idle', 11, 21, 3, 0.4],
+      ['walk', 0, 0, 0, 0],
+      ['idle', 50, 60, 2, 2.5],
     ],
     'walking; held by its alarm; a quarry that noticed walking back; a look none knows left out; arrived, standing',
   );
@@ -117,7 +73,7 @@ test("a figure is drawn between the room's words, turning the short way round", 
 test('the porter followed to the ship carries a sealed crate at his hands, toward the eye; no other step’s figure does', () => {
   const tollhaven = QUESTS.findIndex((quest) => quest.id === 'tollhaven');
   const task = QUESTS[tollhaven]?.tasks.findIndex((each) => each.id === 'follow-the-porter') ?? -1;
-  const porter = { look: ROSTER_LOOKS + COLLECTOR.type, x: 10, y: 20, z: 3, facing: 0, state: 1 };
+  const porter = { look: COLLECTOR_LOOK, x: 10, y: 20, z: 3, facing: 0, state: 1 };
   const story: QuestState = {
     quest: tollhaven + 1,
     task,
