@@ -155,10 +155,11 @@ the one full check on the pull request.
   folder beside the worktree of that name (`git worktree list`), as run-worker.sh makes it.
 - One cargo build runs at a time on the machine, across checkouts, workers and Agent-tool sub-agents: the install lays
   the kit's `cargo-lock.sh` as `cargo` in `~/.local/bin`, ahead of `~/.cargo/bin`. A build, test, check, clippy, bench,
-  doc or xtask takes the lock `/tmp/cargo-build.lock` and holds it until it ends; another waits, saying so. A cargo
-  under the lock already, rust-analyzer's checks, `run` and the other subcommands go at once. A build killed midway
-  (a link failing on undefined hidden symbols) is cured by
-  `cargo clean -p <crate>` on the crates that fail, in the profile that failed.
+  doc or xtask takes the lock `/tmp/cargo-build.lock` and holds it until it ends; another waits, saying so. Where the
+  kit's `cargo` is laid, plain `cargo` is enough: never wrap it in `flock` in a command or a brief. A cargo under the
+  lock already (a caller's `flock` of it too), rust-analyzer's checks, `run` and the other subcommands go at once. A
+  build killed midway (a link failing on undefined hidden symbols) is cured by `cargo clean -p <crate>` on the crates
+  that fail, in the profile that failed.
 - A cargo-free worker or read-only reviewer gets every built output the tests read from a built checkout with
   `bash tools/claude-toolkit/workers/page-worker-setup.sh <worktree> [<built checkout>]`: the packages, `generated/`
   and `client/public/` linked, the protocol's fixtures and the WebAssembly copied into a `target/` of its own. It
