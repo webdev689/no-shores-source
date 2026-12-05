@@ -159,8 +159,10 @@ export function blocksOf(tiles: Float32Array): TileBlocks {
   for (let tile = 0; tile < count; tile++) {
     const block = blockOf[tile]!;
     members[laid[block]!++] = tile;
+    // Plain numbers, no pair a part: this runs once a packing, too seldom to be compiled.
     for (let part = 0; part < 3; part++) {
-      const [least, most] = [tiles[tile * 4 + part]!, tiles[tile * 4 + (part === 2 ? 3 : part)]!];
+      const least = tiles[tile * 4 + part]!;
+      const most = tiles[tile * 4 + (part === 2 ? 3 : part)]!;
       spans[block * 6 + part] = Math.min(spans[block * 6 + part]!, least);
       spans[block * 6 + part + 3] = Math.max(spans[block * 6 + part + 3]!, most);
     }

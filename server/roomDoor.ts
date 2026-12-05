@@ -63,6 +63,11 @@ export interface RoomDoor {
   /** The open sea's word on the standing island whose door leads into a dungeon's room (its name at Normal), as
    *  `seaIsland` gives it: empty if no island the sea holds has that door. */
   seaDungeon(room: string): string;
+  /** What the open sea keeps of its islands past its room's restart, as JSON (`seaKept.ts`): empty with no sea open. */
+  seaIslandsKept(): string;
+  /** Raises on the open sea the islands it kept before its room restarted (`seaIslandsKept`): whether a sea is open
+   *  and the word reads. */
+  raiseSeaIslands(kept: string): boolean;
   /** The open room on land's word on a player for the seas (crates/room-wasm/src/parked_door.rs): JSON of their
    *  `account`, and the ship their character sails as others see it, `hull`, `dress`, `name` and `emblem`, with their
    *  `level`. Empty for a player it holds no account of, or with no room on land open. */
@@ -359,6 +364,8 @@ export function startRoomDoor(module: WebAssembly.Module | WebAssembly.Instance)
     openIsland: (word) => openWith(exports.room_open_island, word),
     seaIsland: (id) => new TextDecoder().decode(take(exports.room_sea_island(id >>> 0))),
     seaDungeon: (room) => new TextDecoder().decode(take(openWithAnswer(exports.room_sea_dungeon, room))),
+    seaIslandsKept: () => new TextDecoder().decode(take(exports.room_sea_islands_kept())),
+    raiseSeaIslands: (kept) => openWith(exports.room_sea_raise_islands, kept),
     seaAshore: (word) => new TextDecoder().decode(take(openWithAnswer(exports.room_sea_ashore, word))),
     named: (player) => new TextDecoder().decode(take(exports.room_named(player))),
     parked: (answer) => openWith(exports.room_parked, answer),

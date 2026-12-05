@@ -8,7 +8,7 @@ import { NEAR_M } from '../city/tiers.ts';
 import { townGround } from '../city/townGround.ts';
 import { layoutFollower, type NodeLayout } from '../layout/layouts.ts';
 import { planOfLayouts, plantedOf } from '../layout/layoutPlan.ts';
-import { paintOfLayouts } from './groundPaint.ts';
+import { groundPainter } from './groundPainter.ts';
 import { landSampler, patchArea } from '../nature/ground.ts';
 import { GroundChanges } from '../nature/groundChanges.ts';
 import { MeadowView } from '../nature/meadowView.ts';
@@ -53,15 +53,15 @@ const LAYOUT_REGATHER_M = 1500;
 const PAINT_REACH_M = 2500;
 
 /** Draws the layouts near the eye with the city layer, followed before each frame: the ground under them is painted
- *  again each time the eye has moved on (`painted`), and the city built again, a few steps a frame, when the layouts
- *  near the eye change and its tables have come; once it is whole (`rebuilt`), what they planted is handed to nature
- *  (`planted`) too, the old layouts drawn and planted until then. */
+ *  again off the frame each time the eye has moved on (`painter`), and the city built again, a few steps a frame, when
+ *  the layouts near the eye change and its tables have come; once it is whole (`rebuilt`), what they planted is handed
+ *  to nature (`planted`) too, the old layouts drawn and planted until then. */
 function layoutDrawer(
   gpu: Gpu,
   layouts: readonly NodeLayout[],
   climate: CityClimate,
   assets: Promise<CityAssets | null>,
-  painted: (near: readonly NodeLayout[], eye: readonly [number, number]) => void,
+  painter: ReturnType<typeof groundPainter>,
   rebuilt: () => void,
 ): {
   drawer: Drawer;
@@ -76,7 +76,7 @@ function layoutDrawer(
   // The last city asked for, by its count, and whether its modules' meshes are still coming: a city is begun only
   // once the modules it stands have come (or failed), and only the latest asked.
   let [asked, fetching, released] = [0, false, false];
-  const follow = layoutFollower(layouts, LAYOUT_REACH_M, LAYOUT_REGATHER_M, painted, (near) => {
+  const follow = layoutFollower(layouts, LAYOUT_REACH_M, LAYOUT_REGATHER_M, painter.paint, (near) => {
     const plan = planOfLayouts(near);
     const whole = () => {
       planted = plantedOf(near, TILE_M);
@@ -108,8 +108,9 @@ function layoutDrawer(
         follow([shot.eye[0], shot.eye[1]], tables !== null);
         view.prepare();
         // Its tables or its modules still coming, or the city of the layouts near the eye still being built: not
-        // drawn yet.
+        // drawn yet; nor the ground under them before it is first painted.
         if (coming || fetching || view.underWay) standIn('city');
+        if (!painter.painted()) standIn('ground');
       },
       castInto: (pass, fromEye, shot, time, shadow) => {
         view.castInto(pass, fromEye, shot, time, shadow);
@@ -120,6 +121,7 @@ function layoutDrawer(
     },
     release: () => {
       released = true;
+      painter.release();
       view.clear();
     },
   };
@@ -180,22 +182,17 @@ export function landDrawers(
         console.error(`${landmass.id}'s city could not be drawn:`, error);
       });
   }
-  // The layouts near the eye, and the city's ways, painted on the land round the eye.
+  // The layouts near the eye, and the city's ways, painted on the land round the eye off the frame.
   const town = plan ? { ways: plan.ways ?? [], squares: plan.squares ?? [], ground: townGround(plan) } : null;
-  const laid =
+  const painter =
     landmass.layouts.length || town
-      ? layoutDrawer(
-          gpu,
-          landmass.layouts,
-          climate,
-          assets,
-          (near, eye) =>
-            scene.paintGround(
-              paintOfLayouts(near, eye, PAINT_REACH_M, [landmass.view.leftM, landmass.view.topM], town),
-            ),
-          () => changes.change(null),
+      ? groundPainter({ town, reach: PAINT_REACH_M, corner: [landmass.view.leftM, landmass.view.topM] }, (paint) =>
+          scene.paintGround(paint),
         )
       : null;
+  const laid = painter
+    ? layoutDrawer(gpu, landmass.layouts, climate, assets, painter, () => changes.change(null))
+    : null;
   // The pads are kept clear from the first frame; the city's and the layouts' solids and yards too once built.
   // A crown reaching `reach` keeps off the city's and the layouts' ground by it; the pads by their own.
   const cleared = (x: number, y: number, reach = 0) =>

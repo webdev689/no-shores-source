@@ -33,6 +33,8 @@ export interface RoomExports {
   room_sea_island(id: number): bigint;
   room_sea_dungeon(address: number, length: number): bigint;
   room_sea_ashore(address: number, length: number): bigint;
+  room_sea_islands_kept(): bigint;
+  room_sea_raise_islands(address: number, length: number): number;
   room_named(player: number): bigint;
   room_parked(address: number, length: number): number;
   room_sea_landed(id: number, low: number, high: number, address: number, length: number): number;

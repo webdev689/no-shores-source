@@ -45,12 +45,14 @@ function renderer(): UiRenderer {
 }
 
 /** The menu on a fake page, its gear `gear` (null for none), resting while `resting` says; with a step of frames and
- *  the keys pressed on the page, and every ask it made. */
+ *  the keys pressed on the page, and every ask it made. `atSea`: no room takes the gear's asks, and the gear shown is
+ *  the sea's word on it. */
 function menu(
   gear: GearState | null = sampleGear(),
   resting = () => false,
   papers: ShipPanel | null = null,
   view = VIEW,
+  atSea = false,
 ) {
   const { window } = fakeWindow();
   Object.assign(globalThis, {
@@ -70,7 +72,7 @@ function menu(
     startGearWindow(
       () => false,
       null,
-      here,
+      atSea ? () => null : here,
       () => papers,
       () => null,
       resting,
@@ -333,6 +335,56 @@ test('without a room keeping gear the menu says where gear shows, and the invent
   open('inventory');
   assert.ok(ui.boxOf('gear-screen'));
   assert.equal(ui.boxOf('shelf-materials'), null);
+});
+
+test('at sea the Character and Inventory pages show the gear the sea sends, read only', () => {
+  const { ui, click, open, asked } = menu(sampleGear(), () => false, null, VIEW, true);
+  open('character');
+  assert.ok(ui.boxOf('slot-0'), 'the Character page shows its slots');
+  assert.ok(!laidWords(ui).some((words) => words.includes('Your gear shows here on foot')), 'no word of gear on foot');
+  click('slot-0');
+  assert.equal(ui.boxOf('flyout'), null, 'a slot opens no flyout at sea');
+  click('tab-inventory');
+  assert.ok(ui.boxOf('shelf-materials'), 'the Inventory shows its shelves');
+  assert.equal(asked.length, 0, 'nothing is asked of the gear');
+});
+
+test('at sea an Inventory tile charges nothing held on it, and its card names no press', () => {
+  const { ui, open, frame } = menu(sampleGear(), () => false, null, VIEW, true);
+  open('inventory');
+  frame();
+  const tiles = (ui as unknown as { laid: readonly Laid[] }).laid.filter(({ node }) => node.id?.startsWith('cell-'));
+  assert.ok(tiles.length > 0, 'the shelf lays its tiles');
+  for (const { box } of tiles.slice(0, 6)) {
+    const [x, y] = [box.x + 4, box.y + 4];
+    frame([
+      { kind: 'pointer', x, y },
+      { kind: 'down', x, y, button: 0 },
+    ]);
+    frame();
+    frame();
+    const words = laidWords(ui);
+    assert.ok(!words.some((each) => /^(Hold|Click)$|dismantle/i.test(each)), `no press named: ${words.join(' ')}`);
+    frame([{ kind: 'up', x, y, button: 0 }]);
+  }
+});
+
+test('a tab pressed shows its page in the frame it was pressed in, and a menu opened lays its page at once', () => {
+  const { ui, frame, open } = menu();
+  open('character');
+  const box = ui.boxOf('tab-inventory');
+  assert.ok(box);
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  frame([
+    { kind: 'pointer', x, y },
+    { kind: 'down', x, y, button: 0 },
+    { kind: 'up', x, y, button: 0 },
+  ]);
+  assert.ok(ui.boxOf('shelf-materials'), 'the Inventory is laid in the frame the tab was pressed');
+  const shut = menu();
+  shut.window.dispatchEvent(new FakeEvent(OPEN_AT, { detail: { view: 'inventory' } }));
+  shut.frame();
+  assert.ok(shut.ui.boxOf('shelf-materials'), 'opened, the Inventory is laid in its first frame');
 });
 
 test('Settings is drawn in the menu’s body, its tabs standing over a panel the wheel scrolls, Controls the longest', () => {

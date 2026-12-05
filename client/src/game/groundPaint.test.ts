@@ -60,6 +60,41 @@ test('a path is painted to its width and not past it', () => {
   assert.ok(reachAt(paint, 0, 0.5, 1) <= -3.9, 'a path is not paving');
 });
 
+test('a slanting lane is painted texel for texel by its distance, as a level one is, out to the fade', () => {
+  const lane = (from: [number, number], to: [number, number]): Way => ({
+    kind: 'Lane',
+    width: 4,
+    points: [
+      [...from, 0],
+      [...to, 0],
+    ],
+  });
+  const lanes = [lane([-20, -20], [20, 20]), lane([-20, -3], [20, 4]), lane([2, -20], [3, 20])];
+  const paint = paintOfLayouts([layout([], lanes)], [0, 0], 2500, [0, 0]);
+  assert.ok(paint);
+  // A texel's byte, from its middle's distance to the nearest lane: 128 at the edge, 32 a metre, as the paint holds it.
+  const off = ([x, y]: readonly number[], from: readonly number[], to: readonly number[]) => {
+    const [spanX, spanY] = [to[0] - from[0], to[1] - from[1]];
+    const along = Math.min(1, Math.max(0, ((x - from[0]) * spanX + (y - from[1]) * spanY) / (spanX ** 2 + spanY ** 2)));
+    return Math.hypot(x - from[0] - spanX * along, y - from[1] - spanY * along);
+  };
+  let checked = 0;
+  for (let y = -28; y <= 28; y += paint.texelM)
+    for (let x = -28; x <= 28; x += paint.texelM) {
+      const column: number = Math.floor((x - paint.west) / paint.texelM);
+      const row: number = Math.floor((y - paint.north) / paint.texelM);
+      const middle: readonly number[] = [
+        paint.west + (column + 0.5) * paint.texelM,
+        paint.north + (row + 0.5) * paint.texelM,
+      ];
+      const near: number = Math.min(...lanes.map(({ points }) => off(middle, points[0], points[1])));
+      const byte = Math.max(0, Math.min(255, Math.round(128 + (2 - near) * 32)));
+      assert.equal(paint.texels[(row * paint.width + column) * paint.channels], byte, `the texel at ${middle}`);
+      checked += 1;
+    }
+  assert.ok(checked > 2000);
+});
+
 test("a village's street and lane are painted in earth to their widths, and are not paving", () => {
   const paint = paintOfLayouts([layout([], [way('Street', 6), way('Lane', 4, 30.5)])], [0, 0], 2500, [0, 0]);
   assert.ok(paint);

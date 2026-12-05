@@ -320,3 +320,33 @@ fn an_islands_climate_and_resource_are_those_of_the_continent_whose_water_it_lie
     assert_eq!(climate_and_resource(&layout.continents[0]), ("desert".to_owned(), sunstone), "continent-4's Sunstone");
     assert_eq!(climate_and_resource(&layout.continents[1]), (String::new(), None), "none for land with none");
 }
+
+#[test]
+fn a_sea_restarted_raises_the_islands_it_kept_their_dungeons_doors_and_landings_with_them() {
+    let mut sea = sea_round("continent-4", "desert");
+    let anchored = at_rest(&mut sea);
+    assert!(sea.own(anchored, "anchored"));
+    while sea.islands().standing.len() < 2 {
+        sea.tick();
+    }
+    let first = &sea.islands().standing[0];
+    let (id, seed, anchorage) = (first.id, first.seed, first.anchorage);
+    lay_at(&mut sea, anchored, [anchorage[0].round(), anchorage[1].round() + 20.0]);
+    sea.tick();
+    let landing = sea.islands().landed(id, seed, "anchored").expect("landed");
+    let kept = sea.islands_kept();
+    let room = dungeon_room(seed, "continent-4");
+    // A sea of another seed, as the room opens after a restart: nothing stands until it raises what was kept.
+    let mut again = sea_round("continent-4", "desert");
+    assert!(again.island_behind(&room).is_none());
+    again.raise_islands(&kept);
+    assert_eq!(again.islands_kept(), kept, "kept again as it was");
+    assert_eq!(again.island_behind(&room).map(|island| island.id), Some(id), "its dungeon's door");
+    assert_eq!(again.islands().landed(id, seed, "anchored"), Some(landing), "its landing");
+    assert!(again.islands().by_id(id).is_some_and(|island| island.anchorage == anchorage), "built as it was rolled");
+    // Raised twice, nothing doubles; held from now, it fades as any island does, and its landing with it.
+    again.raise_islands(&kept);
+    assert_eq!(again.islands().standing.len(), kept.islands.len());
+    ticks(&mut again, FADE_TICKS + 1);
+    assert!(again.island_behind(&room).is_none() && again.islands().landed(id, seed, "anchored").is_none());
+}

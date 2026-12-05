@@ -181,6 +181,7 @@ export function* buildingMassesOf(
     const mass = terraceMass(members);
     byChunk[drawn.chunk].masses.push([mass, drawn]);
     byChunk[drawn.chunk].hulls.push([mass, drawn]);
+    yield;
   }
   const total = byChunk.reduce((sum, chunk) => sum + chunk.masses.length + chunk.hulls.length, 0);
   const masses = new ArrayBuffer(total * MASS_FLOATS * 4);

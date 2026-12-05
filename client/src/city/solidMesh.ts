@@ -311,28 +311,35 @@ function rock(solid: Solid, surface: Surface): Face[] {
 /** A point or direction of the solid's own frame turned into the world's axes (east, south, up): rolled, leaned,
  *  then turned. */
 export function solidTurn(solid: Pick<Solid, 'turn' | 'lean' | 'roll'>, point: Vector): [number, number, number] {
-  const [rollCos, rollSin] = [Math.cos(solid.roll), Math.sin(solid.roll)];
-  const rolled: Vector = [point[0] * rollCos + point[2] * rollSin, point[1], -point[0] * rollSin + point[2] * rollCos];
-  const [leanCos, leanSin] = [Math.cos(solid.lean), Math.sin(solid.lean)];
-  const leant: Vector = [
-    rolled[0],
-    rolled[1] * leanCos + rolled[2] * leanSin,
-    -rolled[1] * leanSin + rolled[2] * leanCos,
-  ];
-  const [turnCos, turnSin] = [Math.cos(solid.turn), Math.sin(solid.turn)];
-  return [leant[0] * turnCos - leant[1] * turnSin, leant[0] * turnSin + leant[1] * turnCos, leant[2]];
+  // Plain numbers, the answer the one list made: a city turns every corner of tens of thousands of solids.
+  const rollCos = Math.cos(solid.roll);
+  const rollSin = Math.sin(solid.roll);
+  const rolledX = point[0] * rollCos + point[2] * rollSin;
+  const rolledZ = -point[0] * rollSin + point[2] * rollCos;
+  const leanCos = Math.cos(solid.lean);
+  const leanSin = Math.sin(solid.lean);
+  const leantY = point[1] * leanCos + rolledZ * leanSin;
+  const leantZ = -point[1] * leanSin + rolledZ * leanCos;
+  const turnCos = Math.cos(solid.turn);
+  const turnSin = Math.sin(solid.turn);
+  return [rolledX * turnCos - leantY * turnSin, rolledX * turnSin + leantY * turnCos, leantZ];
 }
 
 /** Meshes a solid into `into`, its positions measured from `origin` (world east and south, metres). */
 export function meshSolid(solid: Solid, origin: readonly [number, number], surface: Surface, into: MeshData): void {
   const place: Vector = [solid.at[0] - origin[0], solid.at[1] - origin[1], solid.at[2]];
   for (const face of solidFaces(solid, surface)) {
-    const corners = face.corners.map((corner) => {
+    const corners = face.corners.map((corner): Vector => {
       const turned = solidTurn(solid, corner);
-      return [turned[0] + place[0], turned[1] + place[1], turned[2] + place[2]] as Vector;
+      turned[0] += place[0];
+      turned[1] += place[1];
+      turned[2] += place[2];
+      return turned;
     });
     const facing = solidTurn(solid, face.facing);
-    const laid = (surface.grounded || surface.grain !== undefined) && facing[2] > 0.95 * Math.hypot(...facing);
+    const laid =
+      (surface.grounded || surface.grain !== undefined) &&
+      facing[2] > 0.95 * Math.hypot(facing[0], facing[1], facing[2]);
     const uvs =
       laid && surface.grain
         ? grainUvs(corners, surface.grain, origin, surface.width / SOLID_TEXELS_PER_METRE)

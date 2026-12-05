@@ -1,4 +1,7 @@
-use super::{heights_bytes, isle_landing, open_island, plan_json, sea_dungeon, sea_island, sea_landed};
+use super::{
+    heights_bytes, isle_landing, open_island, plan_json, sea_dungeon, sea_island, sea_islands_kept, sea_landed,
+    sea_raise_islands,
+};
 use crate::{Opened, with_open};
 use isle::{Kind, Plan};
 
@@ -122,4 +125,34 @@ fn the_sea_gives_its_word_on_an_island_by_its_dungeons_room_alone() {
     assert_eq!((word["id"].as_u64(), word["seed"].as_str()), (Some(u64::from(id)), Some(seed.to_string().as_str())));
     assert!(sea_dungeon(&room::sea::islands::dungeon_room(seed, "continent-3")).is_empty(), "another water's");
     assert!(sea_dungeon(&room::sea::islands::dungeon_room(seed ^ (1 << 40), "continent-4")).is_empty(), "another seed");
+}
+
+#[test]
+fn a_sea_opened_again_raises_the_islands_it_kept_and_answers_their_dungeons_doors() {
+    assert!(sea_islands_kept().is_empty() && !sea_raise_islands(b"{}"), "no sea open");
+    let layout = r#"{ "continents": [{ "id": "continent-4", "climate": "desert", "outline": [[100000, 100000], [200000, 100000], [200000, 200000], [100000, 200000]] }], "isles": [] }"#;
+    assert!(crate::open_sea(layout.as_bytes(), 7));
+    let player = crate::room_join();
+    assert_eq!(crate::input(player, &protocol::course_bytes(&[[50_000.0, 50_000.0]], 10)), crate::TAKEN);
+    let seed = || {
+        with_open(|opened| match opened {
+            Opened::Sea(sea) => sea.islands().standing().next().map(|island| island.seed),
+            _ => None,
+        })
+        .flatten()
+    };
+    while seed().is_none() {
+        crate::room_tick();
+    }
+    let (kept, door) =
+        (sea_islands_kept(), room::sea::islands::dungeon_room(seed().unwrap_or_default(), "continent-4"));
+    let word = sea_dungeon(&door);
+    assert!(!word.is_empty());
+    // A sea opened afresh, as its room opens after a restart, of another seed: no island until it raises those kept.
+    assert!(crate::open_sea(layout.as_bytes(), 8));
+    assert!(sea_dungeon(&door).is_empty());
+    assert!(!sea_raise_islands(b"not kept"));
+    assert!(sea_raise_islands(kept.as_bytes()));
+    assert_eq!(sea_dungeon(&door), word, "the same island behind the same door");
+    assert_eq!(sea_islands_kept(), kept);
 }

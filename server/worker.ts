@@ -40,6 +40,7 @@ import {
   runAsk,
   runFileOf,
   seaRoom,
+  seaRoomName,
   roomFull,
   socketsMost,
   TEST_GROUND,
@@ -50,6 +51,7 @@ import { behindDoor, type HeldIsland, openIsland } from './seaIsland.ts';
 import { TestRun, testStory } from './testRuns.ts';
 import { present } from './presence.ts';
 import { SEA_REQUEST } from './seaPorts.ts';
+import { SeaKept } from './seaKept.ts';
 import { Aboard, boardingOn } from './aboard.ts';
 import { type RoomDoor, startRoomDoor } from './roomDoor.ts';
 
@@ -105,6 +107,11 @@ export class RoomHost extends DurableObject<Env> {
     (answer) => this.guarded(() => this.room.parked(answer), false),
     (player) => this.guarded(() => this.room.named(player), ''),
   );
+  /** At sea, its islands, kept past a restart (`seaKept.ts`). */
+  private readonly seaKept = new SeaKept(this.ctx.storage, {
+    seaIslandsKept: () => this.guarded(() => this.room.seaIslandsKept(), ''),
+    raiseSeaIslands: (kept) => this.guarded(() => this.room.raiseSeaIslands(kept), false),
+  });
   /** At sea, its players travelling aboard a company member's ship (`aboard.ts`). */
   private aboard: Aboard | null = null;
   /** At a guild's outpost, what stands its plot and runs its players' errands with the accounts. */
@@ -114,29 +121,32 @@ export class RoomHost extends DurableObject<Env> {
 
   /** The sea's word on its island `id`, for that island's room: empty unless this is the open sea and it stands. */
   async islandWord(id: number): Promise<string> {
-    if (seaRoom(this.name) === null || !(await (this.opened ?? Promise.resolve(false)))) return '';
-    return this.guarded(() => this.room.seaIsland(id), '');
+    return (await this.seaOpen()) ? this.guarded(() => this.room.seaIsland(id), '') : '';
   }
 
   /** The sea's word on the island whose door leads into the dungeon `room` (its name at Normal), for that dungeon's
    *  room: empty unless this is the open sea and an island it holds has that door. */
   async dungeonWord(room: string): Promise<string> {
-    if (seaRoom(this.name) === null || !(await (this.opened ?? Promise.resolve(false)))) return '';
-    return this.guarded(() => this.room.seaDungeon(room), '');
+    return (await this.seaOpen()) ? this.guarded(() => this.room.seaDungeon(room), '') : '';
   }
 
   /** The number of the sea's landing of `account` on its island `id` of `seed`, for that island's room (its ship at
    *  rest at the island's anchorage when last at sea), or 0 if it is not landed there. */
   async landed(id: number, seed: string, account: string): Promise<number> {
-    if (seaRoom(this.name) === null || !(await (this.opened ?? Promise.resolve(false)))) return 0;
-    return this.guarded(() => this.room.seaLanded(id, seed, account), 0);
+    return (await this.seaOpen()) ? this.guarded(() => this.room.seaLanded(id, seed, account), 0) : 0;
   }
 
   /** A place's room names its players ashore (`ashore.ts`): the answer is the ships parked at its island and the
    *  traffic ships taken off their routes, as JSON. */
   async ashoreWord(word: string): Promise<string> {
-    if (seaRoom(this.name) === null || !(await (this.opened ?? Promise.resolve(false)))) return '';
-    return this.guarded(() => this.room.seaAshore(word), '');
+    return (await this.seaOpen()) ? this.guarded(() => this.room.seaAshore(word), '') : '';
+  }
+
+  /** Whether this object is the open sea. Asked by a room's word while fresh (a deploy, a restart or its eviction let
+   *  the sea go, and nobody has sailed it since), it opens as the sea, raising the islands it kept (`seaKept.ts`). */
+  private async seaOpen(): Promise<boolean> {
+    if (this.opened === null && (this.name === '' || seaRoom(this.name) !== null)) void this.openOnce(seaRoomName(0));
+    return seaRoom(this.name) !== null && (await (this.opened ?? Promise.resolve(false)));
   }
 
   /** The rooms' word (`breach.ts`): a Breach's zone opened for it where not yet; a hollow wall's asked only open. */
@@ -298,7 +308,8 @@ export class RoomHost extends DurableObject<Env> {
         this.room.openSea(SEA_REQUEST, crypto.getRandomValues(new Uint32Array(1))[0] ?? 0, Date.now() / 1000) &&
         this.room.reseed(seeds) &&
         this.room.difficulty(seas) &&
-        this.room.keepCharacters()
+        this.room.keepCharacters() &&
+        (await this.seaKept.raise())
       );
     if (name.startsWith('fleet-')) return this.room.openFleet(Date.now() / 1000);
     if (forest) this.why = openForestRoom(this.room, name, Math.floor(Date.now() / MINUTE_MS));
@@ -467,6 +478,7 @@ export class RoomHost extends DurableObject<Env> {
     if (others.length === 0 && this.ticking) {
       clearInterval(this.ticking);
       this.ticking = null;
+      this.seaKept.keep();
     }
     if (others.length === 0 && privateRun(this.name) && !this.closing)
       this.closing = setTimeout(() => {
@@ -552,6 +564,7 @@ export class RoomHost extends DurableObject<Env> {
         void this.keeper?.due(now);
         this.guarded(() => this.room.minute(Math.floor(now / MINUTE_MS)), false);
         this.guarded(() => this.breach?.tick(now), undefined);
+        this.seaKept.keep();
       }
     }, tickMs);
   }

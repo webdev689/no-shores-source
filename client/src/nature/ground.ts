@@ -36,25 +36,31 @@ export const smooth = (low: number, high: number, value: number) => {
   return share * share * (3 - 2 * share);
 };
 
-/** A height and its slope held softly at the shore's floor or more, as the land crate and the GPU hold them. */
-function aboveFloor(height: number, east: number, south: number): [number, number, number] {
-  const share = Math.min(1, Math.max(0, 0.5 + (0.5 * (height - SHORE_FLOOR_M)) / SHORE_FLOOR_M));
-  const held = SHORE_FLOOR_M + (height - SHORE_FLOOR_M) * share + SHORE_FLOOR_M * share * (1 - share);
-  return [held, east * share, south * share];
+/** How much of a height, and its slope, is kept as it is held softly at the shore's floor or more, as the land crate
+ *  and the GPU hold them; and the height so held. */
+const floorShare = (height: number) => Math.min(1, Math.max(0, 0.5 + (0.5 * (height - SHORE_FLOOR_M)) / SHORE_FLOOR_M));
+const heldAbove = (height: number, share: number) =>
+  SHORE_FLOOR_M + (height - SHORE_FLOOR_M) * share + SHORE_FLOOR_M * share * (1 - share);
+
+/** The splines' weights and slopes across and down a point's cell, and the land's, the seabed's and the coast's sums
+ *  (each its value, then its slope east and south): kept between calls, as the scatter reads the land thousands of
+ *  times a tile and leaves none of it for the garbage. */
+const [WEIGHTS_X, WEIGHTS_Y, SLOPES_X, SLOPES_Y] = [0, 1, 2, 3].map(() => new Float64Array(4));
+const SUMS = new Float64Array(9);
+
+function splineInto(weights: Float64Array, slopes: Float64Array, t: number): void {
+  weights[0] = -0.5 * t ** 3 + t * t - 0.5 * t;
+  weights[1] = 1.5 * t ** 3 - 2.5 * t * t + 1;
+  weights[2] = -1.5 * t ** 3 + 2 * t * t + 0.5 * t;
+  weights[3] = 0.5 * t ** 3 - 0.5 * t * t;
+  slopes[0] = -1.5 * t * t + 2 * t - 0.5;
+  slopes[1] = 4.5 * t * t - 5 * t;
+  slopes[2] = -4.5 * t * t + 4 * t + 0.5;
+  slopes[3] = 1.5 * t * t - t;
 }
 
-const SPLINE = (t: number) => [
-  -0.5 * t ** 3 + t * t - 0.5 * t,
-  1.5 * t ** 3 - 2.5 * t * t + 1,
-  -1.5 * t ** 3 + 2 * t * t + 0.5 * t,
-  0.5 * t ** 3 - 0.5 * t * t,
-];
-const SPLINE_SLOPE = (t: number) => [
-  -1.5 * t * t + 2 * t - 0.5,
-  4.5 * t * t - 5 * t,
-  -4.5 * t * t + 4 * t + 0.5,
-  1.5 * t * t - t,
-];
+/** `wideGroundInto`'s answer: height, slope east and south, metres from the coast. */
+const WIDE = new Float64Array(4);
 
 /**
  * The 1 km land at a world point as the GPU draws it (waterCommon.ts wide_ground): the land and the seabed splined
@@ -62,41 +68,54 @@ const SPLINE_SLOPE = (t: number) => [
  * the coast.
  */
 export function wideGround(view: LandView, x: number, y: number): [number, number, number, number] {
-  const [atX, atY] = [(x - view.leftM) / view.cellM - 0.5, (y - view.topM) / view.cellM - 0.5];
-  const [column, row] = [Math.floor(atX), Math.floor(atY)];
-  const [across, down] = [atX - column, atY - row];
-  const [weightsX, weightsY, slopesX, slopesY] = [
-    SPLINE(across),
-    SPLINE(down),
-    SPLINE_SLOPE(across),
-    SPLINE_SLOPE(down),
-  ];
-  const [land, sea, coast] = [
-    [0, 0, 0],
-    [0, 0, 0],
-    [0, 0, 0],
-  ];
+  wideGroundInto(view, x, y);
+  return [WIDE[0]!, WIDE[1]!, WIDE[2]!, WIDE[3]!];
+}
+
+/** `wideGround` into `WIDE`, no list made: the scatter asks it of every plant's place. */
+function wideGroundInto(view: LandView, x: number, y: number): void {
+  const atX = (x - view.leftM) / view.cellM - 0.5;
+  const atY = (y - view.topM) / view.cellM - 0.5;
+  const column = Math.floor(atX);
+  const row = Math.floor(atY);
+  splineInto(WEIGHTS_X!, SLOPES_X!, atX - column);
+  splineInto(WEIGHTS_Y!, SLOPES_Y!, atY - row);
+  const weightsX = WEIGHTS_X!;
+  const weightsY = WEIGHTS_Y!;
+  const slopesX = SLOPES_X!;
+  const slopesY = SLOPES_Y!;
+  SUMS.fill(0);
   for (let step = 0; step < 4; step++) {
     const cellRow = Math.min(view.height - 1, Math.max(0, row + step - 1));
     for (let side = 0; side < 4; side++) {
       const cell = cellRow * view.width + Math.min(view.width - 1, Math.max(0, column + side - 1));
-      const [height, distance, carried] = [view.heights[cell] ?? 0, view.coast[cell] ?? 0, view.across[cell] ?? 0];
-      const weight = [
-        (weightsX[side] ?? 0) * (weightsY[step] ?? 0),
-        (slopesX[side] ?? 0) * (weightsY[step] ?? 0),
-        (weightsX[side] ?? 0) * (slopesY[step] ?? 0),
-      ];
+      const height = view.heights[cell] ?? 0;
+      const distance = view.coast[cell] ?? 0;
+      const carried = view.across[cell] ?? 0;
+      const onLand = height > 0 ? height : carried;
+      const onSea = height > 0 ? carried : height;
       for (let part = 0; part < 3; part++) {
-        land[part] = (land[part] ?? 0) + (height > 0 ? height : carried) * (weight[part] ?? 0);
-        sea[part] = (sea[part] ?? 0) + (height > 0 ? carried : height) * (weight[part] ?? 0);
-        coast[part] = (coast[part] ?? 0) + distance * (weight[part] ?? 0);
+        const weight =
+          part === 0
+            ? weightsX[side]! * weightsY[step]!
+            : part === 1
+              ? slopesX[side]! * weightsY[step]!
+              : weightsX[side]! * slopesY[step]!;
+        SUMS[part] = SUMS[part]! + onLand * weight;
+        SUMS[3 + part] = SUMS[3 + part]! + onSea * weight;
+        SUMS[6 + part] = SUMS[6 + part]! + distance * weight;
       }
     }
   }
-  const [landHeight, landEast, landSouth] = aboveFloor(land[0] ?? 0, land[1] ?? 0, land[2] ?? 0);
-  const seaHeld = aboveFloor(-(sea[0] ?? 0), -(sea[1] ?? 0), -(sea[2] ?? 0)).map((value) => -value);
-  const [seaHeight = 0, seaEast = 0, seaSouth = 0] = seaHeld;
-  const distance = coast[0] ?? 0;
+  const landShare = floorShare(SUMS[0]!);
+  const landHeight = heldAbove(SUMS[0]!, landShare);
+  const landEast = SUMS[1]! * landShare;
+  const landSouth = SUMS[2]! * landShare;
+  const seaShare = floorShare(-SUMS[3]!);
+  const seaHeight = -heldAbove(-SUMS[3]!, seaShare);
+  const seaEast = -(-SUMS[4]! * seaShare);
+  const seaSouth = -(-SUMS[5]! * seaShare);
+  const distance = SUMS[6]!;
   const nearAt = Math.min(1, Math.abs(distance) / COAST_BLEND_M);
   const near = nearAt * nearAt * (3 - 2 * nearAt);
   const nearSlope = ((6 * nearAt * (1 - nearAt)) / COAST_BLEND_M) * Math.sign(distance);
@@ -105,9 +124,12 @@ export function wideGround(view: LandView, x: number, y: number): [number, numbe
   const sideSlope = (6 * sideAt * (1 - sideAt)) / COAST_BLEND_M;
   const height = 0.5 * (landHeight * (near + side) + seaHeight * (near - side));
   const along = 0.5 * (landHeight * (nearSlope + sideSlope) + seaHeight * (nearSlope - sideSlope));
-  const east = 0.5 * (landEast * (near + side) + seaEast * (near - side)) + along * (coast[1] ?? 0);
-  const south = 0.5 * (landSouth * (near + side) + seaSouth * (near - side)) + along * (coast[2] ?? 0);
-  return [height, east / view.cellM, south / view.cellM, distance];
+  const east = 0.5 * (landEast * (near + side) + seaEast * (near - side)) + along * SUMS[7]!;
+  const south = 0.5 * (landSouth * (near + side) + seaSouth * (near - side)) + along * SUMS[8]!;
+  WIDE[0] = height;
+  WIDE[1] = east / view.cellM;
+  WIDE[2] = south / view.cellM;
+  WIDE[3] = distance;
 }
 
 /** A river's course as the land cuts it: corners cut twice (ground.rs chaikin), each segment's half width. */
@@ -137,7 +159,8 @@ export function chaikin(points: readonly (readonly number[])[]): number[][] {
 
 /** The view's rivers, bucketed, and its lakes' still water (shore.ts stillLevels): made once a view. */
 interface Waters {
-  readonly buckets: Map<string, RiverSegment[]>;
+  /** By row, then column: numbers, so asking makes no key. */
+  readonly buckets: Map<number, Map<number, RiverSegment[]>>;
   readonly levels: Float32Array;
 }
 
@@ -146,7 +169,7 @@ const waters = new WeakMap<LandView, Waters>();
 function watersOf(view: LandView): Waters {
   const known = waters.get(view);
   if (known) return known;
-  const buckets = new Map<string, RiverSegment[]>();
+  const buckets = new Map<number, Map<number, RiverSegment[]>>();
   for (const river of view.rivers) {
     const course = chaikin(chaikin(river.points.map(([x, y], index) => [x, y, river.flow[index] ?? 0])));
     for (let index = 1; index < course.length; index++) {
@@ -168,10 +191,11 @@ function watersOf(view: LandView): Waters {
       ];
       for (let row = Math.floor(north / BUCKET_M); row <= Math.floor(south / BUCKET_M); row++) {
         for (let column = Math.floor(west / BUCKET_M); column <= Math.floor(east / BUCKET_M); column++) {
-          const key = `${column},${row}`;
-          const list = buckets.get(key) ?? [];
+          const inRow = buckets.get(row) ?? new Map<number, RiverSegment[]>();
+          buckets.set(row, inRow);
+          const list = inRow.get(column) ?? [];
           list.push(segment);
-          buckets.set(key, list);
+          inRow.set(column, list);
         }
       }
     }
@@ -185,10 +209,13 @@ function watersOf(view: LandView): Waters {
 /** How far a point lies outside the nearest river's channel, metres (negative inside); Infinity past its reach. */
 function riverEdge(view: LandView, x: number, y: number): number {
   let nearest = Infinity;
-  for (const { from, to, half } of watersOf(view).buckets.get(
-    `${Math.floor(x / BUCKET_M)},${Math.floor(y / BUCKET_M)}`,
-  ) ?? []) {
-    const [alongX, alongY] = [to[0] - from[0], to[1] - from[1]];
+  const segments = watersOf(view)
+    .buckets.get(Math.floor(y / BUCKET_M))
+    ?.get(Math.floor(x / BUCKET_M));
+  for (let index = 0; index < (segments?.length ?? 0); index++) {
+    const { from, to, half } = segments![index]!;
+    const alongX = to[0] - from[0];
+    const alongY = to[1] - from[1];
     const length = alongX * alongX + alongY * alongY;
     const share = length > 0 ? Math.min(1, Math.max(0, ((x - from[0]) * alongX + (y - from[1]) * alongY) / length)) : 0;
     nearest = Math.min(nearest, Math.hypot(x - from[0] - alongX * share, y - from[1] - alongY * share) - half);
@@ -239,6 +266,10 @@ export function patchArea(patch: GroundPatch): readonly [number, number, number,
 /** A shore's rise over run, for how far a point above a lake lies from its water: a gentle bank's. */
 const SHORE_RISE = 0.04;
 
+/** The close patch's exact ground at a place in its samples. */
+const exactAt = (patch: GroundPatch, atX: number, atY: number) =>
+  heldSplineAt(patch.heights, patch.width, patch.height, atX, atY);
+
 /**
  * The ground the scatter reads, from a landmass's 1 km land and, where it reaches, the exact close patch round the
  * camera (eased into the 1 km land over its outer 24 samples, as the GPU draws it). Inside the patch it knows the
@@ -246,21 +277,27 @@ const SHORE_RISE = 0.04;
  */
 export function landSampler(view: LandView, patch: GroundPatch | null): GroundSampler {
   return (x, y) => {
-    const [wideHeight, east, south, coastM] = wideGround(view, x, y);
-    let [height, slope, riseEast, riseSouth] = [wideHeight, Math.hypot(east, south), east, south];
+    wideGroundInto(view, x, y);
+    const east = WIDE[1]!;
+    const south = WIDE[2]!;
+    const coastM = WIDE[3]!;
+    let height = WIDE[0]!;
+    let slope = Math.hypot(east, south);
+    let riseEast = east;
+    let riseSouth = south;
     const lake = lakeAt(view, x, y);
     let share = 0;
     let mark: GroundMark = 0;
     let freshEdge: number | null = null;
     if (patch) {
-      const [gridX, gridY] = [(x - patch.left) / patch.step, (y - patch.top) / patch.step];
+      const gridX = (x - patch.left) / patch.step;
+      const gridY = (y - patch.top) / patch.step;
       const inside = Math.min(gridX, gridY, patch.width - 1 - gridX, patch.height - 1 - gridY);
       share = smooth(1, 24, inside);
       if (share > 0) {
-        const exact = (atX: number, atY: number) => heldSplineAt(patch.heights, patch.width, patch.height, atX, atY);
-        const exactEast = (exact(gridX + 0.5, gridY) - exact(gridX - 0.5, gridY)) / patch.step;
-        const exactSouth = (exact(gridX, gridY + 0.5) - exact(gridX, gridY - 0.5)) / patch.step;
-        height += (exact(gridX, gridY) - height) * share;
+        const exactEast = (exactAt(patch, gridX + 0.5, gridY) - exactAt(patch, gridX - 0.5, gridY)) / patch.step;
+        const exactSouth = (exactAt(patch, gridX, gridY + 0.5) - exactAt(patch, gridX, gridY - 0.5)) / patch.step;
+        height += (exactAt(patch, gridX, gridY) - height) * share;
         slope += (Math.hypot(exactEast, exactSouth) - slope) * share;
         riseEast += (exactEast - riseEast) * share;
         riseSouth += (exactSouth - riseSouth) * share;

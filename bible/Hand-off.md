@@ -23,8 +23,6 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #358 Mission 1 goes deeper, and mission 2 takes the player to Tollhaven
 - #367 Hand-off: #335 merged
 - #368 Every dungeon gains vast climbs and crossings, hand-built rooms, sights and collapses
-- #369 Underbough and Explore's forest: the first explore hub with its houses and the Breach's gate, life skills,
-  fishing and blocks without end
 - #373 Hand-off: #370 merged and deployed
 - #391 Smoother intro and city travel; menu tabs at once, gear at sea
 - #394 Kit: a cargo under a caller's flock of the build lock runs at once
@@ -716,6 +714,21 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   its room joined leaving the socket open; one throw every foot frame keeping the veil up; a site's first stand
   baking its navmesh a slice a tick; room memory with every site stood; a cavern over 4 m below the surface unchecked
   for followers' places; the page's bots failing about 10 of 12 heroic raids.
+- **Left by #391**, tested offline only (headless, no GPU submits, R2's meshes refused in the sandbox): a ride
+  across a city landmass, where the ground is now painted again in a worker, was not measured; nor were mesh uploads
+  or a real GPU. Play's longest frames left are garbage collection (up to about 190 ms): the hub allocates some
+  2.1 GB in 30 s (4.1 GB before #391), across fire particles, the menu's layout, the folk's cards, the ground
+  sampler's answers and `Math.hypot` (which allocates inside V8; a square root in its place would move results at
+  edges, so it was left). Loading the hub behind its veil still has a 1.27 s frame (the town's folk finding paths,
+  the blood atlas, nature's levels). At sea no frame was measured: the probe has no `?at=` for the sea. Nature's
+  scatter keeps its 6 ms in a Node bench (worst 8 to 10 ms, was 14 to 26); in the browser probe one frame still spent
+  26 ms making its list, unchecked whether behind the veil, where its budget is 30 ms (`nature/field.ts`).
+- **A sea dungeon answers "room not found"** (the owner's report): not reproduced live. Offline on the real map,
+  every island near a ship answered its door and its dungeon opened at Normal, Elite and Abyss, so the worker's 404
+  comes only when the sea no longer holds the island. The likely cause, unchecked: the sea's room lost its memory
+  (a deploy, a reset, an eviction) as it kept its islands in memory alone. #391 stores them and raises them as the
+  sea opens, and the island's words open the sea first ([[Server]], "The sea's islands"); tested offline (native,
+  WebAssembly and host tests), not in the Durable Object runtime nor live.
 - **Hitching in the prologue**: the shore's return to Saltmere rebuilds its city, unmeasured. A fleet room's lagging
   player has their held lay begun again by the room's standing orders while their page keeps counting.
 - **Hitching, after DFO's performance work** ([[DFO's Performance Work Comes Over, Measured First]]): a landmass

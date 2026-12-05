@@ -30,8 +30,10 @@ export const LOD_BAND = 0.12;
  *  as they are drawn, the same share stands. */
 export const THIN_FROM_M = 1000;
 export const THIN_TO_M = 3000;
-/** How many tiles a step of making the list weighs before the frame's slice is looked at again. */
+/** How many tiles a step of making the list weighs before the frame's slice is looked at again; and how many it only
+ *  lays at their places round the eye. */
 const PACK_STRIDE = 256;
+const PLACE_STRIDE = 4096;
 /** How many tiles kept as they are the scattering passes before it reads the clock again. */
 const CLOCK_EVERY = 64;
 /** While tiles still wait their turn, newly scattered ones are listed at most this often, milliseconds. */
@@ -258,6 +260,8 @@ export class NatureField {
   /** Scatters the tiles the eye has come near, nearest first, within the budget, and packs again if anything
    *  changed. Answers whether tiles are still waiting their turn. */
   update(eyeX: number, eyeY: number, ground: NatureGround): boolean {
+    // Letting go of the tiles left behind counts against the frame's budget too.
+    const started = performance.now();
     if (ground.biome !== this.biome) this.reset(ground.biome);
     const tile = [Math.floor(eyeX / TILE_M), Math.floor(eyeY / TILE_M)] as const;
     if (tile[0] !== this.eyeTile?.[0] || tile[1] !== this.eyeTile[1]) {
@@ -269,7 +273,6 @@ export class NatureField {
     }
     if (this.cursor.version !== ground.version) this.cursor = { at: 0, version: ground.version };
     let waiting = false;
-    const started = performance.now();
     const offsets = this.settled?.version === ground.version ? [] : this.offsets;
     const budget = behindVeil() ? VEILED_BUDGET_MS : this.budgetMs;
     // Only scattering takes time: past a tile kept as it is, the clock is read again only now and then.
@@ -393,7 +396,9 @@ export class NatureField {
     for (let number = 0; number < this.nextNumber; number++) {
       const kept = byNumber[number];
       if (!kept) continue;
-      const [across, down] = [numberX[number]! - tile[0], numberY[number]! - tile[1]];
+      // Plain numbers, no array a tile: this runs as the eye crosses a tile, too seldom to be compiled.
+      const across = numberX[number]! - tile[0];
+      const down = numberY[number]! - tile[1];
       const distance = Math.sqrt(across * across + down * down) * TILE_M;
       if (distance > Math.max(this.reach.tall, this.reach.low) + 3 * TILE_M) {
         this.letGo(kept, true);
@@ -442,13 +447,16 @@ export class NatureField {
     for (let number = 0; number < this.nextNumber; number++) {
       const kept = byNumber[number];
       if (!kept) continue;
-      const [across, down] = [numberX[number]! - tile[0], numberY[number]! - tile[1]];
+      const across = numberX[number]! - tile[0];
+      const down = numberY[number]! - tile[1];
       if (Math.abs(across) > steps || Math.abs(down) > steps) continue;
       const place = ringPlace[(down + steps) * ringSide + across + steps]!;
       if (place >= 0) byPlace[place] = kept;
+      if (number % PLACE_STRIDE === PLACE_STRIDE - 1) yield;
     }
     yield;
     for (let place = 0; place < ring.length; place++) {
+      if (place % PLACE_STRIDE === PLACE_STRIDE - 1) yield;
       const kept = byPlace[place];
       if (!kept) continue;
       byPlace[place] = undefined;
@@ -462,10 +470,10 @@ export class NatureField {
     let spread = this.reach.spread;
     for (let index = 0; index < tiles.length; index++) {
       const kept = tiles[index]!;
-      const [across, down] = ring[listedRing[index]!]!;
+      const offset = ring[listedRing[index]!]!;
       const none = kept.lowest > kept.highest;
-      bounds[index * 4] = across * TILE_M + TILE_M / 2;
-      bounds[index * 4 + 1] = down * TILE_M + TILE_M / 2;
+      bounds[index * 4] = offset[0] * TILE_M + TILE_M / 2;
+      bounds[index * 4 + 1] = offset[1] * TILE_M + TILE_M / 2;
       bounds[index * 4 + 2] = (none ? 0 : kept.lowest) - 1;
       bounds[index * 4 + 3] = (none ? 0 : kept.highest) + this.reach.top * kept.grown;
       spread = Math.max(spread, this.reach.spread * kept.grown);

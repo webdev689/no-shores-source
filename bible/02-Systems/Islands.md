@@ -83,7 +83,8 @@ The sea room holds its islands (`sea_islands.rs`):
   a ship within 2 km of one finds it. The [[Held Map]] marks the found ones while they stand, and with the sea's
   chart every one standing in the water the ship lies in.
 - **Held and faded.** A ship within 8 km holds an island; so does its room while players stand ashore, telling the
-  sea every 15 seconds. One held by nothing for ten minutes fades, and is forgotten by those who found it.
+  sea every 15 seconds. One held by nothing for ten minutes fades, and is forgotten by those who found it. The sea
+  keeps its islands, and the landings on them, past its room's restart ([[Server]], "The sea's islands").
 - **Land.** A standing island's coast, 34 m out past it (its shallows' 14 m and 20 m more), is land to the player told
   of it: a course that crosses an island in sight of the ship, or one they found, is refused, as the page bends its
   voyages round those alone; and the hostile ships' chart keeps them off every one. A ship a fight or a roll left within

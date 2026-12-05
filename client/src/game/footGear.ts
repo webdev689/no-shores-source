@@ -126,7 +126,11 @@ export function useAt(
       there([each.x, each.y]),
   );
   const off = (each: GearNode) => turnBetween(Math.atan2(each.x - x, -(each.y - y)), look ?? 0);
-  const node = look === null ? reach?.[0] : reach?.reduce((best, each) => (off(each) < off(best) ? each : best));
+  // From none, so a player with no node within reach (the list empty) is offered nothing rather than thrown at.
+  const node =
+    look === null
+      ? reach?.[0]
+      : reach?.reduce<GearNode | undefined>((best, each) => (!best || off(each) < off(best) ? each : best), undefined);
   const [act, skill] = ACTS[node?.skill ?? -1] ?? [];
   if (!node || !act) return null;
   const words = `${act} · ${skill} ${levelAt(gear?.standing?.skillXp[node.skill] ?? 0)}`;
