@@ -127,9 +127,9 @@ export class PathwayGate {
     readonly node: string;
   } | null = null;
   private last: { readonly node: string; readonly at: Point } | null = null;
-  /** The missions last seen waiting, by their ids, unless the player stood hunted at the mouths: a mission come waiting
-   *  since is asked of one standing there. */
-  private seen = '';
+  /** The missions last seen waiting, by their ids (none before the room's word on the gear), unless the player stood
+   *  hunted at the mouths: a mission come waiting since is asked of one standing there. */
+  private seen: string | null = null;
   /** Whether a menu stood over the question as it was last drawn: the Escape that shuts it is the menu's alone. */
   private wasCovered = false;
   private readonly game: GateGame;
@@ -162,8 +162,11 @@ export class PathwayGate {
       this.game.hunted(),
       atMouth(gate, feet),
     ];
-    const come = from !== null && there && ids !== this.seen;
-    if (!(hunted && there)) this.seen = ids;
+    // Before the room's word on the gear nothing is known waiting; what it first says waiting has not come.
+    const known = (foot.gear?.gear ?? null) !== null;
+    const come = from !== null && known && this.seen !== null && there && ids !== this.seen;
+    if (!known) this.seen = null;
+    else if (from === null || this.seen === null || !(hunted && there)) this.seen = ids;
     if (!from || hunted || missions.length === 0 || !(walkedOut(gate, from, feet) || come)) return;
     this.asking = { missions, node: foot.node.id };
     this.game.rest(true);

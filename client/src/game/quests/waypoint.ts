@@ -242,11 +242,9 @@ function legOf(asked: Goal, standing: Standing, chart: Chart): Leg | null {
   // the room's own mark), the rest waiting until the player is out. A story mission's run is no zone of the chart: its
   // goals are there inside it.
   if (standing.on === 'land' && standing.inside) {
-    // Out of a house's mission's block, a goal not of a mission's run is done past its way out: pointed at it.
-    if (standing.wayOut && !missionOfGoal(goal)) {
-      const words = IN_FOREST.has(goal.kind) && zone !== null && zone !== 'sea' ? LEGS.forest(zone.name) : null;
-      return { at: standing.wayOut, note: words, here: true };
-    }
+    // Out of a house's mission's block, a goal done in the forest past the gate is pointed at its way out.
+    if (standing.wayOut && IN_FOREST.has(goal.kind) && zone !== null && zone !== 'sea')
+      return { at: standing.wayOut, note: LEGS.forest(zone.name), here: true };
     const there = zone === 'sea' || zone?.id === standing.node.id || missionOfGoal(goal)?.node === standing.node.id;
     return { at: there ? (foeOf(goal, standing) ?? standing.marked) : null, note: null, here: true };
   }

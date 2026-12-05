@@ -167,6 +167,26 @@ test('nothing is asked mid-fight with the guards, nor while foes hunt the player
     guards.walk([159, 14]);
     assert.equal(guards.gate.asking, null, 'ridden on, not asked again standing there');
   }
+  // The step changing while another foe still hunts the player there: asked once the hunt ends.
+  const hunting = gateOn(null);
+  const held: { story: QuestState } = { story: onTask('under-the-downs', 'the-guard-post') };
+  hunting.state.foot = { ...hunting.state.foot, gear: { gear: held as GearState } } as ReturnType<GateGame['foot']>;
+  hunting.walk([151, 12], [158, 14]);
+  hunting.state.hunted = true;
+  held.story = onTask('under-the-downs', 'the-first-post');
+  hunting.walk([158, 14]);
+  assert.equal(hunting.gate.asking, null, 'hunted: nothing asked');
+  hunting.state.hunted = false;
+  hunting.walk([158, 14]);
+  assert.deepEqual(asked(hunting.gate), ['mission-1'], 'the hunt over, asked there');
+  // Standing at the mouths as the room's first word on the gear comes, a mission already waiting: nothing comes.
+  const late = gateOn(null);
+  late.state.foot = { ...late.state.foot, gear: null } as ReturnType<GateGame['foot']>;
+  late.walk([151, 12], [158, 14]);
+  const story = onTask('under-the-downs', 'the-first-post');
+  late.state.foot = { ...late.state.foot, gear: { gear: { story } as GearState } } as ReturnType<GateGame['foot']>;
+  late.walk([158, 14]);
+  assert.equal(late.gate.asking, null, 'the gear heard late is no mission come waiting');
   const far = gateOn(null);
   const gear: { story: QuestState } = { story: onTask('under-the-downs', 'the-guard-post') };
   far.state.foot = { ...far.state.foot, gear: { gear: gear as GearState } } as ReturnType<GateGame['foot']>;
