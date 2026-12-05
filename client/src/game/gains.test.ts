@@ -347,9 +347,13 @@ test('a bounty taken and a quest acquired are gains, named and under their pictu
     faction,
     tale: '',
   });
-  const road = (offered: number) => ({ quest: 1, task: 0, counts: [0], done: [0], choices: [], at: null, offered });
-  const before = state({ day: 4, bounties: [bounty(0, false), bounty(1, true), bounty(6, false, 2)], quest: road(3) });
-  const after = state({ day: 4, bounties: [bounty(0, true), bounty(1, true), bounty(6, true, 2)], quest: road(0) });
+  const walking = (offered: number) => ({ quest: 1, task: 0, counts: [0], done: [0], choices: [], at: null, offered });
+  const before = state({
+    day: 4,
+    bounties: [bounty(0, false), bounty(1, true), bounty(6, false, 2)],
+    quest: walking(3),
+  });
+  const after = state({ day: 4, bounties: [bounty(0, true), bounty(1, true), bounty(6, true, 2)], quest: walking(0) });
   const gains = gainsOf(before, after);
   assert.deepEqual(
     gains.map((each) => [each.key, each.count, each.bare, each.bounty ?? each.banner]),
@@ -368,7 +372,7 @@ test('a bounty taken and a quest acquired are gains, named and under their pictu
   assert.deepEqual(newDay, [], "a new day's board is no bounty taken");
   const boardHeard = gainsOf(state({ day: 4 }), state({ day: 4, bounties: [bounty(0, true)] }));
   assert.deepEqual(boardHeard, [], 'nor the first word with a board');
-  const stillOffered = gainsOf(state({ quest: road(3) }), state({ quest: { ...road(3), task: 1 } }));
+  const stillOffered = gainsOf(state({ quest: walking(3) }), state({ quest: { ...walking(3), task: 1 } }));
   assert.deepEqual(stillOffered, [], 'a quest still waiting on its keeper is not acquired');
 });
 

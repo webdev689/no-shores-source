@@ -1,7 +1,7 @@
 ---
 type: decision
 date: 2026-11-19
-status: in force
+status: replaced
 ---
 # Saltmere's Detail Pass Goes Deep
 
@@ -36,3 +36,5 @@ It builds on [[Patrol Zones Stay as Built and Gain Linear Combat Areas]], whose 
 basins, canyons, outcrops and great works, not a zone's areas, paths and gates.
 Keeping a zone's areas, paths and gates as built is replaced by
 [[Zones Rise and Fall, Above and Below Ground]].
+
+Replaced by [[Every Patrol Zone Goes With All It Holds, and the Passages With It]]: every patrol zone goes.

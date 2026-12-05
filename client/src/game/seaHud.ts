@@ -41,7 +41,7 @@ export interface SeaHudState {
   readonly notices: readonly string[];
   /** Whether the mouse is free, for a click on the deck to take it. */
   readonly free: boolean;
-  /** The roads, the world their waypoint is found over, and whether the story and the welcome are past. */
+  /** The quests, the world their waypoint is found over, and whether the story and the welcome are past. */
   readonly quests: Quests;
   readonly chart: Chart;
   readonly past: boolean;
@@ -172,7 +172,7 @@ export function showSeaHud(hud: Hud, here: Sea, shown: SeaFrame, state: SeaHudSt
         }),
   );
   hud.notices([...state.notices, ...(fight && !deck ? fight.messages(state.clock) : [])]);
-  // The roads at sea: their waypoint on the compass, from the ship, at the isles and hostile ships in sight (from home
+  // The quests at sea: their waypoint on the compass, from the ship, at the isles and hostile ships in sight (from home
   // waters, where none sails, the nearest open sea) or the landing of the zone a goal is in, or the sea's own mark; in
   // the tracker, a fight's task while one runs, else the quest walked.
   const isles = (here.isles?.all() ?? []).map(({ seen }) => ({ kind: seen.kind, at: seen.at }));

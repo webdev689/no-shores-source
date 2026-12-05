@@ -109,14 +109,14 @@ test('opening the screen of a keeper a held quest’s step is said to tells the 
   assert.deepEqual(screenOf('mage', 30, soles).asked, [], 'not the Mage’s word');
 });
 
-test('a held quest’s word with a keeper is told while that keeper’s road quest still waits to be acquired', () => {
-  // The Stormcallers offer their road quest; the Storm-Split Stave found, Gullwing's first step is their word.
-  const road = QUESTS.findIndex((line) => line.offer?.keeper === 'stormcallers');
-  const line = QUESTS[road];
-  assert.ok(line?.offer, 'the Stormcallers offer a road quest');
+test('a held quest’s word with a keeper is told while that keeper’s own quest still waits to be acquired', () => {
+  // The Stormcallers offer their own quest; the Storm-Split Stave found, Gullwing's first step is their word.
+  const theirs = QUESTS.findIndex((line) => line.offer?.keeper === 'stormcallers');
+  const line = QUESTS[theirs];
+  assert.ok(line?.offer, 'the Stormcallers offer a quest of their own');
   const from = line.offer.at === undefined ? 0 : line.tasks.findIndex((task) => task.id === line.offer?.at);
   const waiting = {
-    quest: road + 1,
+    quest: theirs + 1,
     task: from,
     counts: [] as number[],
     done: [0, 0, 0, 0],
@@ -128,7 +128,7 @@ test('a held quest’s word with a keeper is told while that keeper’s road que
   const { asked, said } = screenOf('stormcallers', 30, stave, [1280, 720], waiting);
   assert.ok(
     said().some((words) => words.toUpperCase().includes(line.name.toUpperCase())),
-    'its road quest offered',
+    'their quest offered',
   );
   assert.deepEqual(asked, [{ kind: ASKS.speakWith, column: COUNTERS['stormcallers'] }], 'the stave brought');
   assert.deepEqual(screenOf('stormcallers', 30, [], [1280, 720], waiting).asked, [], 'no word asked of them');

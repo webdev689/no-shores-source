@@ -198,7 +198,7 @@ below).
   band's row with an empty match at the left, so the middle stays centred where both fit and moves left of it, never
   under it, where they do not, at the band's top, clear of a window's footer presses in the screen's bottom 77 px (the
   menu's Close); under 900 px it is left out, the line naming the key already. They come for a keeper's
-  gift, a road's reward (an Art, a Tenet, a core to choose, or its Aurem), a quest acquired, a step done (a
+  gift, a quest's reward (an Art, a Tenet, a core to choose, or its Aurem), a quest acquired, a step done (a
   lesson's steps tick in the tracker alone: [[A Lesson's Steps Tick in the Tracker Alone, Not at the Foot]]), a quest
   done, and a Legendary or Atheric piece or Vestige found (the rest, a Legendary dye, barding or ship's dress bought
   among them, stand in the Acquired feed); the armour's gift tells the Character key, the horse's the Mount key. One
@@ -381,7 +381,7 @@ below).
   console in the Oversea view, under way for Overlook's harbour at ×200, and at sea level; the landing's confirmation
   over it at anchor; and the island's tiles docked at Overlook, none lit, a patrol zone lit and an Elite Dungeon lit,
   each at the size its shot asks; `game/hordeShots.ts` draws a house's horde on the HUD, running (the tracker counting
-  its foes left of all, the ability bar whole and glowing under its infinity marks) and fallen (the road on its next
+  its foes left of all, the ability bar whole and glowing under its infinity marks) and fallen (the quest on its next
   task, its unearned Tenets locked). `game/itemShots.ts` opens the menu
   over sample gear carrying a Legendary sword with its whole grid, an Atheric bow and a Legendary helm, its stats asked
   of the room's rules, so a shot's events open a flyout, hover a card or a node, open a page or press Compare; and

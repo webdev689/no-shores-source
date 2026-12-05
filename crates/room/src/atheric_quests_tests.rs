@@ -436,7 +436,7 @@ fn deepwatch_is_taken_from_the_mage_its_pieces_found_brought_and_woken_in_the_ab
     assert_eq!(held(&character, "deepwatch"), Some((1, 0)), "the Drowned Log from Isolde Varne");
     let mut character = spoken(&character, CounterKind::Mage, 10);
     assert_eq!(held(&character, "deepwatch"), Some((2, 0)), "brought to the Mage");
-    // Every Art and its Tenets earned, as a house's road earns its own.
+    // Every Art and its Tenets earned, as a house's quest earns its own.
     character.arts.earned = None;
 
     let (mut ground, tester) = crate::arts::arts_tests::room_with_player();

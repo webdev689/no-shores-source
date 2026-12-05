@@ -4,9 +4,9 @@
 
 use crate::activities::Weekly;
 use crate::bounties::bounty_pay;
-use crate::chests::{CHEST_AUREM, CHEST_XP, FIRST_HEROIC_ESSENCE};
 use crate::clears::ABYSS_SHAPES;
 use crate::factions::factions;
+use crate::forest_rewards::WAVES_ESSENCE;
 use crate::grid::{BREACH_LAST_ESSENCE, Cost};
 use crate::item::{Item, NAMED_LEVEL};
 use crate::kinds::Kind;
@@ -103,7 +103,7 @@ fn a_player_reaches_level_twenty_some_six_faction_ranks_in() {
 fn a_weeks_essence_finishes_about_one_legendary_piece_and_a_weeks_shapes_a_legendary() {
     let weekly = Weekly::Elite.essence() + Weekly::Abyss.essence();
     let playlists = Playlist::Elite.week_essence() + Playlist::Abyss.week_essence();
-    let week = weekly + playlists + 7 * FIRST_HEROIC_ESSENCE;
+    let week = weekly + playlists + 7 * WAVES_ESSENCE;
     let piece = finishing(&item(Kind::Arms, Rarity::Legendary)).0.essence;
     assert!(piece <= week && week < 2 * piece, "{week} a week of each stock against {piece} a piece");
     // Xûr's 13 Strange Coins an exotic's armour, 23 its weapon: one in about a week and a half, the other in two
@@ -119,12 +119,11 @@ fn a_weeks_essence_finishes_about_one_legendary_piece_and_a_weeks_shapes_a_legen
 }
 
 #[test]
-fn a_bigger_task_pays_more_and_every_clear_and_chest_keeps_its_order() {
+fn a_bigger_task_pays_more_and_every_clear_keeps_its_order() {
     let [one, two, three] = [1, 2, 3].map(|tier| bounty_pay(20, tier));
     assert!(one.0 < two.0 && two.0 < three.0 && one.1 < two.1 && two.1 < three.1);
     let [mission, dungeon, boss] = [Clear::Mission, Clear::Dungeon, Clear::WorldBoss].map(Clear::worth);
     assert!(mission.0 < dungeon.0 && dungeon.0 < boss.0 && mission.1 < dungeon.1 && dungeon.1 < boss.1);
-    assert!(CHEST_XP.windows(2).all(|pair| pair[0] < pair[1]) && CHEST_AUREM.windows(2).all(|pair| pair[0] < pair[1]));
     // A sinking pays as twenty-one kills, so an hour at sea pays as a patrol zone's does (`band`).
     assert_eq!(SINKING_KILLS, 21);
 }

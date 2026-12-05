@@ -1,6 +1,6 @@
 //! Which navmesh the room's foes find their way on, its routes and its firing spots (`foes.rs`). A node's room has its
 //! own mesh by its first spawn and one more round each place a quest's step stands foes at that its own square does
-//! not hold: a road's group, a defence's waves, a puzzle's or an ambush's (`quests.rs`); each
+//! not hold: a quest's group, a defence's waves, a puzzle's or an ambush's (`quests.rs`); each
 //! foe thinks on the mesh that holds its post, or else the one whose square holds where it stands, and on the node's
 //! own otherwise.
 
@@ -14,7 +14,7 @@ use std::collections::BTreeMap;
 
 impl Room {
     /// Which of the room's meshes holds a point: 0 the node's own, whose square comes first; else 1 and on, the
-    /// squares of the roads' places in turn; the node's own where none does.
+    /// squares of the quests' places in turn; the node's own where none does.
     pub(crate) fn mesh_index(&self, [x, y]: [f64; 2]) -> usize {
         let holds = |bounds: &navmesh::Bounds| {
             (bounds.min_x..=bounds.max_x).contains(&x) && (bounds.min_y..=bounds.max_y).contains(&y)

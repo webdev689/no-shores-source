@@ -1,4 +1,4 @@
-//! The story walked beside the house's road, from the pledge: both lanes told of what the player does, a story quest
+//! The story walked beside the house's quest, from the pledge: both lanes told of what the player does, a story quest
 //! paying one mission's clear at its end and its piece once, a save already pledged given the story's first task, and
 //! what a story quest may not hold, each on a story quest of the test's own (`quests_with`).
 
@@ -36,44 +36,44 @@ fn defs() -> (&'static QuestsDef, usize) {
 const FELLED: Event<'static> =
     Event::Kill(Kill { node: None, at: [0.0, 0.0], places: &[], foe: "Collector", rank: 1, island: None, art: None });
 
-/// A character pledged to the first house with every road done, so only the story counts.
-fn pledged_past_the_roads(defs: &QuestsDef) -> Character {
+/// A character pledged to the first house with every quest done, so only the story counts.
+fn pledged_past_the_house_quests(defs: &QuestsDef) -> Character {
     let mut character = Character::starting();
     character.allegiance.pledge = 1;
     character.quests = std::mem::take(&mut character.quests).kept_in(defs);
-    for (id, road) in &mut character.quests.roads {
-        road.done = id != "fixture-story";
+    for (id, place) in &mut character.quests.places {
+        place.done = id != "fixture-story";
     }
     character
 }
 
 #[test]
-fn the_story_is_walked_beside_the_road_from_the_pledge_and_both_lanes_count_what_is_done() {
+fn the_story_is_walked_beside_the_house_quest_from_the_pledge_and_both_lanes_count_what_is_done() {
     let (defs, story) = defs();
     assert_eq!(defs.problems(), Vec::<String>::new(), "the story reads whole");
     let mut character = Character::starting();
     character.quests = std::mem::take(&mut character.quests).kept_in(defs);
     assert_eq!(character.walked_in(defs, Lane::Story), None, "no story before the pledge");
-    assert_eq!(character.walked_in(defs, Lane::Road), character.quest_walked(), "the opening, never the story");
+    assert_eq!(character.walked_in(defs, Lane::House), character.quest_walked(), "the opening, never the story");
     let opening = defs.quests[0].id.clone();
-    character.quests.roads.get_mut(&opening).expect("the opening").done = true;
-    assert_eq!(character.walked_in(defs, Lane::Road), None, "the opening done unpledged: the story is no road");
-    character.quests.roads.get_mut(&opening).expect("the opening").done = false;
+    character.quests.places.get_mut(&opening).expect("the opening").done = true;
+    assert_eq!(character.walked_in(defs, Lane::House), None, "the opening done unpledged: the story is no quest");
+    character.quests.places.get_mut(&opening).expect("the opening").done = false;
     character.allegiance.pledge = 1;
-    let road = character.walked_in(defs, Lane::Road);
-    assert!(road.is_some_and(|road| road != story), "the house's road walked still");
+    let place = character.walked_in(defs, Lane::House);
+    assert!(place.is_some_and(|place| place != story), "the house's quest walked still");
     assert_eq!(character.now_in(defs, Lane::Story), Some((story, 0)), "and the story beside it, at its first");
     assert!(character.speak_in(defs, STRANGER, SOCIAL).is_ok(), "the story's word is asked");
     assert_eq!(character.now_in(defs, Lane::Story), Some((story, 1)));
     assert!(character.tell_in(defs, &FELLED), "a fall counts");
     assert_eq!(character.counts_in(defs, Lane::Story), [1]);
-    assert_eq!(character.walked_in(defs, Lane::Road), road, "the road keeps its own place");
+    assert_eq!(character.walked_in(defs, Lane::House), place, "the quest keeps its own place");
 }
 
 #[test]
 fn a_story_quest_pays_one_clear_at_its_end_and_its_piece_once() {
     let (defs, story) = defs();
-    let mut character = pledged_past_the_roads(defs);
+    let mut character = pledged_past_the_house_quests(defs);
     let swords = |character: &Character| {
         character.items.values().filter(|(item, _)| item.kind == Kind::Sword && item.rarity == Rarity::Rare).count()
     };
@@ -88,7 +88,7 @@ fn a_story_quest_pays_one_clear_at_its_end_and_its_piece_once() {
     assert!(character.materials.aurem >= aurem + 5, "its Aurem, beside the clear's");
     assert_eq!(swords(&character), 1, "its piece");
     assert!(character.quests.gifts.contains(&"fixture-story/fight".to_owned()), "kept given");
-    assert!(character.quests.roads["fixture-story"].done);
+    assert!(character.quests.places["fixture-story"].done);
     assert_eq!(character.walked_in(defs, Lane::Story), None, "the story done");
     assert!(!character.tell_in(defs, &FELLED), "nothing more counts");
     character.give_quest_piece("fixture-story/fight".to_owned(), defs.quests[story].tasks[1].reward.piece.unwrap());
@@ -113,13 +113,13 @@ fn a_player_pledged_before_the_story_reads_at_its_first_task_and_keeps_its_place
 }
 
 #[test]
-fn a_word_neither_lane_asks_is_refused_and_a_story_goal_is_never_the_roads() {
+fn a_word_neither_lane_asks_is_refused_and_a_story_goal_is_never_the_house_quests() {
     let (defs, _) = defs();
-    let mut character = pledged_past_the_roads(defs);
+    let mut character = pledged_past_the_house_quests(defs);
     character.speak_in(defs, STRANGER, SOCIAL).expect("heard");
     assert_eq!(character.speak_in(defs, STRANGER, SOCIAL), Err(Refusal::NothingToSay));
     assert!(LANES.iter().all(|lane| character.unmet_in(defs, *lane).all(|(_, goal)| goal.text != "Fixture talk")));
-    assert_eq!(character.quest_walked_in(defs), None, "the roads done, the story is no road");
+    assert_eq!(character.quest_walked_in(defs), None, "the quests done, the story is no quest");
 }
 
 #[test]
@@ -161,14 +161,14 @@ fn a_piece_worn_before_a_story_task_asks_it_counts_as_the_task_begins() {
     quest["tasks"][1] = serde_json::json!({ "id": "dress", "task": "Fixture dress",
         "goals": [{ "kind": "wear", "text": "Fixture torso", "slot": "torso" }] });
     let defs = quests_with(&[quest.to_string()]);
-    let mut character = pledged_past_the_roads(defs);
+    let mut character = pledged_past_the_house_quests(defs);
     let torso = crate::item::Item::new(0, Kind::Torso, Rarity::Magic, 1, crate::kinds::Slot::Torso);
     let id = character.take_id();
     character
         .items
         .insert(id, (crate::item::Item { id, ..torso }, crate::character::At::Worn(crate::kinds::Slot::Torso)));
     character.speak_in(defs, STRANGER, SOCIAL).expect("heard");
-    assert!(character.quests.roads["fixture-story"].done, "the torso worn met the next task as it began");
+    assert!(character.quests.places["fixture-story"].done, "the torso worn met the next task as it began");
 }
 
 #[test]
@@ -179,14 +179,14 @@ fn a_mission_fight_cleared_in_its_run_meets_its_clear_goal_and_no_other_place_do
     quest["tasks"][1]["goals"][0] = clear.clone();
     let defs = quests_with(&[quest.to_string()]);
     assert_eq!(defs.problems(), Vec::<String>::new(), "a clear of a mission's own place reads");
-    let mut character = pledged_past_the_roads(defs);
+    let mut character = pledged_past_the_house_quests(defs);
     character.speak_in(defs, STRANGER, SOCIAL).expect("heard");
     let elsewhere = Event::Cleared { node: "underbough--mission-1", place: "The second post" };
     assert!(!character.tell_in(defs, &elsewhere), "another fight's clear counts for nothing");
     assert!(!character.tell_in(defs, &Event::Reach { node: "underbough--mission-1", place: "The first post" }));
     let cleared = Event::Cleared { node: "underbough--mission-1", place: "The first post" };
     assert!(character.tell_in(defs, &cleared), "its own fight's clear meets it");
-    assert!(character.quests.roads["fixture-story"].done);
+    assert!(character.quests.places["fixture-story"].done);
     let wrongs = [("node", "underbough--mission-9".into()), ("place", "The fifth post".into()), ("count", 2.into())];
     for (field, wrong) in wrongs {
         let mut quest = story();
@@ -228,7 +228,7 @@ fn the_files_story_is_walked_from_the_strangers_word_down_the_caves_to_her_order
     assert_eq!(character.now_in(defs, Lane::Story), Some((story, 8)), "his orders to take home");
     let (aurem, xp) = (character.materials.aurem, character.xp);
     character.speak_in(defs, STRANGER, SOCIAL).expect("her orders read");
-    assert!(character.quests.roads["under-the-downs"].done, "the story's first mission done");
+    assert!(character.quests.places["under-the-downs"].done, "the story's first mission done");
     assert!(character.xp > xp && character.materials.aurem >= aurem + 90, "its clear and its Aurem");
     let torso = |item: &crate::item::Item| item.kind == Kind::Torso && item.rarity == Rarity::Rare;
     assert_eq!(character.items.values().filter(|(item, _)| torso(item)).count(), 1, "its Rare torso");

@@ -1410,7 +1410,7 @@ as standing none (`readDungeon`).
   fights cleared, hears it as they first come onto the floor; a story past his fight hears nothing. Each time the room
   stands foes he calls (`BRINGER.called`) his `calls` scene is barked (`haskCalls`), once a bout and never within 6 s of
   the last, said at once or, while another scene is said, not at all, so it is never heard late. As he falls his task's
-  end scene (`haskFalls`) and the orders' notice are the roads' ([[Quests]]); the hum goes quiet ([[Ambience]]).
+  end scene (`haskFalls`) and the orders' notice are the quests' ([[Quests]]); the hum goes quiet ([[Ambience]]).
 - **The posts' moments in a run** (`postMoments.ts`, asked with the boss's): as a player first stands on a post's
   storey in its block while their story is at its `clear`, and none of the foes there is in the fight, the page says
   its `heard` scene, after any scene waiting; a post already fighting as they come (a latecomer, a player ahead) is

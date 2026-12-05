@@ -39,14 +39,14 @@ fn story_defs() -> &'static QuestsDef {
     quests_with(&[quest.to_string()])
 }
 
-/// A character pledged with every road done, so the test's story alone is walked.
+/// A character pledged with every quest done, so the test's story alone is walked.
 fn on_the_story(defs: &QuestsDef) -> Character {
     let mut character = Character::starting();
     character.story.prologue = true;
     character.allegiance.pledge = 1;
     character.quests = std::mem::take(&mut character.quests).kept_in(defs);
-    for (id, road) in &mut character.quests.roads {
-        road.done = id != "fixture-mission";
+    for (id, place) in &mut character.quests.places {
+        place.done = id != "fixture-mission";
     }
     character
 }
@@ -258,8 +258,8 @@ fn one_who_comes_into_the_run_still_on_the_way_down_or_its_guards_is_past_them_a
     let story = defs.quests.len() - 1;
     let at = |defs: &QuestsDef, task: usize, counts: Vec<u16>| {
         let mut character = on_the_story(defs);
-        let road = character.quests.roads.get_mut("fixture-mission").expect("the story walked");
-        (road.task, road.counts) = (["word", "down", "guards"][task].to_owned(), counts);
+        let place = character.quests.places.get_mut("fixture-mission").expect("the story walked");
+        (place.task, place.counts) = (["word", "down", "guards"][task].to_owned(), counts);
         character
     };
     let mut room = run();
@@ -442,11 +442,11 @@ fn the_files_story_walks_down_the_run_to_hasks_fall_which_pours_no_cache_and_lea
     character.story.prologue = true;
     character.allegiance.pledge = 1;
     character.quests = std::mem::take(&mut character.quests).kept_in(defs);
-    for (id, road) in &mut character.quests.roads {
-        road.done = id != "under-the-downs";
+    for (id, place) in &mut character.quests.places {
+        place.done = id != "under-the-downs";
     }
-    let road = character.quests.roads.get_mut("under-the-downs").expect("the story kept");
-    (road.task, road.counts) = ("the-first-post".to_owned(), vec![0]);
+    let place = character.quests.places.get_mut("under-the-downs").expect("the story kept");
+    (place.task, place.counts) = ("the-first-post".to_owned(), vec![0]);
     let mut room = run();
     let player = joined(&mut room, &character, [0.0, 0.0]);
     let task = |room: &Room| room.player(player).expect("in").character.now_in(defs, Lane::Story);

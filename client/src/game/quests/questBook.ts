@@ -71,8 +71,8 @@ export interface Offer {
   readonly story: string;
 }
 
-/** A quest: its name, its house (0 the opening), whether it is the story's, walked beside the road from the pledge,
- *  the scene said as it begins, its tasks in order, and the keeper who offers it, if one does. */
+/** A quest: its name, its house (0 the opening), whether it is the story's, walked beside a house's quest from
+ *  the pledge, the scene said as it begins, its tasks in order, and the keeper who offers it, if one does. */
 export interface QuestLine {
   readonly id: string;
   readonly name: string;
@@ -129,7 +129,7 @@ function waiting(quest: QuestLine, keeper: string): Task {
 /** The quest walked and its task now, with that task's goals' counts; while it waits to be acquired, a word with its
  *  keeper in its task's place (`waiting`), so the tracker, the marks and the keeper's pulse lead there. None for no
  *  quest or one the file (`quests`) lacks, and none from a word not on the player's own character (a room's starting
- *  character, before theirs is given). The road's word or the story's alike. */
+ *  character, before theirs is given). The house's quest's word or the story's alike. */
 export function walked(
   state: QuestState | null | undefined,
   quests: readonly QuestLine[] = QUESTS,
@@ -141,8 +141,8 @@ export function walked(
   return { quest, task, counts: task.goals.map((_goal, index) => (offered ? 0 : (state.counts[index] ?? 0))) };
 }
 
-/** The quests under way, by id: the road's walked, then the story's beside it, as the Journal shows them at their
- *  tasks. */
+/** The quests under way, by id: the house's quest walked, then the story's beside it, as the Journal shows them at
+ *  their tasks. */
 export function underWay(
   state: QuestState | null | undefined,
   story?: QuestState | null,
@@ -244,7 +244,7 @@ export function goalNodes(state: QuestState | null | undefined): string[] {
   return [...new Set(named)];
 }
 
-/** Where a character stands on the roads, as far as their lines go: the quest walked and its task, and each quest
+/** Where a character stands on the quests, as far as their lines go: the quest walked and its task, and each quest
  *  done by place. */
 export interface Walked {
   readonly quest: number;

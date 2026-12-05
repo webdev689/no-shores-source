@@ -1,4 +1,4 @@
-//! The houses' roads in a room: its node and the places its file names, and each player's quest log told what they do
+//! The houses' quests in a room: its node and the places its file names, and each player's quest log told what they do
 //! here (`gear::quests`): a place reached, checked each tick only for a player whose task waits on one in this node;
 //! a foe's fall they struck; a spell cast; the node arrived in, and the sea island landed on. A kill goal's group
 //! stands at its place for a player on it coming near, as a wave arrives, on the node's own navmesh where its square
@@ -17,7 +17,7 @@ use movement::Terrain;
 use navmesh::NavMesh;
 use std::collections::BTreeMap;
 
-/// The stream a road's groups draw their levels and shields from, apart from the garrison's.
+/// The stream a quest's groups draw their levels and shields from, apart from the garrison's.
 const QUEST_STREAM: u64 = 0x7175_6573_7473;
 /// How far apart the rings are that a group's place is looked for in when its middle is off the mesh, metres: within
 /// the reach of the mesh's nearest point, so no ground the mesh holds is passed over.
@@ -25,7 +25,7 @@ const RING_STEP: f64 = 2.0;
 /// A place's square and its navmesh, by the place's name.
 pub(crate) type QuestMesh = (String, navmesh::Bounds, NavMesh);
 
-/// A room's own for the roads: its node's id, the places its file names, its island's band of levels, each kill goal's
+/// A room's own for the quests: its node's id, the places its file names, its island's band of levels, each kill goal's
 /// group standing here by the goal's quest, task and place in the task, with its foes, and the tick each one's last
 /// group fell. The node's own square, once its places are known, and the square and navmesh round each place a group
 /// has stood at, the one being baked and the tick a slice of one was last baked; and the mesh each foe's way was last
@@ -395,11 +395,11 @@ impl Room {
         Some(self.garrison[stood].standing.clone())
     }
 
-    /// Where the first goal not yet met of a player's task on the road with a place in this room stands: its middle
+    /// Where the first goal not yet met of a player's task on the quest with a place in this room stands: its middle
     /// and its reach, or a step's own spot (`step_spot`); none when no such goal is here.
     #[must_use]
     pub fn quest_at(&self, player: PlayerId) -> Option<[f64; 3]> {
-        self.lane_at(player, Lane::Road)
+        self.lane_at(player, Lane::House)
     }
 
     /// Where the first goal not yet met of a player's story task with a place in this room stands, as `quest_at`.

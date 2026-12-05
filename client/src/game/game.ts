@@ -121,7 +121,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
     ontoSea: () => backAboard(), // out of a run from the sea: over the island's tiles, or at sea off a sea island
     drawers: dungeons,
   });
-  /** The houses' roads: their tracker, lines, marks and offers at the keepers' counters. */
+  /** The houses' quests: their tracker, lines, marks and offers at the keepers' counters. */
   const quests = questsOn(stack, () => link?.keptAs ?? null, forge, roomModule);
   const footContext: FootContext = {
     movement,

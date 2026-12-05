@@ -57,7 +57,7 @@ fn on_house_quest(house: &str, id: &str) -> gear::Character {
     (character.story.prologue, character.allegiance.pledge) = (true, defs.quests[quest].faction);
     character.quests.set_task_in(defs, quest, task);
     let character = gear::Character::from_json(&character.to_json()).expect("made whole");
-    assert_eq!(character.now_in(defs, Lane::Road), Some((quest, task)), "on its task");
+    assert_eq!(character.now_in(defs, Lane::House), Some((quest, task)), "on its task");
     character
 }
 
@@ -99,8 +99,8 @@ fn each_houses_run_stands_its_own_foes_and_boss_and_its_quests_step_is_met_by_cl
         assert_eq!(boss, own, "{id}: its own boss, alone");
         let character = &room.player(player).expect("in").character;
         let after =
-            on_house_quest(house, "second-boss").now_in(quests(), Lane::Road).map(|(quest, task)| (quest, task + 1));
-        assert_eq!(character.now_in(quests(), Lane::Road), after, "{id}: the step met, the quest on past its boss");
+            on_house_quest(house, "second-boss").now_in(quests(), Lane::House).map(|(quest, task)| (quest, task + 1));
+        assert_eq!(character.now_in(quests(), Lane::House), after, "{id}: the step met, the quest on past its boss");
     }
 }
 

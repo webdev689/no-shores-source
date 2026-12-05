@@ -150,7 +150,7 @@ test("a bounty taken and a quest acquired each stand as a row under the Journal'
   const laid = layout({ width: 'grow', height: 'grow', children: [node] } as Node, { x: 0, y: 0, ...VIEW }, { face });
   const pictures = laid.flatMap((each) => (each.node.picture ? [each.node.picture.key] : []));
   assert.ok(pictures.includes('bounty face 0'), "the board's poster");
-  assert.ok(pictures.includes('banner story-crown'), "the road's banner");
+  assert.ok(pictures.includes('banner story-crown'), "the quest's banner");
   const counts = laid.filter((each) => each.node.text?.words === '+1');
   assert.equal(counts.length, 0, 'neither counts');
 });

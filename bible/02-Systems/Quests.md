@@ -5,7 +5,7 @@ code:
   - content/quests/quests.json
   - content/story/houses.json
   - crates/gear/src/quest_defs.rs#QuestsDef
-  - crates/gear/src/quests.rs#QuestLog
+  - crates/gear/src/quest_log.rs#QuestLog
   - crates/gear/src/quests.rs#Event
   - crates/gear/src/quests.rs#Lane
   - crates/gear/src/quest_defs.rs#PieceDef
@@ -98,7 +98,8 @@ The houses' quests and the opening that leads to them, the base every other ques
 ([[Missions 1 and 2 Come In Now, Begun Through the Pathway Gate, With the Downs' Rewards in Overlook's Region]]). The
 rules are the authority: a player's place in every quest is kept in their character, every goal is judged by the room
 the player stands in, and every reward is given there. The page only shows what the rules say: the tracker, the lines,
-the marks, and the Art's locks. In the code the house's quest's lane is the road's (`Lane::Road`).
+the marks, and the Art's locks. In the code the house's quest's lane is `Lane::House`, and a player's place in a quest a
+`QuestPlace`, kept in the character under `roads`.
 
 ## The file
 
@@ -237,8 +238,8 @@ run"). Its tasks, in order:
    mission's clear.
 
 A story's word with the stranger is said by Kerra's call in Overlook, face to face ("Kerra's call", below),
-never by the roads' lines: the page's lines leave out each story quest's `begin` and the scene of each of its `talk`
-goals to the stranger (`calledScenes`). Every other scene of the story is said as a road's is, from the story's own
+never by the quests' lines: the page's lines leave out each story quest's `begin` and the scene of each of its `talk`
+goals to the stranger (`calledScenes`). Every other scene of the story is said as a quest's is, from the story's own
 file.
 
 ### Kerra's call
@@ -246,13 +247,13 @@ file.
 When the story asks a word with the stranger (the first mission's first task, and its last, Thule's orders; the
 second's first) and the player stands in Overlook's social space with nothing else said or waiting its turn, no menu or
 held map up, no fight and no veil up, Kerra comes to them (`welcome/kerraCall.ts`, [[Mission 1 as Claude Builds It]],
-"Kerra's call"). The roads' scenes wait while her words or a reel hold the view, but are said as she walks in; one begun
-then, she waits before the player until it ends; a menu opened mid-call holds her words where they stand, and none opens
-under a reel. She sets out 11 m off, from the way to the town's middle (else the first way round of dry ground on the
-player's floor, every metre of it in clear sight of them), and walks at the stranger's pace to 2.2 m before them; the
-player is turned to see her come, never finding her beside them. From the moment she sets out the keys are held, as for
-the welcome after the shore ([[Prologue]], "After the shore"): no key moves, looks or acts but Continue, Escape and the
-menu keys, so W and S walk no one while her replies wait (they move the choice, [[Speech]]). The town's murmur draws
+"Kerra's call"). The quests' scenes wait while her words or a reel hold the view, but are said as she walks in; one
+begun then, she waits before the player until it ends; a menu opened mid-call holds her words where they stand, and none
+opens under a reel. She sets out 11 m off, from the way to the town's middle (else the first way round of dry ground on
+the player's floor, every metre of it in clear sight of them), and walks at the stranger's pace to 2.2 m before them;
+the player is turned to see her come, never finding her beside them. From the moment she sets out the keys are held, as
+for the welcome after the shore ([[Prologue]], "After the shore"): no key moves, looks or acts but Continue, Escape and
+the menu keys, so W and S walk no one while her replies wait (they move the choice, [[Speech]]). The town's murmur draws
 back (every other one of its folk heard) and the story's theme rises softly in its quiet layers.
 
 As she stops before them they are framed face to face as after the shore ([[Prologue]], "After the shore";
@@ -428,11 +429,11 @@ Tithe Writes** (`veiled-quest`), each offered by its keeper at their counter in 
   pathway gate's choice reads it there.
 - **Lore**: each house's book is found along its quest, two chapters at its first step and two at its last, one at
   each step between ([[Lore]]).
-- **A save on a road**: a place in `stormcallers`, `lamplighters` or `veiled`, quests the file does not hold, is kept
-  as read, and the house's quest is walked from its first step, offered again. What the road earned stands: its Art and
-  Tenets (earned bits, which give nothing twice), its fragments owned and choices waiting, its chapters, its triumph. A
-  fragment the quest gives that the Art has none left to own is its counter's price in Aurem. The test is
-  `house_quest_tests.rs`.
+- **A save on a house's older quest**: a place in `stormcallers`, `lamplighters` or `veiled`, quests the file does not
+  hold, is kept as read, and the house's quest is walked from its first step, offered again. What the older quest earned
+  stands: its Art and Tenets (earned bits, which give nothing twice), its fragments owned and choices waiting, its
+  chapters, its triumph. A fragment the quest gives that the Art has none left to own is its counter's price in Aurem.
+  The test is `house_quest_tests.rs`.
 
 ## A house's horde
 
@@ -727,7 +728,7 @@ Opened, it gives the crossbow (`finish_quest`), once a character.
   island, and an isle's kills count for its goals only after that. A core a quest gives past those its Art has left to
   choose is its price at the counter in Aurem (7,500).
 - **Goal kinds no quest asks** (`gather`, `cast`, `sea`, `land`, `scavenge`): the rules keep them for the quests to
-  come ([[The Houses' Quests as Claude Shapes Them]]); the room's tests walk them on a road of their own
-  (`crates/room/src/test_roads.json`), the page's likewise.
+  come ([[The Houses' Quests as Claude Shapes Them]]); the room's tests walk them on a quest of their own
+  (`crates/room/src/test_quests.json`), the page's likewise.
 - **The horde's foes** are a barren block's: two waves of two to four at the first blocks, more the deeper
   ([[Explore's Forest]]).

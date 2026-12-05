@@ -246,12 +246,12 @@ fn a_body_searched_counts_for_a_quest_that_asks_for_one() {
     fixture.story.prologue = true;
     fixture.allegiance.pledge = 1;
     fixture.quests = std::mem::take(&mut fixture.quests).kept_in(defs);
-    for (id, road) in &mut fixture.quests.roads {
-        road.done = id != "fixture-dead";
+    for (id, place) in &mut fixture.quests.places {
+        place.done = id != "fixture-dead";
     }
     let player = joined(&mut room, &fixture, body);
     assert_eq!(character(&room, player).now_in(defs, Lane::Story), Some((defs.quests.len() - 1, 0)));
     room.pay_find(player, 1);
     assert_eq!(character(&room, player).now_in(defs, Lane::Story), None, "counted, and the quest done");
-    assert!(character(&room, player).quests.roads["fixture-dead"].done);
+    assert!(character(&room, player).quests.places["fixture-dead"].done);
 }

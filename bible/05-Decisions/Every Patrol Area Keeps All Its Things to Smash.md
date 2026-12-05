@@ -1,7 +1,7 @@
 ---
 type: decision
 date: 2026-12-04
-status: in force
+status: replaced
 ---
 # Every Patrol Area Keeps All Its Things to Smash
 
@@ -29,3 +29,5 @@ The owner chose:
 
 Links: [[Layouts]], [[More Things Break, Inside and Outside the Dungeons, as in Zelda and Diablo]],
 [[The Hidden Vaults and Breakables as Claude Builds Them]].
+
+Replaced by [[Every Patrol Zone Goes With All It Holds, and the Passages With It]]: every patrol zone goes.

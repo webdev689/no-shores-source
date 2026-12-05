@@ -16,7 +16,7 @@ const compiled = new WebAssembly.Module(
   await readFile(builtFile(new URL('../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url))),
 );
 
-/** The asks of the houses' roads (`crates/protocol/src/gear_wire.rs`): a keeper spoken with, a fragment chosen. */
+/** The asks of the houses' quests (`crates/protocol/src/gear_wire.rs`): a keeper spoken with, a fragment chosen. */
 const SPEAK = 64 as number as GearAsk['kind'];
 
 /** Flat land 10 m up over 4 km square round the origin, far from any coast. */
@@ -198,5 +198,5 @@ test('a player whose page keeps no character plays the room’s as their own, an
   door.noneKept(player);
   // A room sends a player's gear at most every 12 ticks.
   for (let tick = 0; tick < 12; tick++) door.tick();
-  assert.equal(claimed(), true, 'none will: the room’s is theirs, so their page shows its road');
+  assert.equal(claimed(), true, 'none will: the room’s is theirs, so their page shows its quest');
 });

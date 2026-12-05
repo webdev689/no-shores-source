@@ -106,7 +106,7 @@ test('a latecomer whose story is short of his fight hears nothing, and hears him
   assert.deepEqual(after.frame({ layout, story: done, feet: dig, foes: [], now: 0 }), [], 'none once he has fallen');
 });
 
-test('each bout of foes he calls barks his call once, through the roads into the dialogue', async () => {
+test('each bout of foes he calls barks his call once, through the quests into the dialogue', async () => {
   const layout = askLayout(roomModule, { mission: 'mission-1', name: 'Under the Downs' });
   const { dig } = points(layout);
   const moments = new BossMoments();
@@ -121,7 +121,7 @@ test('each bout of foes he calls barks his call once, through the roads into the
   assert.deepEqual(frame(1 + BARK_APART_S, [called(4)]), [MISSION?.boss.calls], 'his next call');
   const airship = { ...called(5), arrival: { kind: BRINGER.airship, from: 1, drops: 0, lands: 9 } };
   assert.deepEqual(frame(30, [airship]), [], 'no other arrival is his call');
-  // Said through the roads: the bark's line in the dialogue box, as a moment, once.
+  // Said through the quests: the bark's line in the dialogue box, as a moment, once.
   const said: (readonly Line[])[] = [];
   const voice = {
     play: (lines: readonly Line[]) => (said.push(lines), new Promise<void>(() => undefined)),
@@ -238,7 +238,7 @@ test('a bout called while a scene is said goes unbarked and starts no wait; a ca
     moments.frame({ layout, story, feet: dig, foes, now, saying });
   assert.deepEqual(frame(0, [called(1)], 'someScene'), [], 'unbarked behind a scene');
   assert.deepEqual(frame(1, [called(1), called(2)], null), [MISSION?.boss.calls], 'the next bout barks at once');
-  // Through the roads: held behind a screen on the frame it is asked, it is never said after.
+  // Through the quests: held behind a screen on the frame it is asked, it is never said after.
   const said: string[] = [];
   const voice = {
     play: (lines: readonly Line[]) => (said.push(lines[0]?.say ?? ''), new Promise<void>(() => undefined)),

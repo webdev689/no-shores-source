@@ -23,7 +23,7 @@ export interface Playing {
   readonly helmMap: HelmMap;
   /** The story's last moment, played on foot once it has ended: the stranger's welcome to Overlook. */
   readonly after: AfterStory;
-  /** The houses' roads, shown once the story and the welcome are past. */
+  /** The houses' quests, shown once the story and the welcome are past. */
   readonly quests: Quests;
   /** The lore found, toasted as each chapter is. */
   readonly lore: Lore;
@@ -31,7 +31,7 @@ export interface Playing {
   through: GateWay | null;
   seaWord: SeaWord | null;
   landmass: Landmass;
-  /** Every zone of the world, the open landmass's and the rest, which the roads' waypoint is found over. */
+  /** Every zone of the world, the open landmass's and the rest, which the quests' waypoint is found over. */
   readonly zones: readonly NodeInfo[];
   drawers: LandDrawers;
   ready: boolean;

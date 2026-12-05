@@ -262,7 +262,7 @@ pub struct Room {
     pub(crate) names: BTreeMap<FighterId, &'static str>,
     /// The way each foe the room moves itself walks, kept from tick to tick.
     pub(crate) inert_ways: BTreeMap<FighterId, navmesh::Way>,
-    /// Its node and places, and the groups the houses' roads stood here (`quests.rs`).
+    /// Its node and places, and the groups the houses' quests stood here (`quests.rs`).
     pub(crate) quests: quests::QuestGround,
     /// An Elite Dungeon's seals and Court (`encounters.rs`); none in any other room.
     pub(crate) encounters: Option<Box<encounters::Encounters>>,

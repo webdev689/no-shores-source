@@ -35,7 +35,7 @@ one of them is done, worn one at a time and shown under the player's name wherev
   take it off; one not kept is refused as not kept). Progress made in one room is carried into the accounts' copy as
   the story and lore are (`carry_forward`): counts by the higher, values seen by both, titles and the record by both.
 - **Counted on read.** What a character's save already holds counts once as it is read (`count_kept`): each
-  Breach's Steward laid to rest at a tier (`story.breaches`), each house's road finished (`quests.roads`) and each
+  Breach's Steward laid to rest at a tier (`story.breaches`), each house's quest finished (`quests.places`) and each
   kind of fish kept (`catches`) is a moment, and a triumph's count is raised to how many of them it counts, never added
   to, so a Steward laid to rest at both tiers counts two toward `again-and-again` however often the character is read.
   The tier's emblem is kept apart from it, by `keep_breach_emblems_won`.
@@ -49,7 +49,7 @@ one of them is done, worn one at a time and shown under the player's name wherev
 | `breach` | each kept player as a Breach's encounter is won, every time, and as a hidden chest is first opened in a week (`breach_cleared`) | `breach`, `tier`, `find` (the encounter's or the chest's key) |
 | `garrison` | each player a node's clear pays (`pay_garrison_clear`) | `node`, `clear` (mission, dungeon, boss) |
 | `gathered` | each gather by a life skill, a fish caught too (`Character::gather_by_skill`) | `resource` (its material's id) |
-| `road` | a quest's last task done | `quest` |
+| `house_quest` | a quest's last task done | `quest` |
 | `waves` | each player in a barren block of a hub town's forest as its last wave is down (`Room::beat_forest_waves`) | `forest` (the hub town's node id), `tier` (the tier the block's dungeon stands at by its depth: normal to depth 10, elite to 20, abyss deeper) |
 | `searched` | one of a hub town's forest's dead searched, a questline's marked body among them (`Character::search_dead`) | `forest` |
 | `fish` | each fish landed (`Character::land_fish`) | `fish` (its kind's id) |

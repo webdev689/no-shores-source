@@ -1,6 +1,6 @@
-// The Journal's words, pure: a countdown and the moment it ends in the player's own clock, the houses' roads as
-// cards, and the bounties taken. The page judges no rule: where the player stands on the roads comes from the gear,
-// the words from the content the rules read (content/quests/quests.json) and the scenes the roads say.
+// The Journal's words, pure: a countdown and the moment it ends in the player's own clock, the houses' quests as
+// cards, and the bounties taken. The page judges no rule: where the player stands on the quests comes from the gear,
+// the words from the content the rules read (content/quests/quests.json) and the scenes the quests say.
 import houses from '../../../content/story/houses.json' with { type: 'json' };
 import actOne from '../../../content/story/actOne.json' with { type: 'json' };
 import type { GearState } from '../network/gearMessages.ts';
@@ -9,7 +9,7 @@ import { BANNER_KEYS } from '../plus/journalArt.ts';
 import { type BountyRow, bountyRows } from './bountyBoard.ts';
 import { QUESTS, type QuestLine } from './quests/questBook.ts';
 
-/** A quest as its card shows it: every one of the roads is a story mission. */
+/** A quest as its card shows it: every one of the quests is a story mission. */
 export interface QuestCard {
   readonly id: string;
   readonly kind: string;
@@ -60,20 +60,20 @@ const SCENES: Readonly<Record<string, readonly { readonly say: string }[]>> = {
   ...houses.scenes,
   ...actOne.scenes,
 };
-/** The story missions' pennants, one to each road by its place in the roads' file, so no two roads wear the same. */
+/** The story missions' pennants, one to each quest by its place in the quests' file, so no two quests wear the same. */
 const PENNANTS = BANNER_KEYS.filter((key) => key.startsWith('story-'));
-/** The banner of the road at `road`, its place in the roads' file. */
-export const pennantOf = (road: number): string => PENNANTS[road % PENNANTS.length] ?? 'story';
+/** The banner of the quest at `index`, its place in the quests' file. */
+export const pennantOf = (index: number): string => PENNANTS[index % PENNANTS.length] ?? 'story';
 
-/** The quest at `road` (its place in the roads' file) as its card, at task `task` (from 0), or done. */
-function cardOf(quest: QuestLine, road: number, task: number, done: boolean): QuestCard {
+/** The quest at `index` (its place in the quests' file) as its card, at task `task` (from 0), or done. */
+function cardOf(quest: QuestLine, index: number, task: number, done: boolean): QuestCard {
   const place = Math.min(task, quest.tasks.length - 1);
   // An opening scene said in a talk still to come (the stranger's, which names her) is no tale until it is heard.
   const ahead = quest.tasks.slice(place).some((each) => each.goals.some((goal) => goal.scene === quest.begin));
   return {
     id: quest.id,
     kind: 'story',
-    banner: pennantOf(road),
+    banner: pennantOf(index),
     name: quest.name,
     tale: !done && ahead ? '' : (SCENES[quest.begin]?.[0]?.say ?? ''),
     step: place + 1,
@@ -82,7 +82,7 @@ function cardOf(quest: QuestLine, road: number, task: number, done: boolean): Qu
   };
 }
 
-/** The houses' roads and the story as cards, in the file's order (the opening first): the road walked and the story
+/** The houses' quests and the story as cards, in the file's order (the opening first): the quest walked and the story
  *  walked beside it (`story`) each at its task, and each quest done, as the gear says them; none from a word not on
  *  the player's own character, which shows nothing. */
 export function questCardsOf(

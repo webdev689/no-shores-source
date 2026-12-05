@@ -1,4 +1,4 @@
-//! The houses' quests in a room, and a test's road beside them (`test_roads.json`): every foe a quest names is one of
+//! The houses' quests in a room, and a test's quest beside them (`test_quests.json`): every foe a quest names is one of
 //! the roster's; a keeper spoken with at their counter;
 //! a place reached in its node alone; a kill goal's group standing as a player on it comes near, counting each kill
 //! they struck, and standing again while the goal is unmet; a node entered and a sea island landed on; a resource
@@ -16,14 +16,14 @@ use gear::quests::{Goal, GoalDef, GoalKind, TaskDef, keeper_key, quests};
 use gear::{Ask, Character};
 use isle::{Kind, Plan};
 
-/// The file's quests with a test's own road after them (`test_roads.json`), whose goals are of kinds the houses'
+/// The file's quests with a test's own quest after them (`test_quests.json`), whose goals are of kinds the houses'
 /// quests ask none of: what the rooms here are walked on.
 pub(crate) fn defs() -> &'static gear::quests::QuestsDef {
     static READ: std::sync::OnceLock<&'static gear::quests::QuestsDef> = std::sync::OnceLock::new();
-    READ.get_or_init(|| gear::quests::quests_with(&[include_str!("test_roads.json").to_owned()]))
+    READ.get_or_init(|| gear::quests::quests_with(&[include_str!("test_quests.json").to_owned()]))
 }
 
-/// Every goal of the quests and the test's road, by its quest, task and place in the task.
+/// Every goal of the quests and the test's quest, by its quest, task and place in the task.
 pub(crate) fn every_goal() -> impl Iterator<Item = ([usize; 3], &'static GoalDef)> {
     defs().quests.iter().enumerate().flat_map(|(quest, def)| {
         def.tasks.iter().enumerate().flat_map(move |(task, at)| {
@@ -32,11 +32,11 @@ pub(crate) fn every_goal() -> impl Iterator<Item = ([usize; 3], &'static GoalDef
     })
 }
 
-/// The first goal of the roads `pick` takes, with its task: its quest, task and place in the task. The tests here
+/// The first goal of the quests `pick` takes, with its task: its quest, task and place in the task. The tests here
 /// take the file's own goals, so they hold as the story moves them.
 pub(crate) fn goal_where(pick: impl Fn(&TaskDef, &GoalDef) -> bool) -> ([usize; 3], &'static GoalDef) {
     let task = |[quest, task, _]: [usize; 3]| &defs().quests[quest].tasks[task];
-    every_goal().find(|(key, goal)| pick(task(*key), goal)).expect("a road has such a goal")
+    every_goal().find(|(key, goal)| pick(task(*key), goal)).expect("a quest has such a goal")
 }
 
 /// The counts of a goal's task with that goal at `count` and the others at none.
@@ -61,7 +61,7 @@ fn unrostered(goal: &GoalDef) -> Vec<String> {
 }
 
 #[test]
-fn every_foe_a_road_names_is_one_of_the_roster_at_a_rank_it_comes_in() {
+fn every_foe_a_quest_names_is_one_of_the_roster_at_a_rank_it_comes_in() {
     for (_, goal) in every_goal() {
         assert_eq!(unrostered(goal), Vec::<String>::new(), "{}", goal.text);
     }
@@ -90,11 +90,11 @@ pub(crate) fn node_room(id: &str, places: &[(&str, [f64; 2], f64)]) -> Room {
 }
 
 /// A character on a quest's task: pledged to its house (any, for the story's), every quest before it done.
-pub(crate) fn on_road(quest: usize, task: usize) -> Character {
+pub(crate) fn on_quest(quest: usize, task: usize) -> Character {
     let mut character = Character::starting();
-    // A road is walked past the prologue, which a patrol's gate asks for.
+    // A quest is walked past the prologue, which a patrol's gate asks for.
     character.story.prologue = true;
-    // The story is walked from the pledge to any house, beside the house's road.
+    // The story is walked from the pledge to any house, beside the house's quest.
     let story = defs().quests[quest].story;
     character.allegiance.pledge = if story { 1 } else { defs().quests[quest].faction };
     // A story whose mission is not yet live is walked by the test character alone.
@@ -103,23 +103,23 @@ pub(crate) fn on_road(quest: usize, task: usize) -> Character {
     // One on a house's quest has walked the story to its end, so their house's lane is the one they walk.
     if !story {
         for def in defs().quests.iter().filter(|def| def.story) {
-            character.quests.roads.entry(def.id.clone()).or_default().done = true;
+            character.quests.places.entry(def.id.clone()).or_default().done = true;
         }
     }
     let mut character = Character::from_json(&character.to_json()).expect("made whole");
-    // The test's road is no quest of the file: its place is kept as read, and made whole by the file and it.
+    // The test's quest is no quest of the file: its place is kept as read, and made whole by the file and it.
     character.quests = std::mem::take(&mut character.quests).kept_in(defs());
-    let lane = if story { gear::quests::Lane::Story } else { gear::quests::Lane::Road };
+    let lane = if story { gear::quests::Lane::Story } else { gear::quests::Lane::House };
     assert_eq!(character.now_in(defs(), lane), Some((quest, task)), "on its task");
     character
 }
 
 /// A character on a goal's task.
 pub(crate) fn on_goal(key: [usize; 3]) -> Character {
-    on_road(key[0], key[1])
+    on_quest(key[0], key[1])
 }
 
-/// A player joined with the character given, standing at a point, in a room walking the test's road too.
+/// A player joined with the character given, standing at a point, in a room walking the test's quest too.
 pub(crate) fn joined(room: &mut Room, character: &Character, at: [f64; 2]) -> PlayerId {
     if room.quests.defs.is_none() {
         room.set_quest_defs(defs());
@@ -140,7 +140,7 @@ pub(crate) fn now(room: &Room, player: PlayerId) -> (Option<(usize, usize)>, Vec
     let character = &room.player(player).expect("in").character;
     // The story's lane where the character walks one, else the house's.
     let story = character.now_in(room.quest_defs(), gear::quests::Lane::Story).is_some();
-    let lane = if story { gear::quests::Lane::Story } else { gear::quests::Lane::Road };
+    let lane = if story { gear::quests::Lane::Story } else { gear::quests::Lane::House };
     (character.now_in(room.quest_defs(), lane), character.counts_in(room.quest_defs(), lane))
 }
 
@@ -158,7 +158,7 @@ fn a_keeper_is_spoken_with_within_reach_of_their_counter_and_nowhere_else() {
     let storm =
         |_: &TaskDef, goal: &GoalDef| matches!(&goal.goal, Goal::Talk(talk) if Some(talk.to.as_str()) == keeper_key(1));
     let ([quest, task, _], _) = goal_where(storm);
-    let player = joined(&mut room, &on_road(quest, task), [10.0, 1.0]);
+    let player = joined(&mut room, &on_quest(quest, task), [10.0, 1.0]);
     let opening = room.player(player).expect("in").character.quest_now().expect("the opening");
     let heard: Vec<u16> = defs().quests[opening.0].tasks[opening.1]
         .goals
@@ -185,14 +185,14 @@ fn a_place_is_reached_standing_within_its_reach_in_its_own_node_only() {
     let ([quest, task, _], goal) = goal_where(alone);
     let (node, place) = (goal.goal.node().expect("a node"), goal.goal.place().expect("a place"));
     let mut room = node_room(node, &[(place, [50.0, 0.0], 30.0)]);
-    let player = joined(&mut room, &on_road(quest, task), [0.0, 0.0]);
+    let player = joined(&mut room, &on_quest(quest, task), [0.0, 0.0]);
     run(&mut room, 2);
     assert_eq!(now(&room, player).0, Some((quest, task)), "21 m short of its reach");
     stand_at(&mut room, player, [75.0, 10.0]);
     run(&mut room, 1);
     assert_ne!(now(&room, player).0, Some((quest, task)), "the next task at once");
     let mut other = node_room("elsewhere", &[(place, [50.0, 0.0], 30.0)]);
-    let player = joined(&mut other, &on_road(quest, task), [50.0, 0.0]);
+    let player = joined(&mut other, &on_quest(quest, task), [50.0, 0.0]);
     run(&mut other, 2);
     assert_eq!(now(&other, player).0, Some((quest, task)), "another node's place of that name");
 }
@@ -588,9 +588,10 @@ fn a_houses_quest_finished_at_its_last_boss_counts_toward_its_triumph() {
     let last = quests().quests[quest].tasks.len() - 1;
     let Goal::Clear(boss) = &quests().quests[quest].tasks[last].goals[0].goal else { panic!("its last boss") };
     let mut room = node_room(&boss.node, &[]);
-    let player = joined(&mut room, &on_road(quest, last), [10.0, 1.0]);
-    let road = |room: &Room| gear::triumphs::progress_of(&room.player(player).expect("in").character, "a-houses-road");
-    assert_eq!(road(&room), 0);
+    let player = joined(&mut room, &on_quest(quest, last), [10.0, 1.0]);
+    let progress =
+        |room: &Room| gear::triumphs::progress_of(&room.player(player).expect("in").character, "a-houses-road");
+    assert_eq!(progress(&room), 0);
     room.tell_quest(player, &gear::quests::Event::Cleared { node: &boss.node, place: &boss.place });
-    assert_eq!(road(&room), 1, "the quest done");
+    assert_eq!(progress(&room), 1, "the quest done");
 }

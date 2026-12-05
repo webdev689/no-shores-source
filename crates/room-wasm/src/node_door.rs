@@ -10,7 +10,7 @@ use room::{Floor, NodeKind, Room, Section};
 use serde::Deserialize;
 
 /// A node's file as the bake writes it: its id, kind, name, section, window, rect, boxes, whether it is locked, and the
-/// roads' places and paths; a page alone writes its own, open.
+/// quests' places and paths; a page alone writes its own, open.
 #[derive(Debug, Deserialize)]
 pub(crate) struct NodeFile {
     pub(crate) id: String,

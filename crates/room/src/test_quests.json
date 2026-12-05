@@ -1,6 +1,6 @@
 {
-  "id": "test-road",
-  "name": "A Test Road",
+  "id": "test-quest",
+  "name": "A Test Quest",
   "faction": 1,
   "begin": "stormBegin",
   "tasks": [

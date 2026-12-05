@@ -96,7 +96,7 @@ export const ASKS = {
   buyCosmetic: 56,
   /** One of Shape's wares of the week, by its place in `node` and in `item` the number the room sent as its `id`. */
   buyFromShape: 57,
-  /** The houses' roads: a keeper spoken with (`column` a house's number, or 10 the Mage, 11 the vault, 12 the
+  /** The houses' quests: a keeper spoken with (`column` a house's number, or 10 the Mage, 11 the vault, 12 the
    *  Armorsmith, 13 the Weaponsmith, 14 the Tailor, 15 the Tack, 16 the Harbourmaster), and a fragment chosen
    *  (`column` the Art, `node` the fragment's place in its Art's list). */
   speakWith: 64,
@@ -351,9 +351,9 @@ export interface GearState
   /** The clock's day the room's word is of, each beginning at 09:00 UTC (`gear::clock::day_of`): the smiths' wares
    *  are its, and a smith's ware and a bounty's ask are asked by it, so the room refuses one shown before it turned. */
   readonly day?: number;
-  /** Where they stand on the houses' roads; none from a room that sends none. */
+  /** Where they stand on the houses' quests; none from a room that sends none. */
   readonly quest?: QuestState;
-  /** Where they stand on the story walked beside the road, read as the road is; none from a room that sends none. */
+  /** Where they stand on the story walked beside the house's quest, read alike; none from a room that sends none. */
   readonly story?: QuestState;
   /** In a patrol, its dungeons' entrances, five numbers each: x, y, the ground's height, the model's yaw and which
    *  of the six entrance models it is (0 to 5). */

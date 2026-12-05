@@ -1,9 +1,9 @@
-// The houses' roads in the browser, and the story walked beside them from the pledge: once the prologue and the
-// welcome are past, the tracker shows the active quest (the road's until the story is made active); each lane's lines
+// The houses' quests in the browser, and the story walked beside them from the pledge: once the prologue and the
+// welcome are past, the tracker shows the active quest (the house's until the story is made active); each lane's lines
 // are said one scene after another (questWatch.ts), in the keeper's screen or the dialogue box; a counter a talk goal
 // names (or whose keeper offers the quest) offers to speak with its keeper; the HUD marks where the task's next goal
 // stands and the held map the nodes its goals name; a varied step's figures and ward stand in the world
-// (questFigures.ts); and what a road gives is noticed at the foot of the screen (obtained.ts), and so is a house's
+// (questFigures.ts); and what a quest gives is noticed at the foot of the screen (obtained.ts), and so is a house's
 // horde, unbounded and bound again. Each is the room's word read, never a judgement of the page's own.
 import arts from '../../../../content/arts/arts.json' with { type: 'json' };
 import cast from '../../../../content/story/cast.json' with { type: 'json' };
@@ -68,12 +68,12 @@ export const boundNotice = (art: Art): Notice => ({
 const MARK_RISE_M = 2;
 const MARK_PX = 28;
 const MARK_EDGES = { top: 96, foot: 160 } as const;
-/** The scenes Kerra's call says itself, which the roads' lines leave out. */
+/** The scenes Kerra's call says itself, which the quests' lines leave out. */
 const CALLED = calledScenes();
 
 export class Quests {
   private readonly watch: QuestWatch;
-  /** The story's lines, as the road's are watched (questWatch.ts). */
+  /** The story's lines, as the house's quest's are watched (questWatch.ts). */
   private readonly storyWatch: QuestWatch;
   private readonly voice: () => QuestVoice;
   private readonly cast: Cast;
@@ -93,7 +93,7 @@ export class Quests {
   private urgent: string | null = null;
   /** The Art a horde holds unbounded in the room the player is in, while it runs. */
   private unbounded: Art | null = null;
-  /** Where what the roads give is noticed (obtained.ts). */
+  /** Where what the quests give is noticed (obtained.ts). */
   private readonly notify: (...notices: readonly Notice[]) => void;
   /** The step's figures, drawn between the room's words on them. */
   private readonly glides = new FigureGlides();
@@ -105,7 +105,7 @@ export class Quests {
   private readonly forge: Cards | null;
   roster: readonly FoeType[] = [];
 
-  /** The roads with their lines (`parts`), the browser's keeping of the begins said for the account `parts.account`
+  /** The quests with their lines (`parts`), the browser's keeping of the begins said for the account `parts.account`
    *  names, a dialogue box made when first wanted, and a clock in milliseconds. */
   constructor(
     parts: {
@@ -150,7 +150,7 @@ export class Quests {
   }
 
   /** The room's word on the player's gear, wherever they are: none, as a room just joined has given, keeps the last
-   *  for the roads but marks no place, which only that room can say; a word not on the player's own character (a
+   *  for the quests but marks no place, which only that room can say; a word not on the player's own character (a
    *  room's starting character) is none at all. */
   hear(gear: GearState | null | undefined): void {
     const own = gear && gear.quest?.claimed !== false ? gear : null;
@@ -192,7 +192,7 @@ export class Quests {
     this.spoken?.frame(held ? 0 : seconds);
   }
 
-  /** Whether a scene of the roads is being said or waits its turn: Kerra's call waits for none. */
+  /** Whether a scene of the quests is being said or waits its turn: Kerra's call waits for none. */
   get busy(): boolean {
     return this.saying !== null || this.waiting.length > 0;
   }
@@ -221,7 +221,7 @@ export class Quests {
    *  dialogue box each line waits for a press, unless it moves on by itself (in a `fight`, or under Auto). */
   private say(scene: string, onScreen: Promise<void> | null = null, fight = false): void {
     const lines = this.scenes[scene];
-    if (!lines) return console.error(`the roads' scene ${scene} is in no story file`);
+    if (!lines) return console.error(`the quests' scene ${scene} is in no story file`);
     this.saying = scene;
     const said = () => {
       this.saying = null;
@@ -230,7 +230,7 @@ export class Quests {
     if (onScreen) return void onScreen.then(said);
     this.spoken ??= this.voice();
     this.spoken.play(lines, this.cast, { auto: movesOnByItself(fight) }).then(said, (error: unknown) => {
-      console.error(`the roads' scene ${scene} could not be played:`, error);
+      console.error(`the quests' scene ${scene} could not be played:`, error);
       said();
     });
   }
@@ -241,7 +241,7 @@ export class Quests {
   }
 
   /** Where the compass points for the quest walked from where the player stands (`standing`), over `chart`, kept for
-   *  the tracker's words; none before the story and the welcome are past. At sea, where no frame runs the roads (their
+   *  the tracker's words; none before the story and the welcome are past. At sea, where no frame runs the quests (their
    *  lines and notices wait for land), `past` says whether they are. */
   guide(standing: Standing, chart: Chart, past = this.past): Guide {
     this.past = past;
@@ -250,13 +250,13 @@ export class Quests {
     return this.guided;
   }
 
-  /** The lane of the active quest in a word (`activeOf`): the road's, until the player makes the story active. */
+  /** The lane of the active quest in a word (`activeOf`): the house's, until the player makes the story active. */
   private active(gear: GearState | null): QuestState | undefined {
-    const [road, story] = [gear?.quest, gear?.story];
-    return activeOf(underWay(road, story)) === walked(story)?.quest.id ? story : road;
+    const [house, story] = [gear?.quest, gear?.story];
+    return activeOf(underWay(house, story)) === walked(story)?.quest.id ? story : house;
   }
 
-  /** What the tracker shows: the active quest (`activeQuest.ts`), the road's walked or the story's once the player
+  /** What the tracker shows: the active quest (`activeQuest.ts`), the house's walked or the story's once the player
    *  makes it active, once the story and the welcome are past, each step with its way, and a lesson's step its keys as
    *  bound now on the keys or the pad played last. */
   get tracked(): Quest | null {
@@ -340,13 +340,13 @@ export class Quests {
   }
 }
 
-/** The scenes the roads and the story say, from every story file they name. */
+/** The scenes the quests and the story say, from every story file they name. */
 export const questScenes = (read: Cast): Record<string, readonly Line[]> => ({
   ...scenesOf(houses, read),
   ...scenesOf(actOne, read),
 });
 
-/** The roads on the game's page: their lines read from content/story/, said in a dialogue box of their own, their
+/** The quests on the game's page: their lines read from content/story/, said in a dialogue box of their own, their
  *  begins said kept in the browser for the account `account` names, their figures drawn by `forge` in the looks of the
  *  roster `module`'s rules hold. */
 export function questsOn(
@@ -360,7 +360,7 @@ export function questsOn(
   const quests = new Quests(parts, () => new DialogueBox(stack, worldOutput, continueCap));
   rosterFor(module).then(
     (roster) => (quests.roster = roster),
-    (error: unknown) => console.error('the roads have no roster to dress their figures by:', error),
+    (error: unknown) => console.error('the quests have no roster to dress their figures by:', error),
   );
   return quests;
 }

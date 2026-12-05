@@ -306,7 +306,7 @@ table Gear {
   collected: [string];
   // The Ammo boxes they have walked over and taken in this room, which their page plays the ammo pickup by.
   boxes_taken: uint;
-  // The story quest they walk beside the house's road once pledged, by its place in content/quests/quests.json counted
+  // The story quest they walk beside the house's quest once pledged, by its place in content/quests/quests.json counted
   // from 1 (0 for none), its task, that task's goals' counts in its order, and where its first unmet goal with a place
   // stands in their room (x, y and its reach; empty when none is here). Each quest done is in quests_done.
   story: ubyte;
@@ -335,7 +335,7 @@ table Gear {
   rod_skin: ushort;
   rod_skins: [ushort];
   // While a step of the story walked runs in their room (its second mission's follow), each of its task's goals'
-  // failures this task, as quest_fails holds the road's; empty while none runs.
+  // failures this task, as quest_fails holds the house's quest's; empty while none runs.
   story_fails: [ushort];
 }
 

@@ -309,13 +309,13 @@ export class KerraCall {
     return this.phase === 'coming' || (this.welcome?.holding ?? false) || this.voice.reeling;
   }
 
-  /** Whether the roads' scenes wait their turn: while her words or a reel hold the view, but never as she walks in,
+  /** Whether the quests' scenes wait their turn: while her words or a reel hold the view, but never as she walks in,
    *  so a scene begun then is said and she waits before the player until it ends (`come`). */
   get roadsHeld(): boolean {
     return this.voice.reeling || (this.phase !== 'coming' && this.holding);
   }
 
-  /** A scene of the roads was said where the player stands, `inRun` whether that is a story mission's run: there the
+  /** A scene of the quests was said where the player stands, `inRun` whether that is a story mission's run: there the
    *  reel that follows it plays, if one does (Thule's orders, as they are taken from Bailiff Hask). A scene the run was
    *  left before it was said (its queue goes with the player) brings no reel where they stand now. */
   afterScene(scene: string, inRun: boolean): void {

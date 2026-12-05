@@ -68,13 +68,13 @@ function offered(aboard: Aboard, sailing: boolean) {
     sighted: null,
   } as unknown as Sea;
   const shown = { shot: { eye: [0, 0, 10], yaw: 0, pitch: 0.3, fov: 1 }, marks: [], bars: [], focus: [0, 0], note: '' };
-  const roads = {
+  const questing = {
     quests: { guide: () => ({ at: null, notes: [] }), tracked: null },
     chart: { nodes: [], layouts: [] },
     past: true,
     build: () => null,
   };
-  const state = { ...roads, landing: false, onSea: true, region: 'The sea', clock: 0, friendly: [], notices: [] };
+  const state = { ...questing, landing: false, onSea: true, region: 'The sea', clock: 0, friendly: [], notices: [] };
   showSeaHud(hud as unknown as Hud, sea, shown as unknown as SeaFrame, state as unknown as SeaHudState);
   const into: string[] = [];
   dwellingTrips({

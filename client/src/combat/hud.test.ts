@@ -342,7 +342,7 @@ test('the compass turns its points with the view, its marks at each ship’s bea
   assert.match(String((marks[0]?.picture?.source as { svg: string }).svg), new RegExp(SHIP_MARK_COLOURS.hostile));
 });
 
-test("the compass marks where the roads' next goal stands, at its bearing or held at the end nearer it", () => {
+test("the compass marks where the quests' next goal stands, at its bearing or held at the end nearer it", () => {
   const questMark = (node: Node) => allOf(node).find((each) => each.picture?.key === 'compass quest');
   assert.equal(questMark(compassNode(520, 0, 1, [0, 0], [], [0, -300]))?.float?.at?.[0], 0.5, 'dead ahead, north');
   assert.equal(questMark(compassNode(520, 0, 1, [0, 0], [], [300, 0]))?.float?.at?.[0], 1, 'east, off the strip');

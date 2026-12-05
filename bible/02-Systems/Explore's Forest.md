@@ -181,7 +181,8 @@ The Beacon Shore's, past Underbough, is the first, built on Claude's calls ([[Ex
   counts toward Under the Downs, a block's waves beaten toward Public Service, and deeper than depth 10 toward Above
   and Beyond, and one of its dead searched toward Lamplit Ways, the Saltwarden's triumphs ([[Titles]]); its waves
   beaten roll Storm Slate's chance and a foe felled there Pale Gold's ([[Gear]], "Cosmetics"), and its waves beaten
-  give Fissure Crystals and the Tithe Strongbox one time in 8, each once ([[Decorating]]); the first of its dead
+  give Fissure Crystals and the Tithe Strongbox one time in 8, each once ([[Decorating]]), and the day's first pay one
+  Essence of each stock, at any depth ([[Gear]]); the first of its dead
   searched finds "The First Lamp" ([[Lore]]); a questline's cache, or a dungeon's deeper than depth 14, may hold
   Lanternfall's cold lantern, a dungeon's cache deeper than depth 10 Deepwatch's Keeper's Lens, its waves beaten
   deeper than depth 10 the Reefwall's Old Boss, and its dead searched,

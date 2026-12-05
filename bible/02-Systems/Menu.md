@@ -305,7 +305,7 @@ never while a press is held. Each press is an ask the room answers.
   under its poster, an Atheric quest newly held its Atheric's name in the Atheric colour under the lamp's icon, an
   Atheric quest's find and each piece of one newly held its name the same way, with its words in a notice at the foot
   ("Storm-Split Stave", "Bowwood split by lightning..."; `athericFinds`, [[Quests]], "Atheric quests"), and
-  a quest acquired from its keeper its name under its road's banner, each with no count, as the Journal shows them
+  a quest acquired from its keeper its name under its quest's banner, each with no count, as the Journal shows them
   ([[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]); a quest's
   notice at the foot stands too. Currency, XP, each faction's reputation ("Reputation") and an Art's XP
   ([[Material Nodes Stand Where They Are Dressed, Worked by Holding E]]) stand as short lines over the rows, as Destiny
@@ -334,19 +334,19 @@ never while a press is held. Each press is an ask the room answers.
   listener hears every press, as DFO's does. Nothing sounds before the player's first press or key, as
   browsers ask.
 - **Journal** ([[Activities]], [[The Journal Holds the Quests, the Bounties at Its Side and the Timers at Its Top]]):
-  - **The quests** are the houses' roads ([[Quests]]) as story missions: the opening, walked from the start, and each
-    house's road the player walks, each at its task, and each road done, in the roads' order. They show as cards six a
-    page in two columns (one under 900 px); how many show stands beside the title, and the page between its drawn
+  - **The quests** are the houses' quests ([[Quests]]) as story missions: the opening, walked from the start, and each
+    house's quest the player walks, each at its task, and each quest done, in the quests' order. They show as cards six
+    a page in two columns (one under 900 px); how many show stands beside the title, and the page between its drawn
     arrows at the head's right; a card alone in its row keeps its column's width. Each card shows its banner, sixteen
     by twenty-four: a story mission's swallowtail pennant in blood and brass, charged with a star, a crown, a
-    watchtower, an anchor, an open eye or a ship, one to each road by its place in the roads' file, so no two roads
+    watchtower, an anchor, an open eye or a ship, one to each quest by its place in the quests' file, so no two quests
     wear the same (a side quest's shield, its field stone, plum, sea, moss, ochre or slate, charged with a lozenge, a
     key, a fish, a sheaf of wheat, a hammer or a compass rose, is drawn for quests of other kinds). Then its name, the
     first line its opening scene says as a line of its tale (none while that scene is a talk still to come, as the
     stranger's, which names her), and its task's number in a brass badge with the task's
-    words, the last task with a brass tick once the road is done. A card under way is a press that makes its quest
+    words, the last task with a brass tick once the quest is done. A card under way is a press that makes its quest
     the active quest, which the task tracker shows (`activeQuest.ts`); the active quest's card is edged in brass, with
-    none clicked the first under way, and a road done is no press. The keys' focus edges a card white. A name too long
+    none clicked the first under way, and a quest done is no press. The keys' focus edges a card white. A name too long
     for its card is cut short there and read whole to a screen reader with the rest of its card. With
     none to show (before any room's word, or a word not on the player's own character), it says why, the two banners
     resting over the line.

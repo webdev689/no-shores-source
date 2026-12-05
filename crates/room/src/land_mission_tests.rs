@@ -4,7 +4,7 @@
 //! no one.
 
 use crate::encounters::court::court_tests::strike;
-use crate::quests::quests_tests::{joined, on_road};
+use crate::quests::quests_tests::{joined, on_quest};
 use crate::steps::{Figure, HELD, Step, WALKING, ahead, along_way};
 use crate::{Floor, PlayerId, Room, Section};
 use ::foes::Rank;
@@ -231,7 +231,7 @@ fn past_the_wharf() -> (Room, PlayerId) {
     let (story, yard) = tollhaven_task("the-tally-yard");
     let mut room = run();
     let at = room.quests.places[0].at;
-    let player = joined(&mut room, &on_road(story, yard), at);
+    let player = joined(&mut room, &on_quest(story, yard), at);
     for nth in 0..3 {
         fight_through(&mut room, player, nth);
     }
@@ -244,7 +244,7 @@ fn the_story_walks_the_harbour_its_fights_in_order_the_porter_followed_unseen_to
     let (story, yard) = tollhaven_task("the-tally-yard");
     let mut room = run();
     let at = room.quests.places[0].at;
-    let player = joined(&mut room, &on_road(story, yard), at);
+    let player = joined(&mut room, &on_quest(story, yard), at);
     for nth in 0..3 {
         fight_through(&mut room, player, nth);
         assert_eq!(story_now(&room, player), Some((story, yard + nth + 1)), "fight {nth} cleared moves the story on");
@@ -270,7 +270,7 @@ fn seen_by_the_porter_the_tithe_come_at_the_player_he_waits_while_they_stand_the
     let gap = (tail.far + tail.near) / 2.0;
     let mut room = run();
     let at = room.place(&tail.from).expect("the stores").at;
-    let player = joined(&mut room, &on_road(story, task), at);
+    let player = joined(&mut room, &on_quest(story, task), at);
     let alarm = seen(&mut room, player);
     assert_eq!(alarm.len(), tail.alarm.len(), "the alarm's foes stand");
     let (held, fails) = porter(&room, player).expect("the porter");
@@ -307,7 +307,7 @@ fn the_battery_waits_for_the_porter_aboard_and_a_companion_still_behind_him_catc
     let (mut room, first) = past_the_wharf();
     let (story, task) = tollhaven_task("follow-the-porter");
     let yard = room.quests.places[0].at;
-    let second = joined(&mut room, &on_road(story, task), yard);
+    let second = joined(&mut room, &on_quest(story, task), yard);
     into_fight(&mut room, first, 3);
     room.tick();
     room.tick();
@@ -328,7 +328,7 @@ fn an_alarm_fallen_in_the_run_leaves_the_fights_stood_after_it_their_own_posts()
     let (mut room, first) = past_the_wharf();
     let (story, task) = tollhaven_task("follow-the-porter");
     let yard = room.quests.places[0].at;
-    let second = joined(&mut room, &on_road(story, task), yard);
+    let second = joined(&mut room, &on_quest(story, task), yard);
     follow(&mut room, first, (tail().far + tail().near) / 2.0);
     let alarm = seen(&mut room, second);
     into_fight(&mut room, first, 3);

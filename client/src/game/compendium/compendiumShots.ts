@@ -56,7 +56,7 @@ export function compendiumShot(
 export const compendiumSampleShot = compendiumShot([0, 2, 4], SAMPLE_LORE);
 /** The lore in the repository, none found. */
 export const compendiumRepoShot = compendiumShot([], LORE);
-/** The houses' books, the first four chapters of each road found: the front, and each book as its category opens on it
+/** The houses' books, the first four chapters of each quest found: the front, and each book as its category opens on it
  *  (`at` a click on the tile), one house found at a time so the category opens at that house's book. */
 const range = (from: number, count: number) => Array.from({ length: count }, (unused, step) => from + step);
 export const housesShot = compendiumShot([...range(0, 4), ...range(11, 4), ...range(22, 4)], LORE);

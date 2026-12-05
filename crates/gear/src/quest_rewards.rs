@@ -1,6 +1,6 @@
 //! What the houses' quests and the opening give as their tasks are done (`quests.rs`): Aurem, a keeper's gift, the
 //! first horse and ship, and of a house's Art the Art, its Tenets and fragments to choose; and the first ship and
-//! horse handed to a save whose road has passed or left the task that gives them; and a task's piece of gear.
+//! horse handed to a save whose quest has passed or left the task that gives them; and a task's piece of gear.
 
 use crate::arts::{EARNED_ART, EARNED_TENET_ONE, EARNED_TENET_TWO, FRAGMENTS, arts};
 use crate::character::Character;
@@ -63,24 +63,24 @@ impl Character {
             return;
         }
         let passed = quests().quests.iter().enumerate().any(|(quest, def)| {
-            let Some(road) = self.quests.road(quest) else { return false };
-            let now = def.tasks.iter().position(|task| task.id == road.task);
+            let Some(place) = self.quests.place(quest) else { return false };
+            let now = def.tasks.iter().position(|task| task.id == place.task);
             let given = def.tasks.iter().position(|task| task.reward.ship);
-            given.is_some_and(|given| road.done || now.is_some_and(|now| now > given))
+            given.is_some_and(|given| place.done || now.is_some_and(|now| now > given))
         });
         if passed {
             self.give_first_ship();
         }
     }
 
-    /// Whether the task that hands over the first ship is off the player's road: in a quest they no longer walk, as a
+    /// Whether the task that hands over the first ship is off the player's quest: in a quest they no longer walk, as a
     /// pledge to a house before the Harbourmaster leaves the opening behind.
     pub(crate) fn ship_task_left(&self) -> bool {
         let giving = quests().quests.iter().position(|def| def.tasks.iter().any(|task| task.reward.ship));
         giving.is_some_and(|quest| self.quest_walked() != Some(quest))
     }
 
-    /// Whether the player's road no longer leads to the goal that gives the first horse (the round's Tack), as one
+    /// Whether the player's quest no longer leads to the goal that gives the first horse (the round's Tack), as one
     /// who pledged before the round reached her has left it.
     pub(crate) fn horse_goal_left(&self) -> bool {
         let giving = |def: &QuestDef| def.tasks.iter().flat_map(|task| &task.goals).any(|goal| goal.reward.horse);

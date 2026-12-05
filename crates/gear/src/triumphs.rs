@@ -259,7 +259,7 @@ impl Character {
     }
 
     /// What the game kept before triumphs counts as a character is read: each Breach's Steward laid to rest at a tier
-    /// (`story.breaches`), each house's road finished (`quests.roads`) and each kind of fish landed (`catches`), once
+    /// (`story.breaches`), each house's quest finished (`quests.places`) and each kind of fish landed (`catches`), once
     /// each. A count is raised to what the record holds, never added to, so a character read again counts nothing
     /// twice. Then any title it, or the lore, completes is kept.
     pub(crate) fn count_kept(&mut self) {
@@ -272,8 +272,8 @@ impl Character {
             })
             .collect();
         let finished: Vec<String> =
-            self.quests.roads.iter().filter(|(_, road)| road.done).map(|(quest, _)| quest.clone()).collect();
-        let roads: Vec<[(&str, &str); 1]> = finished.iter().map(|quest| [("quest", quest.as_str())]).collect();
+            self.quests.places.iter().filter(|(_, place)| place.done).map(|(quest, _)| quest.clone()).collect();
+        let quests_done: Vec<[(&str, &str); 1]> = finished.iter().map(|quest| [("quest", quest.as_str())]).collect();
         let landed: Vec<[(&str, &str); 1]> = fishing::fish()
             .iter()
             .enumerate()
@@ -283,7 +283,7 @@ impl Character {
         let kept: Vec<Moment<'_>> = won
             .iter()
             .map(|fields| Moment::new("breach", fields))
-            .chain(roads.iter().map(|fields| Moment::new("road", fields)))
+            .chain(quests_done.iter().map(|fields| Moment::new("house_quest", fields)))
             .chain(landed.iter().map(|fields| Moment::new("fish", fields)))
             .collect();
         for triumph in triumphs().filter(|_| !kept.is_empty()) {

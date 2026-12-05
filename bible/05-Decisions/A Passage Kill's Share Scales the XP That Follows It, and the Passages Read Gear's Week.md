@@ -1,7 +1,7 @@
 ---
 type: decision
 date: 2026-11-25
-status: in force
+status: replaced
 ---
 # A Passage Kill's Share Scales the XP That Follows It, and the Passages Read Gear's Week
 
@@ -21,3 +21,5 @@ officer and boon XP that follow its kill, Bountiful's more Vestiges not shared.
   Vestiges are paid whole ([[Passages]], [[Passages as Claude Builds Them]]).
 - The first is Claude's call, for the owner to change: `passage` may use `gear`, which uses no other workspace crate, so
   the week's modifiers have one source and no caller of `Web::of` passes them ([[Code Map]]).
+
+Replaced by [[Every Patrol Zone Goes With All It Holds, and the Passages With It]]: the passages go.

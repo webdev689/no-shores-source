@@ -62,13 +62,13 @@ fn the_gear_message_carries_the_quest_walked_its_counts_what_is_earned_and_where
     assert_eq!(gear.quest_at().map(|at| at.len()), Some(0), "no place of the opening's is here");
     assert_eq!(gear.quest_offered(), 0, "the stranger's task waits on no keeper");
     let mut welcomed = gear::Character::starting();
-    welcomed.quests.roads.get_mut("house").unwrap().task = "find-your-way".to_owned();
+    welcomed.quests.places.get_mut("house").unwrap().task = "find-your-way".to_owned();
     let bytes = quest_gear(&welcomed);
     let gear = flatbuffers::root::<messages::FromRoom>(&bytes).expect("a message").gear().expect("the gear");
     assert_eq!(gear.quest_offered(), 13, "the round waits to be acquired from the Weaponsmith");
     let mut pledged = gear::Character::starting();
     pledged.allegiance.pledge = 1;
-    pledged.quests.roads.get_mut("house").unwrap().done = true;
+    pledged.quests.places.get_mut("house").unwrap().done = true;
     pledged.quests.set_task(1, 3);
     pledged.quests.choices[0] = 2;
     pledged.arts.earned = Some(vec![gear::arts::EARNED_ART, 0, 0]);
@@ -647,10 +647,10 @@ fn first_step(kind: gear::quests::GoalKind) -> (usize, usize, &'static gear::que
     let mut found = defs.iter().enumerate().flat_map(|(quest, def)| {
         def.tasks.iter().enumerate().flat_map(move |(task, at)| at.goals.iter().map(move |goal| (quest, task, goal)))
     });
-    found.find(|(_, _, goal)| goal.kind() == kind).expect("a road takes one")
+    found.find(|(_, _, goal)| goal.kind() == kind).expect("a quest takes one")
 }
 
-/// The gear message a player on a step is sent: their road at `task` of quest `quest`, in a room of `node` holding
+/// The gear message a player on a step is sent: on `task` of quest `quest`, in a room of `node` holding
 /// `places`, a second on, by when the mesh its place stands things on is baked (a slice a tick) and they stand.
 fn step_gear(node: &str, places: &[(&str, [f64; 2], f64)], quest: usize, task: usize, at: [f64; 2]) -> Vec<u8> {
     let ring = vec![[-200.0, -200.0], [200.0, -200.0], [200.0, 200.0], [-200.0, 200.0]];
@@ -664,10 +664,10 @@ fn step_gear(node: &str, places: &[(&str, [f64; 2], f64)], quest: usize, task: u
     character.quests.set_task(quest, task);
     // A story's mission not yet live is walked by the test character alone.
     character.testing = true;
-    // Past its road's Art, it wears the Art, its Tenets not yet earned, as the road leaves it.
-    let road = &gear::quests::quests().quests[quest];
-    if road.tasks.iter().position(|it| it.reward.art).is_some_and(|art| art < task) {
-        let art = gear::factions::factions().faction(road.faction).expect("its house").art;
+    // Past its quest's Art, it wears the Art, its Tenets not yet earned, as the quest leaves it.
+    let def = &gear::quests::quests().quests[quest];
+    if def.tasks.iter().position(|it| it.reward.art).is_some_and(|art| art < task) {
+        let art = gear::factions::factions().faction(def.faction).expect("its house").art;
         let earned = character.arts.earned.get_or_insert_with(Vec::new);
         earned.resize(3, 0);
         earned[usize::from(art) - 1] = gear::arts::EARNED_ART;

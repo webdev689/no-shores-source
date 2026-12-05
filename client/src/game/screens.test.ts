@@ -300,7 +300,7 @@ test("a faction's rise opens its choice of fragments, and Escape steps out of it
   assert.equal(ui.boxOf('npc-rows'), null, 'then the screen closes');
 });
 
-test("an Art or a Tenet its road has not earned stands locked on the Art's screen, saying which road earns it", () => {
+test("an Art or a Tenet its quest has not earned stands locked on the Art's screen, saying which quest earns it", () => {
   const sample = sampleGear();
   const gear = { ...sample, arts: { ...sample.arts!, earned: [0b011, 0, 0] } };
   const { click, open, asked, labelOf } = menu(gear);
@@ -308,9 +308,9 @@ test("an Art or a Tenet its road has not earned stands locked on the Art's scree
   click('art-diamond');
   click('art-2');
   assert.deepEqual(asked, [], 'an Art not earned is refused before any ask');
-  assert.match(labelOf('art-2') ?? '', /not earned\. Earned on the Lamplighters' road\.$/);
+  assert.match(labelOf('art-2') ?? '', /not earned\. Earned on the Lamplighters' quest\.$/);
   assert.doesNotMatch(labelOf('art-1') ?? '', /not earned/);
-  assert.match(labelOf('spell-arcLash') ?? '', /not earned\. Earned on the Stormcallers' road\.$/, 'its second Tenet');
+  assert.match(labelOf('spell-arcLash') ?? '', /not earned\. Earned on the Stormcallers' quest\.$/, 'its second Tenet');
   assert.doesNotMatch(labelOf('spell-quicken') ?? '', /not earned/, 'its first, earned');
   assert.doesNotMatch(labelOf('spell-tempest') ?? '', /not earned/);
 });
@@ -340,7 +340,7 @@ test("a fragment choice waiting is offered on the Art's screen: its fragments no
   assert.equal(every.ui.boxOf('arts-choice'), null, 'every fragment owned: the room pays the choice in Aurem');
 });
 
-test("with no Art worn, the Character page says a house's road gives one, and the Arts' screen shows all three locked", () => {
+test("with no Art worn, the Character page says a house's quest gives one, and the Arts' screen shows all three locked", () => {
   const sample = sampleGear();
   const gear = { ...sample, arts: { ...sample.arts!, art: 0, earned: [0, 0, 0] } };
   const { ui, click, open, asked, labelOf } = menu(gear);
@@ -350,7 +350,7 @@ test("with no Art worn, the Character page says a house's road gives one, and th
   click('art-diamond');
   assert.ok(ui.boxOf('arts-page'), "the Arts' screen opens");
   for (const art of ARTS) {
-    assert.match(labelOf(`art-${art.id}`) ?? '', /not earned\. Earned on the .+ road\.$/, `${art.name} locked`);
+    assert.match(labelOf(`art-${art.id}`) ?? '', /not earned\. Earned on the .+ quest\.$/, `${art.name} locked`);
     assert.doesNotMatch(labelOf(`art-${art.id}`) ?? '', /worn/, 'none worn');
   }
   click('art-1');

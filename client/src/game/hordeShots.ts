@@ -14,14 +14,14 @@ import { QUESTS, trackedOf } from './quests/questBook.ts';
 
 const DUSK = '#4a5662';
 const STORM_ART = 1;
-const ROAD = QUESTS.findIndex((quest) => quest.id === 'stormcallers-quest') + 1;
+const HOUSE_QUEST = QUESTS.findIndex((quest) => quest.id === 'stormcallers-quest') + 1;
 /** The place of the Stormcallers' task of id `id`. */
-const taskOf = (id: string) => QUESTS[ROAD - 1]?.tasks.findIndex((task) => task.id === id) ?? -1;
+const taskOf = (id: string) => QUESTS[HOUSE_QUEST - 1]?.tasks.findIndex((task) => task.id === id) ?? -1;
 const HORDE_TASK = taskOf('the-horde');
 
 /** The Stormcallers' quest at `task`, with more of the room's word. */
 const onTask = (task: number, more: Partial<QuestState> = {}): QuestState => ({
-  quest: ROAD,
+  quest: HOUSE_QUEST,
   task,
   counts: [],
   done: [0, 0, 0, 0],

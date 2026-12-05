@@ -1,7 +1,7 @@
 ---
 type: decision
 date: 2026-11-29
-status: in force
+status: replaced
 ---
 # No Sound in the Patrol Zone Plays at Random
 
@@ -29,3 +29,5 @@ Each of these calls is the owner's to change.
 | Starting soon, and the start | No sound: the banner's beat and the beacon stay | The drop's thud and the gain's chime are the item pickup's sound |
 | The last ten seconds' tick | Heard only in the event's ring, where its banner counts the seconds | Off the ground no countdown shows, and the page turn repeating each second is the noise heard |
 | A heroic task missed | Its refusal heard only in the event's ring | The same: heard from anywhere it plays at random |
+
+Replaced by [[Every Patrol Zone Goes With All It Holds, and the Passages With It]]: every patrol zone goes.

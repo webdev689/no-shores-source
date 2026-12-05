@@ -41,7 +41,7 @@ it for paths, many times a second. It is DFO's own navmesh, Recast and Detour in
 steps and numbers, which were project-final's ([[Pick - project-final AI]]). A course's room bakes one over its
 course and 30 m of ground about it (a course laid over open sea, its blocks' tops alone); a node's room over a 70 m
 square of its own land by its first spawn, where its garrison stands ([[Enemies]]), one more 70 m square round each
-place a house's road stands a group at ([[Quests]]), and one round a Breach's gate's hollow, 47 m each way of its
+place a house's quest stands a group at ([[Quests]]), and one round a Breach's gate's hollow, 47 m each way of its
 middle, where its zone stands one ([[Breaches]]), each among the boxes of its layout inside it, which its node
 file holds; a dungeon's room over the whole dungeon ([[Dungeons]]). Each foe finds its way on the mesh that holds its
 post, or with none the one whose square holds where it stands, and on the node's own otherwise; a gate's foe on its

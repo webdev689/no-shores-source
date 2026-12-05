@@ -193,7 +193,7 @@ impl Room {
     }
 
     /// The step a player's task waits on in this node, if any: its goal's quest, task and place in the task; the
-    /// road's first, then the story's.
+    /// quest's first, then the story's.
     fn step_wanted(&self, player: PlayerId) -> Option<([usize; 3], &'static GoalDef)> {
         let node = self.quests.node.as_deref()?;
         let character = &self.players.get(&player)?.character;

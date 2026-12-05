@@ -97,7 +97,7 @@ test('a scene its keeper says alone is said in their open screen a line at a tim
   }
 });
 
-test('closing the screen mid-scene ends the scene, so the roads never wait on it', async () => {
+test('closing the screen mid-scene ends the scene, so the quests never wait on it', async () => {
   const holder = globalThis as unknown as Record<string, unknown>;
   const wasFrame = holder['requestAnimationFrame'];
   holder['requestAnimationFrame'] = () => 0;

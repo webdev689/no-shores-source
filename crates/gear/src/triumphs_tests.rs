@@ -48,7 +48,7 @@ fn the_file_reads_with_ids_of_their_own_and_only_moments_the_rules_count() {
     let ids: BTreeSet<&str> = triumphs().map(|triumph| triumph.id.as_str()).collect();
     assert_eq!(ids.len(), triumphs().count(), "no two triumphs share an id");
     let kinds =
-        ["felled", "run", "seal", "breach", "garrison", "gathered", "road", "lore", "fish", "waves", "searched"];
+        ["felled", "run", "seal", "breach", "garrison", "gathered", "house_quest", "lore", "fish", "waves", "searched"];
     for triumph in triumphs() {
         assert!(kinds.contains(&triumph.moment.as_str()), "{}: {}", triumph.id, triumph.moment);
         assert!(triumph.target > 0, "{}", triumph.id);
@@ -199,13 +199,13 @@ fn both_tiers_won_before_triumphs_count_each_steward_once_toward_again_and_again
 #[test]
 fn a_houses_quest_finished_before_triumphs_counts_as_the_character_is_read() {
     let mut character = Character::starting();
-    let road = crate::quests::Road { done: true, ..crate::quests::Road::default() };
-    character.quests.roads.insert("lamplighters-quest".to_owned(), road);
+    let place = crate::quests::QuestPlace { done: true, ..crate::quests::QuestPlace::default() };
+    character.quests.places.insert("lamplighters-quest".to_owned(), place);
     let read = Character::from_json(&character.to_json()).expect("read");
     assert_eq!(read.progress(triumph("a-houses-road")), 1);
-    let walking = crate::quests::Road::default();
+    let walking = crate::quests::QuestPlace::default();
     let mut unfinished = Character::starting();
-    unfinished.quests.roads.insert("veiled-quest".to_owned(), walking);
+    unfinished.quests.places.insert("veiled-quest".to_owned(), walking);
     let read = Character::from_json(&unfinished.to_json()).expect("read");
     assert_eq!(read.progress(triumph("a-houses-road")), 0, "a quest still walked is not finished");
 }

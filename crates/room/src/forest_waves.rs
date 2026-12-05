@@ -151,7 +151,7 @@ impl Room {
             return false;
         }
         let Some(character) = self.players.get(&player).map(|found| &found.character) else { return false };
-        let (defs, lane) = (self.quest_defs(), gear::quests::Lane::Road);
+        let (defs, lane) = (self.quest_defs(), gear::quests::Lane::House);
         let Some((quest, _)) = character.now_in(defs, lane) else { return false };
         let asks = character.unmet_in(defs, lane).any(|(_, goal)| goal.kind() == gear::quests::GoalKind::Waves);
         let house = gear::factions::factions().faction(defs.quests[quest].faction).map(|house| house.art);

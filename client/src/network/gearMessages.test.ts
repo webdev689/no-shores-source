@@ -376,7 +376,7 @@ test("the ship's, crew's, story's and bounties' asks carry the numbers the proto
   assert.equal(new Set(numbers).size, numbers.length, 'no two asks share a number');
 });
 
-test("the roads' part of the gear message reads back: the quest walked, its counts, what is done, earned and waiting, and where its goal stands", () => {
+test("the quests' part of the gear message reads back: the quest walked, its counts, what is done, earned and waiting, and where its goal stands", () => {
   const builder = new flatbuffers.Builder(256);
   const counts = Gear.createQuestCountsVector(builder, [2, 0]);
   const done = Gear.createQuestsDoneVector(builder, [1, 0, 0, 0]);
@@ -457,7 +457,7 @@ test("a step reads back: its clock, each goal's failures, the figures walking an
   assert.deepEqual(read?.horde, { left: 12, all: 29 }, "a horde's foes left and all of them");
 });
 
-test("the roads' asks carry the numbers the protocol reads them by, with the keeper and the fragment they name", async () => {
+test("the quests' asks carry the numbers the protocol reads them by, with the keeper and the fragment they name", async () => {
   const number = await askNumber();
   assert.deepEqual([ASKS.speakWith, ASKS.chooseFragment], [number('SPEAK'), number('CHOOSE_FRAGMENT')]);
   assert.equal(ASKS.acquire, number('ACQUIRE'));

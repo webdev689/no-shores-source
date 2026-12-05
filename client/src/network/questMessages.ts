@@ -69,10 +69,10 @@ export function questOf(gear: Gear): QuestState {
   };
 }
 
-/** The story walked beside the road as a message holds it, read as a road is (`questOf`): the story quest by its
- *  place counted from 1 (0 for none), its task, its counts, each quest done, and where its next goal with a place
- *  stands in the player's room; while a step of it runs there (its failures sent), its failures and its figure, which
- *  the road's word carries too, to be drawn. */
+/** The story walked beside the house's quest as a message holds it, read as that is (`questOf`): the story quest
+ *  by its place counted from 1 (0 for none), its task, its counts, each quest done, and where its next goal with a
+ *  place stands in the player's room; while a step of it runs there (its failures sent), its failures and its
+ *  figure, which the house's quest's word carries too, to be drawn. */
 export function storyOf(gear: Gear): QuestState {
   const [x, y, reach] = Array.from(gear.storyAtArray() ?? []);
   const fails = Array.from(gear.storyFailsArray() ?? []);

@@ -1,5 +1,5 @@
 //! The sea room under load, measured as the host drives it: each tick, then every player's snapshot cut for them, at
-//! 1, 8 and 16 players at sea among hostile ships, in one fight, and on boarded decks; and each road's group standing
+//! 1, 8 and 16 players at sea among hostile ships, in one fight, and on boarded decks; and each quest's group standing
 //! in its patrol's room for the first time, its place's mesh baked then, from the bake's files; and the 18 Elite
 //! Dungeons forged and opened. Run by hand, in release, to print the numbers (median, p99 and slowest milliseconds a
 //! tick, and bytes a player a tick; milliseconds an opening and a standing; the slowest forge and opening):
@@ -205,7 +205,7 @@ fn load_on_decks() {
 #[ignore = "a measurement, run by hand in release, after `npm run bake`"]
 // The wall clock is what this measures; the rules themselves never read it.
 #[allow(clippy::disallowed_methods)]
-fn load_of_a_roads_groups_standing() {
+fn load_of_a_quests_groups_standing() {
     use gear::quests::{Goal, Slay, quests};
     for (quest, def) in quests().quests.iter().enumerate() {
         for (task, goals) in def.tasks.iter().map(|task| &task.goals).enumerate() {
@@ -219,7 +219,7 @@ fn load_of_a_roads_groups_standing() {
                 let start = Instant::now();
                 assert!(open_node(text.as_bytes()));
                 let opening = start.elapsed().as_secs_f64() * 1000.0;
-                let character = on_road(quest, task);
+                let character = on_quest(quest, task);
                 let ticks = with_open(|opened| {
                     let Opened::Land { room, .. } = opened else { panic!("a node's room") };
                     let player = room.join().unwrap();
@@ -253,7 +253,7 @@ fn load_of_a_roads_groups_standing() {
 }
 
 /// A character on a quest's task: pledged to its house, every quest before it done.
-fn on_road(quest: usize, task: usize) -> gear::Character {
+fn on_quest(quest: usize, task: usize) -> gear::Character {
     let mut character = gear::Character::starting();
     // A quest is walked past the prologue, which a patrol's gate asks for.
     character.story.prologue = true;

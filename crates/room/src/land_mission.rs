@@ -160,7 +160,7 @@ impl Room {
         let mut walked = false;
         for found in self.players.values() {
             let character = &found.character;
-            if character.quests.roads.get(&defs.quests[quest].id).is_some_and(|road| road.done) {
+            if character.quests.places.get(&defs.quests[quest].id).is_some_and(|place| place.done) {
                 return true;
             }
             let lanes = gear::quests::LANES.into_iter().filter_map(|lane| character.now_in(defs, lane));

@@ -1,4 +1,4 @@
-//! A road's goals, each kind with the fields it reads and no others: read from `content/quests/quests.json` with the
+//! A quest's goals, each kind with the fields it reads and no others: read from `content/quests/quests.json` with the
 //! words the tracker shows, how many times it is met, the scene said and the reward given as it is, a field missing or
 //! left over named as the file is read; and what of each the rooms read. What meets each is `quest_meet.rs`.
 

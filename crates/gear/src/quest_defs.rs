@@ -73,7 +73,7 @@ pub struct TaskDef {
 
 /// One quest: its id, name, faction (0 the opening), the quests done before it is walked (by id), the scene played as
 /// it is first walked, its tasks, and the task a character kept before it held any place in it reads at (`kept`, its
-/// first when left out). A `story` quest is walked beside the house's road, from the pledge (`Lane::Story`).
+/// first when left out). A `story` quest is walked beside the house's quest, from the pledge (`Lane::Story`).
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct QuestDef {
@@ -285,16 +285,16 @@ impl QuestsDef {
 }
 
 /// What a story quest may not hold, said in a line: it is every house's (faction 0), offered by no keeper, and holds no
-/// lesson of riding or using and no keeper's gift, the first horse or the ship, which stay the roads'. A varied step
-/// and setting sail it may hold, as the second mission follows a porter and ends setting sail.
+/// lesson of riding or using and no keeper's gift, the first horse or the ship, which stay the houses' quests'. A
+/// varied step and setting sail it may hold, as the second mission follows a porter and ends setting sail.
 fn story_problem(quest: &QuestDef) -> Option<String> {
-    let road_only = |goal: &GoalDef| matches!(goal.goal, Goal::Ride(_) | Goal::Use(_));
+    let house_only = |goal: &GoalDef| matches!(goal.goal, Goal::Ride(_) | Goal::Use(_));
     let keepers = |reward: &RewardDef| reward.gift.is_some() || reward.horse || reward.ship;
     let tasks = || quest.tasks.iter();
     let wrong = quest.faction != 0
         || quest.offer.is_some()
         || tasks().any(|task| keepers(&task.reward))
-        || tasks().flat_map(|task| &task.goals).any(|goal| road_only(goal) || keepers(&goal.reward));
+        || tasks().flat_map(|task| &task.goals).any(|goal| house_only(goal) || keepers(&goal.reward));
     (quest.story && wrong).then(|| {
         format!(
             "{}: a story quest is every house's, offered by none, with no lesson of riding or using, or gift",
