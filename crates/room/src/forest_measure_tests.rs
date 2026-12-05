@@ -60,30 +60,35 @@ fn walk_to(room: &mut Room, walker: &mut Walker, [x, y]: [f64; 2], (stop, hold):
     true
 }
 
-/// A barren block's waves felled as they come: the foes felled and the seconds from the first wave's call.
+/// A barren block's waves felled as they come: the foes felled and the seconds from the first wave's call, a foe the
+/// walker gives up on taken out so the next wave comes, and its seconds not counted.
 fn fell_waves(room: &mut Room, walker: &mut Walker) -> (usize, f64) {
-    let (mut felled, from) = (0, walker.ticks);
+    let (mut felled, mut seconds) = (0, 0.0);
     loop {
         let waves = room.forest_block().and_then(|block| block.waves.clone());
         let Some(waves) = waves.filter(|waves| !waves.cleared) else { break };
-        let called = waves.called;
         let waited = walker.ticks;
-        while room
-            .forest_block()
-            .and_then(|block| block.waves.as_ref())
-            .is_some_and(|now| !now.cleared && now.called == called)
-            && walker.ticks - waited < WAIT_TICKS
-        {
+        let brought = |room: &Room| {
+            room.forest_block()
+                .and_then(|block| block.waves.as_ref())
+                .is_none_or(|now| now.cleared || now.called != waves.called)
+        };
+        while !brought(room) && walker.ticks - waited < WAIT_TICKS {
             let me = room.fighter(walker.player).expect("in").body;
             walker.step(room, [me.x, me.y, me.z], 0.0, false);
         }
-        let (count, ..) = clear_with(room, walker);
-        felled += count;
-        if walker.ticks - waited >= WAIT_TICKS {
+        if !brought(room) {
             break;
         }
+        seconds += f64::from(walker.ticks - waited) / 60.0;
+        let (count, _, fought) = clear_with(room, walker);
+        (felled, seconds) = (felled + count, seconds + fought);
+        let standing = room.forest_block().and_then(|block| block.waves.as_ref()).map(|now| now.standing.clone());
+        for id in standing.unwrap_or_default() {
+            room.foes.remove(&id);
+        }
     }
-    (felled, f64::from(walker.ticks - from) / 60.0)
+    (felled, seconds)
 }
 
 /// A block walked from its arrival with nothing standing, its trail turn by turn to its way on: with `visit`, at each
@@ -134,6 +139,10 @@ fn measure_the_forest() {
         let mut walker = kitted(&mut room);
         let (bands, _, fought) = clear_with(&mut room, &mut walker);
         let (waves, waved) = fell_waves(&mut room, &mut walker);
+        let called = room.forest_block().and_then(|block| block.waves.as_ref()).map(|waves| (waves.called, waves.most));
+        if let Some((called, most)) = called {
+            eprintln!("  waves brought {called} of {most}");
+        }
         let (bodies, nodes, walked) = walk_block(&tract, depth, true);
         let (.., trail) = walk_block(&tract, depth, false);
         let key = &tract.key;
@@ -183,4 +192,28 @@ fn count_the_forest() {
         each(ferns, blocks),
         each(ponds, blocks)
     );
+}
+
+#[test]
+fn the_bands_forest_is_the_rooms_own() {
+    use gear::band::forest;
+    let pays_as = |number: u8| {
+        let kind = ::foes::foe_type(number).expect("a foe type").role as u8;
+        crate::power::worth_of(kind).expect("a kind that pays")
+    };
+    for depth in 1..=forest::DEEPEST {
+        let (members, elites) = crate::forest_waves::forest_foes::roster_of(depth);
+        let (paid, led) = forest::roster(depth);
+        let members: Vec<_> = members.iter().map(|&(number, rank)| (pays_as(number), rank as u8)).collect();
+        assert_eq!(members, paid, "depth {depth}'s members");
+        assert_eq!(elites.iter().map(|&number| pays_as(number)).collect::<Vec<_>>(), led, "depth {depth}'s Elites");
+        let depth = u32::from(depth);
+        assert_eq!(forest::waves_at(depth as u8), f64::from(crate::forest_waves::waves_at(depth)), "waves");
+        assert_eq!(forest::dungeon_tier(depth as u8), crate::forest_dungeon::dungeon_tier(depth), "tier");
+        assert_eq!(Some(forest::levels(depth as u8)), crate::forest_dead::forest_levels(HUB, depth), "levels");
+    }
+    assert_eq!(crate::forest_dead::forest_place(HUB), Some(forest::FOREST_TABLE), "the table");
+    let forest = wilds::forest(HUB).expect("Underbough's forest");
+    assert_eq!(forest.tracts.len() as f64, forest::BLOCKS, "a round's blocks");
+    assert_eq!(forest::SEARCH_SECONDS, SEARCH_TICKS as f64 / 60.0, "a search's hold");
 }
