@@ -360,7 +360,7 @@ test("an explore hub's sheet is its layout's: its town standing, its keepers, it
 });
 
 test('land with no layout, an island, shows its ground, its edge and where players land', () => {
-  const isle: NodeInfo = { ...SOCIAL, id: 'isle-cove-1', kind: 'patrol', name: 'A cove', stations: [] };
+  const isle: NodeInfo = { ...SOCIAL, id: 'isle-cove-1', kind: 'field', name: 'A cove', stations: [] };
   const sheet = landSheetOf(isle, landmass(), (x) => (x < 1000 ? -1 : 3));
   assert.ok(sheet.coast.length > 0, 'its shore');
   assert.equal(sheet.standing.length, 0);

@@ -6,7 +6,7 @@ import { Labels, type Project } from './screenMarks.ts';
 
 const DOWNS: LayoutMarks = {
   id: 'downs',
-  kind: 'patrol',
+  kind: 'mission',
   name: 'Downs',
   ring: [
     [0, 0],
@@ -16,7 +16,7 @@ const DOWNS: LayoutMarks = {
   ],
   areas: [
     { kind: 'hamlet', name: 'Saltgrass', at: [300, 300], radius: 150 },
-    { kind: 'gate', name: '', at: [900, 900], radius: 40, leadsTo: 'burned-mill' },
+    { kind: 'gate', name: '', at: [900, 900], radius: 40 },
   ],
   paths: [
     {
@@ -66,7 +66,7 @@ test('close, a layout draws its section ring, its areas, its paths by width and 
   assert.equal(drawn.dots.length, 1, 'the gate');
   const names = labels.marks.flatMap((mark) => (mark.shape === 'label' ? [mark.text] : []));
   assert.ok(names.includes('Saltgrass · hamlet'));
-  assert.ok(names.includes('Gate to burned-mill'));
+  assert.ok(names.includes('gate'));
 });
 
 test('from afar a path keeps a width that is seen, a track wider than a footpath', () => {

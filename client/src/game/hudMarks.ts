@@ -35,7 +35,7 @@ export interface ScreenMark {
 
 const GLYPHS: Record<MarkKind, string> = {
   social: '⌂',
-  patrol: '◇',
+  field: '◇',
   mission: '◆',
   dungeon: '▼',
   boss: '☠',
@@ -51,7 +51,7 @@ const LOCK_GLYPH = 'lock';
 /** Each kind's colour, and a locked node's. */
 const KIND_COLOURS: Record<MarkKind | 'locked', string> = {
   social: '#f3cf6a',
-  patrol: '#8ed081',
+  field: '#8ed081',
   mission: '#7fb4ee',
   dungeon: '#c193e6',
   boss: '#ee7c6e',

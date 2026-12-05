@@ -35,9 +35,6 @@ pub struct Space {
     pub reach: f64,
     pub level: f64,
     pub roofed: bool,
-    /// For a gate, the node it leads to.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub leads_to: Option<String>,
 }
 
 /// How a connection is walked.
@@ -123,13 +120,10 @@ pub fn map(drawn: &Drawn, land: &Land) -> Map {
         reach,
         level: (land.level)(at),
         roofed: roofed(at, reach),
-        leads_to: None,
     };
     let mut map = Map::default();
     for area in drawn.areas {
-        let mut each = space(SpaceKind::Area(area.kind), &area.name, area.at, area.radius);
-        each.leads_to.clone_from(&area.leads_to);
-        map.spaces.push(each);
+        map.spaces.push(space(SpaceKind::Area(area.kind), &area.name, area.at, area.radius));
     }
     // A way comes to a piece at the water off the strand (`pieces_harbour::way_in`), past its reach where it stands out
     // over the water, as a fort does; the map runs it on along the piece's deck to its middle.

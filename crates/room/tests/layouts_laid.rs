@@ -55,7 +55,7 @@ fn every_gate_and_signpost_stands_on_open_ground_at_its_floors_level() {
         for area in gates {
             let over = buried(laid, layout, area.at);
             if over > 0.25 {
-                failed.push(format!("{}: {:?} to {:?} under {over:.1} m of rock", layout.id, area.kind, area.leads_to));
+                failed.push(format!("{}: {:?} under {over:.1} m of rock", layout.id, area.kind));
             }
         }
         for prop in layout.seating.props.iter().filter(|prop| layout::pieces::model::SIGNPOSTS.contains(&prop.model)) {

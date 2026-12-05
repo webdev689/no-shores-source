@@ -22,7 +22,7 @@ const bytes = await readFile(
   builtFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url)),
 );
 const module = WebAssembly.compile(bytes);
-const patrol = { id: 'saltgrass-downs', name: 'The Saltgrass Downs', kind: 'patrol' } as NodeInfo;
+const patrol = { id: 'saltgrass-downs', name: 'The Saltgrass Downs', kind: 'field' } as NodeInfo;
 
 /** The landmass shown, by its id, and each landmass's nodes as it lays them. */
 type Lands = { shown: string; readonly laid: Readonly<Record<string, readonly NodeInfo[]>> };

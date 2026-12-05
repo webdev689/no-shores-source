@@ -21,7 +21,7 @@ fn node_file() -> Value {
         json!({ "width": 4, "height": 4, "left_m": -2000.0, "top_m": -2000.0, "cell_m": 1000.0,
             "first_column": 0, "first_row": 0, "data": vec![value; 16] })
     };
-    json!({ "id": "glade", "kind": "patrol", "name": "The Glade", "continent": "square",
+    json!({ "id": "glade", "kind": "outpost", "name": "The Glade", "continent": "square",
         "ring": [[-50.0, -50.0], [50.0, -50.0], [50.0, 50.0], [-50.0, 50.0]], "spawns": [[0.0, 0.0]],
         "bounds": [-150.0, -150.0, 150.0, 150.0],
         "ground": { "land": grid(10.0), "lake_level": vec![0.0; 16], "rivers": [], "roads": [], "towns": [],
@@ -111,14 +111,14 @@ fn every_open_node_file_the_bake_writes_opens_a_room_on_its_window_and_boxes() {
     let square = r#"{ "continents": [{ "id": "square", "outline": [[200000, 300000], [320000, 300000], [320000, 420000], [200000, 420000]] }], "isles": [] }"#;
     let edits = r#"{ "strokes": [],
         "city": { "id": "sunspire", "name": "Sunspire", "centre": [319000, 360000], "motif": "beacon" },
-        "nodes": [{ "id": "glade", "kind": "patrol", "name": "The Glade",
+        "nodes": [{ "id": "glade", "kind": "mission", "name": "The Glade",
             "ring": [[260000, 360000], [261000, 360000], [261000, 361000], [260000, 361000]], "spawns": [[260500, 360500]] }] }"#;
     let layout = world::layout::parse(square).unwrap();
     let edits = land::edits::parse(edits).unwrap();
     let nodes = bake::nodes_of(&layout.continents[0], edits, &bake::Builders::default()).unwrap();
     assert_eq!(nodes.iter().map(|node| node.id.as_str()).collect::<Vec<_>>(), ["glade", "sunspire-social"]);
     for mut node in nodes {
-        // A social space still locked takes no player, as a locked patrol area does; opened, it stands as any other.
+        // A social space still locked takes no player, as a locked mission does; opened, it stands as any other.
         let locked = node.id == "sunspire-social";
         assert_eq!(node.locked, locked, "{} is locked: only Overlook's social space is open", node.id);
         assert!(open_node(serde_json::to_string(&node).unwrap().as_bytes()), "{} opens", node.id);
@@ -493,7 +493,9 @@ fn an_elite_dungeons_node_is_joined_before_its_entrance_and_sends_it() {
 
 #[test]
 fn a_node_says_why_its_gate_shuts_to_a_kept_character_or_a_new_one() {
-    assert!(open_node(node_file().to_string().as_bytes()));
+    let mut elite = node_file();
+    elite["kind"] = json!("dungeon");
+    assert!(open_node(elite.to_string().as_bytes()));
     assert!(set_difficulty(1));
     assert_eq!(shut(0, b""), "Opens after the prologue.");
     let mut past = gear::Character::starting();

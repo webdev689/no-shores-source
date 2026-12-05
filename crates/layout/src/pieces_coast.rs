@@ -163,7 +163,7 @@ pub fn hulks(kit: &mut Kit, area: &Area, toward: [f64; 2]) {
     let middle = area.at;
     let salvage = kit.pick(&model::CRATES);
     kit.prop(salvage, middle, yaw_toward(toward));
-    // Out round the open middle, where its way ends and the way round it runs (`clearing::round_rim`).
+    // Out round the open middle, where its way ends.
     let hulls: [(u32, f64, f64); 5] = [
         (model::GREAT_SHIP, 60.0, 2.8),
         (model::SHIP, 46.0, 1.1),

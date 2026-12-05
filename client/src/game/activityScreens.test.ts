@@ -20,7 +20,7 @@ const FRIDAY_NINE = 29_919_420;
 const downs = {
   id: 'saltgrass-downs',
   name: 'The Saltgrass Downs',
-  kind: 'patrol',
+  kind: 'field',
   continent: 'continent-1',
 } as NodeInfo;
 const gearAt = (level: number, activity: ActivityRecord) => ({ level, prologueDone: true, activity }) as GearState;

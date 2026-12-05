@@ -84,8 +84,8 @@ const PLAN = {
   },
 } as never;
 const SOCIAL = { id: 'overlook-social', kind: 'social', continent: 'continent-1' } as const;
-const DOWNS = { id: 'saltgrass-downs', kind: 'patrol', continent: 'continent-1' } as const;
-const COVE = { id: 'isle-3-00000000000000ff', kind: 'patrol', continent: 'continent-1' } as const;
+const DOWNS = { id: 'saltgrass-downs', kind: 'field', continent: 'continent-1' } as const;
+const COVE = { id: 'isle-3-00000000000000ff', kind: 'field', continent: 'continent-1' } as const;
 const docked = (aim: LandingAim): Berthed => ({
   aim,
   berth: { at: [100, 200], offing: [100, -400] },

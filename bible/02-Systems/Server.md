@@ -509,11 +509,8 @@ the three factions'; an explore hub's town's, Underbough's Mage, vault and mail,
 (`shape_spots`, Overlook's alone) and in Overlook's, `board`, the bounty board's counter, where a player stands before
 it (none in any other node); and whether it is locked: each mission the open list,
 `content/world/open.json`, does not name ([[World Map]], "Seen whole, reached by nodes"), and each city's social space
-but Overlook's ([[Only Overlook's Social Space Opens for Now]]); and its gates: the nodes its layout's gates and way in
-lead to, each with a layout of its own (a patrol area's instances of its region, [[World Map]], "Regions"; no drawn
-node is a patrol area, so no layout's gate leads anywhere); the host lets a player into a node from any node whose
-gates lead there (`server/arrival.ts`, `gatedFrom`). The index lists each node's
-id, kind, name, continent, rect and gates, which the host reads to judge arrivals. A locked node's room opens but takes
+but Overlook's ([[Only Overlook's Social Space Opens for Now]]). The index lists each node's id, kind, name, continent
+and rect, which the host reads to judge arrivals. A locked node's room opens but takes
 no player. The bake builds the nine continents' 155 nodes (146 drawn, the town Underbough among them, and nine cities'
 social spaces), a few at a time, its boxes keeping to what is drawn ([[Layouts]], "Boxes"); how long it takes on a CI
 runner and how much it writes is unchecked. `server`,

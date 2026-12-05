@@ -38,7 +38,7 @@ export interface IslandGlyph {
  *  it cannot be chosen if it cannot, and its press. An Elite Dungeon that is the week's Abyss is `abyss`. */
 export interface IslandEntry {
   readonly id: string;
-  readonly kind: Exclude<NodeKind, 'patrol'> | 'playlist' | 'depths' | 'outposts' | 'explore';
+  readonly kind: Exclude<NodeKind, 'field'> | 'playlist' | 'depths' | 'outposts' | 'explore';
   readonly name: string;
   readonly line: string;
   readonly levels: string | null;

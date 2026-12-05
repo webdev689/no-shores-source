@@ -36,10 +36,9 @@ const [PORT, AT_PORT]: [number, number][] = [
   [2_000_000, 1_000_000],
   [2_000_000, 1_003_000],
 ];
-const reach = (gatedFrom: string[] = []): Reach => ({
+const reach = (): Reach => ({
   continent: 'continent-1',
   coast: COAST,
-  gatedFrom,
   locked: false,
   ports: [PORT],
   social: false,
@@ -82,12 +81,9 @@ test('a node is landed at from the sea at any tier the voyage set out at, its sh
   assert.ok(LANDFALL_M > SIDE.coastReachM);
 });
 
-test('a gate takes a player into a node from a node whose gate leads there, at the same seas', () => {
-  const gated = reach(['saltgrass-downs']);
-  assert.equal(arrives('node-burned-mill', 'node-saltgrass-downs', null, gated), true);
-  assert.equal(arrives('node-burned-mill--elite', 'node-saltgrass-downs--elite', null, gated), true);
-  assert.equal(arrives('node-burned-mill--elite', 'node-saltgrass-downs', null, gated), false, 'at another tier');
-  assert.equal(arrives('node-burned-mill', 'node-tidewall', null, gated), false, 'no gate leads from there');
+test('no node leads into another: one is not come to from another node’s room', () => {
+  assert.equal(arrives('node-burned-mill', 'node-overlook-social', null, reach()), false);
+  assert.equal(arrives('node-burned-mill--elite', 'node-overlook-social--elite', null, reach()), false);
 });
 
 test('a run is entered from its node’s room, and left back into it at its seas', () => {
@@ -178,15 +174,13 @@ test('a player stands out of an entrance only as they come out of its dungeon or
 
 test('a node’s reach reads from the bake’s index, and a ship’s place from the kept character', () => {
   const index = [
-    { id: 'saltgrass-downs', kind: 'patrol', continent: 'continent-1', gates: ['burned-mill', 'broken-causeway'] },
-    { id: 'burned-mill', kind: 'mission', continent: 'continent-1', gates: ['saltgrass-downs'] },
+    { id: 'burned-mill', kind: 'mission', continent: 'continent-1' },
     { id: 'overlook-social', kind: 'social', continent: 'continent-1' },
   ];
   const continents = [{ id: 'continent-1', outline: COAST }];
   assert.deepEqual(reachOf(index, continents, 'burned-mill', [PORT]), {
     continent: 'continent-1',
     coast: COAST,
-    gatedFrom: ['saltgrass-downs'],
     locked: false,
     ports: [PORT],
     social: false,
@@ -387,18 +381,12 @@ test("from the sea a node a region lists is landed on only with the ship off tha
   };
   const [weirlands, beacon] = [anchorage('The Weirlands'), anchorage('The Beacon Shore')];
   const reachOfNode = (id: string, kind: string) =>
-    reachOf([{ id, kind, continent: 'continent-1' }, ...gates], layout.continents, id);
-  const gates = [{ id: 'saltgrass-downs', kind: 'patrol', continent: 'continent-1', gates: ['burned-mill'] }];
+    reachOf([{ id, kind, continent: 'continent-1' }], layout.continents, id);
   const mill = reachOfNode('burned-mill', 'mission');
   assert.ok(mill && toCoast(weirlands, mill.coast) <= LANDFALL_M, 'off the Weirlands, in reach of the island');
   assert.equal(arrives('node-burned-mill', 'sea', beacon, mill), true, 'off the Beacon Shore');
   assert.equal(arrives('node-burned-mill', 'sea', weirlands, mill), false, 'off the Weirlands');
   assert.equal(arrives('node-burned-mill--elite', 'sea', weirlands, mill), false, 'at any tier');
-  assert.equal(
-    arrives('node-burned-mill', 'node-saltgrass-downs', weirlands, mill),
-    true,
-    'through a gate, from anywhere',
-  );
   const mission = reachOfNode('shrine-tides', 'mission');
   assert.equal(arrives('node-shrine-tides', 'sea', beacon, mission), false, 'a mission of the Weirlands');
   assert.equal(arrives('node-shrine-tides', 'sea', weirlands, mission), true);

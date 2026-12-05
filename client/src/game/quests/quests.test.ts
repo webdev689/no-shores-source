@@ -349,9 +349,9 @@ test("the HUD marks where the task's next goal stands in the node the player is 
   const east: Shot = { eye: [0, 0, 2], yaw: Math.PI / 2, pitch: 0, fov: 1, near: 0.1, far: 900 };
   const view = { width: 1280, height: 720 };
   const zone = (id: string, landing: readonly [number, number]) =>
-    ({ id, kind: 'patrol', name: id, continent: 'continent-1', ring: [], spawns: [landing], centre: landing }) as const;
+    ({ id, kind: 'field', name: id, continent: 'continent-1', ring: [], spawns: [landing], centre: landing }) as const;
   const there = zone(goal.node ?? '', [0, 900]);
-  const chart = { nodes: [there, zone('elsewhere', [0, 0])], layouts: [] };
+  const chart = { nodes: [there, zone('elsewhere', [0, 0])] };
   const afoot = (node: typeof there) => ({ on: 'land', node, at: [0, 0], marked: null, foes: [] }) as const;
   quests.guide(afoot(there), chart);
   const [mark] = quests.marks(east, view, [0, 0], () => 0);

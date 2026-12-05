@@ -1,16 +1,7 @@
-//! The paths' tests: the network joining a layout's areas, and the distances its ways keep.
+//! The paths' tests: the rivers its ways cross, and the distances its ways keep.
 
 use super::*;
-
-#[test]
-fn a_square_of_points_is_joined_by_a_tree_and_one_loop() {
-    let points = [[0.0, 0.0], [100.0, 0.0], [100.0, 100.0], [0.0, 100.0]];
-    let (tree, closing) = network(&points, 1);
-    assert_eq!(tree.len(), 3);
-    assert_eq!(closing.len(), 1);
-    let (none_tree, none_closing) = network(&points, 0);
-    assert_eq!((none_tree.len(), none_closing.len()), (3, 0));
-}
+use crate::brief::AreaKind;
 
 #[test]
 fn a_way_over_a_river_a_cell_wide_sets_foot_in_it_so_its_crossing_is_found() {
@@ -124,7 +115,7 @@ fn laid_by(capsules: &[[f64; 5]], hubs: [[f64; 2]; 2], seed: u32) -> Vec<Path> {
         })
         .collect();
     let blocked = Blocked(vec![false; count], walled, capsules.to_vec());
-    let area = |at: [f64; 2]| Area { kind: AreaKind::Hamlet, name: String::new(), at, radius: 20.0, leads_to: None };
+    let area = |at: [f64; 2]| Area { kind: AreaKind::Hamlet, name: String::new(), at, radius: 20.0 };
     let areas = [area(hubs[0]), area(hubs[1])];
     let (paths, joined) =
         lay(&field, (&areas, &hubs), &[(0, 1, Tier::Track)], &blocked, &[Vec::new(), Vec::new()], seed);

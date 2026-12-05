@@ -194,13 +194,7 @@ mod tests {
 
     #[test]
     fn an_area_s_ways_come_in_toward_its_neighbours_from_inside_its_reach() {
-        let area = |at: [f64; 2]| Area {
-            kind: AreaKind::Hamlet,
-            name: "Saltgrass".to_owned(),
-            at,
-            radius: 100.0,
-            leads_to: None,
-        };
+        let area = |at: [f64; 2]| Area { kind: AreaKind::Hamlet, name: "Saltgrass".to_owned(), at, radius: 100.0 };
         let areas = [area([0.0, 0.0]), area([400.0, 0.0]), area([0.0, -300.0])];
         let links = [(0, 1, Tier::Track), (2, 0, Tier::Footpath)];
         let near = neighbours(&areas, &links, 0);

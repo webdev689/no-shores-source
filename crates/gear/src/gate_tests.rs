@@ -1,4 +1,4 @@
-//! The gates: a patrol and the missions after the prologue, and the seas by level; a social space never shut.
+//! The gates: the missions after the prologue, and the seas by level; a social space never shut.
 
 use crate::activities::Weekly;
 use crate::character::Character;
@@ -13,18 +13,17 @@ fn at_level(level: u8, prologue: bool) -> Character {
 }
 
 #[test]
-fn patrols_and_missions_open_after_the_prologue() {
+fn missions_open_after_the_prologue() {
     let new = at_level(1, false);
-    assert_eq!(shut(&new, Place::Patrol, Difficulty::Normal), Some(Shut::Prologue));
     assert_eq!(shut(&new, Place::Mission, Difficulty::Normal), Some(Shut::Prologue));
-    assert_eq!(shut(&new, Place::Patrol, Difficulty::Abyss), Some(Shut::Prologue), "the prologue first");
-    assert_eq!(shut(&at_level(1, true), Place::Patrol, Difficulty::Normal), None);
+    assert_eq!(shut(&new, Place::Mission, Difficulty::Abyss), Some(Shut::Prologue), "the prologue first");
+    assert_eq!(shut(&at_level(1, true), Place::Mission, Difficulty::Normal), None);
     assert_eq!(shut(&new, Place::Node, Difficulty::Normal), None, "another node: the seas alone");
 }
 
 #[test]
 fn elite_seas_open_at_level_ten_and_abyss_seas_at_twenty() {
-    for place in [Place::Patrol, Place::Mission, Place::Node] {
+    for place in [Place::Mission, Place::Node] {
         assert_eq!(shut(&at_level(9, true), place, Difficulty::Elite), Some(Shut::Seas(Difficulty::Elite)));
         assert_eq!(shut(&at_level(10, true), place, Difficulty::Elite), None);
         assert_eq!(shut(&at_level(19, true), place, Difficulty::Abyss), Some(Shut::Seas(Difficulty::Abyss)));
@@ -67,7 +66,7 @@ fn an_elite_dungeon_opens_after_the_prologue_and_the_weeks_two_at_24_and_28() {
     }
     assert_eq!(Shut::Level(24).reason(), "Opens at level 24.");
     assert_eq!(
-        shut(&at_level(9, true), Place::Patrol, Difficulty::Elite),
-        shut_at(9, true, Place::Patrol, Difficulty::Elite)
+        shut(&at_level(9, true), Place::Mission, Difficulty::Elite),
+        shut_at(9, true, Place::Mission, Difficulty::Elite)
     );
 }

@@ -4,13 +4,12 @@
 
 type Point = readonly [number, number];
 
-/** One area of a layout: its kind, name, middle and reach; a gate names the node it leads to. */
+/** One area of a layout: its kind, name, middle and reach. */
 export interface AreaMark {
   readonly kind: string;
   readonly name: string;
   readonly at: Point;
   readonly radius: number;
-  readonly leadsTo?: string;
 }
 
 /** A way between the areas, with the laid ground's height at each point. */
@@ -53,7 +52,7 @@ interface Laid {
   readonly kind: string;
   readonly name: string;
   readonly ring: readonly Point[];
-  readonly areas: readonly (Omit<AreaMark, 'leadsTo'> & { readonly leads_to?: string })[];
+  readonly areas: readonly AreaMark[];
   readonly paths: readonly PathMark[];
   readonly ways?: readonly {
     readonly kind: WayMark['kind'];
@@ -72,12 +71,11 @@ export function layoutMarksOf(text: string): LayoutMarks[] {
     kind,
     name,
     ring,
-    areas: areas.map(({ kind: areaKind, name: areaName, at, radius, leads_to: leadsTo }) => ({
+    areas: areas.map(({ kind: areaKind, name: areaName, at, radius }) => ({
       kind: areaKind,
       name: areaName,
       at,
       radius,
-      ...(leadsTo === undefined ? {} : { leadsTo }),
     })),
     paths: paths.map(({ tier, points, heights }) => ({ tier, points, heights })),
     ways: (ways ?? []).map(({ kind: wayKind, width, points }) => ({

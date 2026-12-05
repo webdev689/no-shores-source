@@ -44,12 +44,9 @@ pub struct NodeFile {
     pub board: Option<[f64; 2]>,
     /// In a social space Shape visits, the places he may stand, one a week.
     pub shape_spots: Vec<[f64; 2]>,
-    /// Whether its room takes no player: a patrol area or mission until a pass is done on it ([`lock`]), or a social
-    /// space still locked (`city::social_open`).
+    /// Whether its room takes no player: a mission until a pass is done on it ([`lock`]), or a social space still
+    /// locked (`city::social_open`).
     pub locked: bool,
-    /// The nodes its layout's gates and way in lead to, each one laid: a patrol area's instances, an instance's patrol
-    /// area. The server lets a player through into a node only from one whose gate leads there.
-    pub gates: Vec<String>,
     /// The places the houses' roads name: each of its layout's areas.
     pub places: Vec<Place>,
     /// Its layout's paths, each its points, that a road's figure walks between places.
@@ -80,7 +77,7 @@ pub struct Counter {
     pub at: [f64; 2],
 }
 
-/// What a node's index lists of it: the server reads where each node's gates lead from it.
+/// What a node's index lists of it.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Listed {
     pub id: String,
@@ -88,19 +85,17 @@ pub struct Listed {
     pub name: String,
     pub continent: String,
     pub bounds: [f64; 4],
-    pub gates: Vec<String>,
 }
 
 impl From<&NodeFile> for Listed {
     fn from(node: &NodeFile) -> Self {
-        let NodeFile { id, kind, name, continent, bounds, gates, .. } = node;
-        let (id, name, continent, gates) = (id.clone(), name.clone(), continent.clone(), gates.clone());
-        Listed { id, kind: *kind, name, continent, bounds: *bounds, gates }
+        let NodeFile { id, kind, name, continent, bounds, .. } = node;
+        let (id, name, continent) = (id.clone(), name.clone(), continent.clone());
+        Listed { id, kind: *kind, name, continent, bounds: *bounds }
     }
 }
 
-/// The longest room name the server's router takes, the prefix of a node's room, and the longest ending one takes: a
-/// run of a patrol's last dungeon at Abyss.
+/// The longest room name the server's router takes, the prefix of a node's room, and the longest ending one takes.
 pub const ROOM_NAME_LIMIT: usize = 64;
 pub const NODE_ROOM: &str = "node-";
 pub const LONGEST_ENDING: &str = "--abyss--dungeon-2--run-00000000";
@@ -175,7 +170,6 @@ pub fn nodes_of(continent: &Continent, edits: Edits, builders: &Builders) -> Res
             board: None,
             shape_spots,
             locked: false,
-            gates: Vec::new(),
             places,
             paths,
             moorings: Vec::new(),
@@ -193,9 +187,6 @@ pub fn nodes_of(continent: &Continent, edits: Edits, builders: &Builders) -> Res
             || (whole(&node.ring), whole(&node.spawns)),
             |layout| (layout.ring.clone(), layout.spawns.clone()),
         );
-        // As the page's passages go: through an area that leads to a node with a layout of its own.
-        let leading = laid.into_iter().flat_map(|layout| &layout.areas).filter_map(|area| area.leads_to.as_ref());
-        let gates = leading.filter(|to| layouts.iter().any(|layout| &&layout.id == to)).cloned().collect();
         let places = laid.map(places_of).unwrap_or_default();
         let paths =
             laid.map(|layout| layout.paths.iter().map(|path| path.points.clone()).collect()).unwrap_or_default();
@@ -208,7 +199,6 @@ pub fn nodes_of(continent: &Continent, edits: Edits, builders: &Builders) -> Res
         let outpost =
             laid.filter(|_| node.kind == NodeKind::Outpost).and_then(|layout| outpost_of(layout, &cut.ground));
         NodeFile {
-            gates,
             places,
             paths,
             moorings,
@@ -264,10 +254,6 @@ pub fn builders(root: &Path) -> Result<Builders, String> {
     if briefs.is_file() {
         builders.briefs = layout::brief::Briefs::parse(&read_text(&briefs)?)?;
     }
-    let regions = root.join("content/world/regions.json");
-    if regions.is_file() {
-        builders.briefs.regions(&read_text(&regions)?)?;
-    }
     Ok(builders)
 }
 
@@ -286,7 +272,7 @@ mod tests {
     }
 
     const SQUARE: &str = r#"{ "continents": [{ "id": "square", "outline": [[200000, 300000], [320000, 300000], [320000, 420000], [200000, 420000]] }], "isles": [] }"#;
-    const GLADE: &str = r#"{ "strokes": [], "nodes": [{ "id": "glade", "kind": "patrol", "name": "The Glade",
+    const GLADE: &str = r#"{ "strokes": [], "nodes": [{ "id": "glade", "kind": "mission", "name": "The Glade",
         "ring": [[260000, 360000], [261000, 360000], [261000, 361000], [260000, 361000]],
         "spawns": [[260500, 360500]] }] }"#;
 
@@ -301,7 +287,7 @@ mod tests {
     #[test]
     fn a_square_landmass_with_a_node_bakes_its_laid_window_and_section() {
         let (node, layout) = glade();
-        assert_eq!((node.id.as_str(), node.continent.as_str(), node.kind), ("glade", "square", NodeKind::Patrol));
+        assert_eq!((node.id.as_str(), node.continent.as_str(), node.kind), ("glade", "square", NodeKind::Mission));
         assert_eq!(node.bounds, bounds_of(&node.ring), "the window covers the laid section and its margin");
         let [west, north, east, south] = node.bounds;
         assert!(
@@ -330,24 +316,8 @@ mod tests {
         assert_eq!(camp.radius, layout::areas::radius_of(layout::brief::AreaKind::Camp, 0));
         let [west, north, east, south] = node.bounds;
         assert!((west..east).contains(&camp.at[0]) && (north..south).contains(&camp.at[1]), "within its window");
-        assert!(serde_json::to_string(&node).unwrap().contains(r#""places":[{"name":"The Camp","at":["#));
+        assert!(serde_json::to_string(&node).unwrap().contains(r#"{"name":"The Camp","at":["#));
         assert!(!node.paths.is_empty() && node.paths.iter().all(|path| path.len() >= 2), "its paths, each a way");
-    }
-
-    #[test]
-    fn a_patrol_area_s_gate_leads_to_its_instance_and_the_instance_s_way_in_back_and_the_index_says_so() {
-        const GLADE_AND_GROVE: &str = r#"{ "strokes": [], "nodes": [{ "id": "glade", "kind": "patrol",
-            "name": "The Glade", "ring": [[260000, 360000], [261000, 360000], [261000, 361000], [260000, 361000]],
-            "spawns": [[260500, 360500]] }, { "id": "grove", "kind": "mission", "name": "The Grove",
-            "ring": [[262000, 360000], [263000, 360000], [263000, 361000], [262000, 361000]],
-            "spawns": [[262500, 360500]] }] }"#;
-        let layout = world::layout::parse(SQUARE).unwrap();
-        let edits = land::edits::parse(GLADE_AND_GROVE).unwrap();
-        let nodes = nodes_of(&layout.continents[0], edits, &Builders::default()).unwrap();
-        let gates = |id: &str| nodes.iter().find(|node| node.id == id).map(|node| node.gates.clone());
-        assert_eq!(gates("glade"), Some(vec!["grove".to_owned()]));
-        assert_eq!(gates("grove"), Some(vec!["glade".to_owned()]));
-        assert!(nodes.iter().all(|node| Listed::from(node).gates == node.gates), "the index lists them");
     }
 
     #[test]
@@ -363,7 +333,7 @@ mod tests {
     }
 
     #[test]
-    fn a_patrol_area_the_open_list_does_not_name_is_written_locked() {
+    fn a_mission_the_open_list_does_not_name_is_written_locked() {
         let (node, _) = glade();
         let mut nodes = vec![node];
         lock(&mut nodes, &[]);

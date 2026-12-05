@@ -4,7 +4,7 @@ import { layoutMarksOf, layoutsNamed } from './layoutMarks.ts';
 
 const LAID = {
   id: 'downs',
-  kind: 'patrol',
+  kind: 'field',
   name: 'The Downs',
   theme: 'chalk',
   ring: [
@@ -15,7 +15,7 @@ const LAID = {
   spawns: [[10, 10]],
   areas: [
     { kind: 'landing', name: 'Shingle Landing', at: [10, 10], radius: 48 },
-    { kind: 'gate', name: '', at: [90, 90], radius: 40, leads_to: 'mill' },
+    { kind: 'gate', name: '', at: [90, 90], radius: 40 },
   ],
   paths: [
     {
@@ -50,12 +50,12 @@ test("a layout's marks keep what the editor draws and leave its buildings, solid
   const [marks] = layoutMarksOf(JSON.stringify([LAID]));
   assert.deepEqual(marks, {
     id: 'downs',
-    kind: 'patrol',
+    kind: 'field',
     name: 'The Downs',
     ring: LAID.ring,
     areas: [
       { kind: 'landing', name: 'Shingle Landing', at: [10, 10], radius: 48 },
-      { kind: 'gate', name: '', at: [90, 90], radius: 40, leadsTo: 'mill' },
+      { kind: 'gate', name: '', at: [90, 90], radius: 40 },
     ],
     paths: [
       {

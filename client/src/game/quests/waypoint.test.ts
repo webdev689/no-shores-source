@@ -92,26 +92,16 @@ const OVERLOOK = node({
 });
 const SALTGRASS = node({
   id: 'saltgrass-downs',
-  kind: 'patrol',
+  kind: 'field',
   name: 'Saltgrass Downs',
   spawns: [[5000, 0]],
   places: [{ name: 'Saltgrass', at: [5200, 300], radius: 40 }],
 });
-const GULLWING = node({ id: 'gullwing-vale', kind: 'patrol', name: 'Gullwing Vale', spawns: [[-8000, 0]] });
+const GULLWING = node({ id: 'gullwing-vale', kind: 'field', name: 'Gullwing Vale', spawns: [[-8000, 0]] });
 const MAW = node({ id: 'maw-shallows', kind: 'boss', name: 'The Maw of the Shallows', spawns: [[-8100, 50]] });
 const MILL = node({ id: 'burned-mill', kind: 'mission', name: 'The Burned Mill', spawns: [[5600, 900]] });
 const CHART: Chart = {
   nodes: [OVERLOOK, SALTGRASS, GULLWING, MAW, MILL],
-  layouts: [
-    {
-      id: 'gullwing-vale',
-      areas: [{ kind: 'gate', name: '', at: [-8300, 400], radius: 40, leads_to: 'maw-shallows' }],
-    },
-    {
-      id: 'burned-mill',
-      areas: [{ kind: 'gate', name: '', at: [5550, 880], radius: 40, leads_to: 'saltgrass-downs' }],
-    },
-  ],
 };
 
 /** The guide's point and its steps' words, as the compass and the tracker show them. */
@@ -165,13 +155,13 @@ test('the stranger is sought in a city’s social space, never in an explore hub
   assert.deepEqual(guide(smiths, sea([2900, 0]), unknown).at, [1000, 0], 'stations not yet known: a city’s keepers');
 });
 
-test('a goal in a zone through a gate points at the gate in its patrol, and the patrol’s landing from the sea', () => {
+test('a goal in another zone points at its landing, from other land and from the sea', () => {
   const maw = onTask('test-road', 'face-high-assessor');
   assert.deepEqual(guide(maw, land(GULLWING, [-8000, 0]), CHART), {
-    at: [-8300, 400],
-    notes: [LEGS.gate('The Maw of the Shallows'), LEGS.anywhere],
+    at: [-8100, 50],
+    notes: [LEGS.ship, LEGS.anywhere],
   });
-  assert.deepEqual(guide(maw, sea([-6000, 0]), CHART).at, [-8000, 0]);
+  assert.deepEqual(guide(maw, sea([-6000, 0]), CHART).at, [-8100, 50]);
   const inside = { foes: [{ name: 'High Assessor Corvane', rank: 5, at: [-8150, 60] as const }] };
   assert.deepEqual(guide(onTask('test-road', 'face-high-assessor', [1]), land(MAW, [-8100, 0], inside), CHART), {
     at: [-8150, 60],
@@ -217,14 +207,6 @@ test('a goal done anywhere says so and leaves the compass to the next', () => {
   assert.equal(casting.notes[index], LEGS.anywhere);
 });
 
-test('in an instance reached through a gate, the way back is that gate to the zone the goal is in', () => {
-  const tail = onTask('test-road', 'tail-collector');
-  assert.deepEqual(guide(tail, land(MILL, [5600, 900]), CHART), {
-    at: [5550, 880],
-    notes: [LEGS.gate('Saltgrass Downs')],
-  });
-});
-
 test('inside a dungeon only what stands in it is pointed at, the rest waiting until the player is out', () => {
   const tail = onTask('test-road', 'tail-collector');
   assert.deepEqual(guide(tail, land(SALTGRASS, [100, 100], { inside: true }), CHART), { at: null, notes: [null] });
@@ -239,7 +221,7 @@ test('on a sea’s island: its wrecks not yet searched, its leader if it is of t
     [300, 0],
   ] as const;
   const isle = (kind: string) =>
-    node({ id: 'isle-1-00000000000000ff', kind: 'patrol', name: 'An isle', isle: kind, wrecks });
+    node({ id: 'isle-1-00000000000000ff', kind: 'field', name: 'An isle', isle: kind, wrecks });
   const search = onTask('test-road', 'search-hoard-isle', [1]);
   assert.deepEqual(guide(search, land(isle('ruin'), [0, 0]), CHART).at, [100, 0]);
   assert.deepEqual(guide(search, land(isle('ruin'), [0, 0], { spent: [0] }), CHART).at, [300, 0], 'one searched');

@@ -28,7 +28,7 @@ test('the sea, the social space, an explore hub and each climate each sound as t
   assert.equal(ambienceOf({ kind: 'sea' }), 'sea');
   assert.equal(ambienceOf({ kind: 'social', climate: 'temperate-coast' }), 'social');
   assert.equal(ambienceOf({ kind: 'social', climate: 'temperate-coast', hub: true }), 'hub');
-  for (const climate of CLIMATES) assert.equal(ambienceOf({ kind: 'island', climate, node: 'patrol' }), climate);
+  for (const climate of CLIMATES) assert.equal(ambienceOf({ kind: 'island', climate, node: 'field' }), climate);
   assert.equal(new Set(AMBIENCES).size, 12);
 });
 

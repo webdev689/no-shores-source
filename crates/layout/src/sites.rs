@@ -36,7 +36,7 @@ pub fn mark(areas: &[Area]) -> Vec<Site> {
     for area in areas {
         match area.kind {
             AreaKind::Landing | AreaKind::Entrance => sites.push(site(SiteKind::Landing, area.at, area.radius, None)),
-            AreaKind::Gate => sites.push(site(SiteKind::Gate, area.at, area.radius, area.leads_to.clone())),
+            AreaKind::Gate => sites.push(site(SiteKind::Gate, area.at, area.radius, None)),
             _ => {}
         }
         let held = !matches!(
@@ -64,13 +64,7 @@ mod tests {
 
     #[test]
     fn hamlets_farms_and_mills_hold_no_foes() {
-        let area = |kind: AreaKind, x: f64| Area {
-            kind,
-            name: format!("{kind:?}"),
-            at: [x, 0.0],
-            radius: 40.0,
-            leads_to: None,
-        };
+        let area = |kind: AreaKind, x: f64| Area { kind, name: format!("{kind:?}"), at: [x, 0.0], radius: 40.0 };
         let homes = [area(AreaKind::Hamlet, -200.0), area(AreaKind::Farm, -100.0), area(AreaKind::Mill, 0.0)];
         let held = [area(AreaKind::Camp, 100.0), area(AreaKind::Tower, 200.0)];
         let sites = mark(&[&homes[..], &held[..]].concat());

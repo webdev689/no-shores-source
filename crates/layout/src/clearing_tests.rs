@@ -2,6 +2,8 @@
 //! over left out with what is its own.
 
 use super::*;
+use crate::paths::Tier;
+use std::f64::consts::TAU;
 
 fn way(points: Vec<[f64; 2]>) -> Path {
     Path { tier: Tier::Track, points, crossings: Vec::new(), heights: Vec::new() }
@@ -59,49 +61,6 @@ fn a_way_of_one_straight_segment_stops_at_the_rim_too() {
         let nearest = way.points.iter().map(|&point| distance(point, [0.0, 0.0])).fold(f64::INFINITY, f64::min);
         assert!(nearest >= keep && nearest < keep + 0.3, "stopped at the rim: {way:?}");
     }
-}
-
-#[test]
-fn the_ways_stopped_at_a_pieces_rim_are_joined_round_it_and_never_through_it() {
-    // Three ways come to a tower at the middle from the east, the north and the west, each stopped at its rim.
-    let mut ways = vec![
-        way(vec![[100.0, 0.0], [50.0, 0.0], [0.0, 0.0]]),
-        way(vec![[0.0, -100.0], [0.0, -50.0], [0.0, 0.0]]),
-        way(vec![[-100.0, 0.0], [-50.0, 0.0], [0.0, 0.0]]),
-    ];
-    end_at_rim(&mut ways, [0.0, 0.0], ([0.0, 0.0], 8.0));
-    let field = Field::level(-160.0, -160.0, 40, 40);
-    let round = round_rim(&ways, [0.0, 0.0], 8.0, &field, &Seating::default());
-    assert_eq!(round.len(), 2, "three ends joined by two, the widest gap (the south) left open");
-    for path in &round {
-        assert!(path.points.iter().all(|&point| distance(point, [0.0, 0.0]) > 8.0), "round the rim, not through it");
-        let ends = [path.points[0], path.points[path.points.len() - 1]];
-        for end in ends {
-            assert!(ways.iter().any(|way| way.points.last() == Some(&end)), "each joins a way's end: {end:?}");
-        }
-        assert!(path.points.iter().all(|point| point[1] <= 1e-9), "by the north, the way round the closed side");
-    }
-    assert!(round_rim(&ways[..1], [0.0, 0.0], 8.0, &field, &Seating::default()).is_empty(), "one alone joins nothing");
-    let hut = |footprint: [f64; 4]| crate::seat::Seated {
-        model: 0,
-        at: [0.0, 0.0, 0.0],
-        yaw: 0.0,
-        building: false,
-        footprint,
-        kind: String::new(),
-        open: false,
-        grounded: false,
-    };
-    // A hut between the north and the east ways: the way round goes out past it.
-    let mut seating = Seating { props: vec![hut([6.0, -12.0, 10.0, -6.0])], ..Seating::default() };
-    let round = round_rim(&ways, [0.0, 0.0], 8.0, &field, &seating);
-    let past =
-        |path: &Path| path.points[1..path.points.len() - 1].iter().all(|&point| distance(point, [0.0; 2]) > 18.0);
-    assert_eq!(round.len(), 2, "both joins still laid: {round:?}");
-    assert!(round.iter().any(past), "the one by the hut runs out past it: {round:?}");
-    seating.props.push(hut([-30.0, -30.0, 30.0, -8.6]));
-    let round = round_rim(&ways, [0.0, 0.0], 8.0, &field, &seating);
-    assert!(round.iter().all(|path| path.points.iter().all(|point| point[1] > -8.0)), "none north: {round:?}");
 }
 
 #[test]

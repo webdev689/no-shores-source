@@ -17,7 +17,7 @@ const storeOf = (kept: Record<string, string> = {}) => ({
 });
 // The world's nodes as the game holds them: a city's social space is its landmass's alone (`socialNode`), never here.
 const NODES = [
-  { id: 'pearl-tomb', kind: 'patrol' },
+  { id: 'pearl-tomb', kind: 'field' },
   { id: 'underbough', kind: 'social' },
 ] as NodeInfo[];
 

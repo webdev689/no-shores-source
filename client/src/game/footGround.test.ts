@@ -5,7 +5,7 @@ import type { NodeInfo } from './worldData.ts';
 
 const NODE: NodeInfo = {
   id: 'saltgrass-downs',
-  kind: 'patrol',
+  kind: 'field',
   name: 'Saltgrass Downs',
   continent: 'continent-1',
   ring: [

@@ -110,7 +110,7 @@ test("a node's room in the worker keeps the player's gear as the same room in th
 });
 
 /** A node of `kind` on Saltmere's island, 400 m square round its spawns, on level land 10 m up. */
-function patrol(kind = 'patrol'): string {
+function saltmereNode(kind: string): string {
   const node = JSON.parse(glade()) as Record<string, unknown>;
   const ring = [
     [-200, -200],
@@ -132,7 +132,7 @@ const levels = (snapshots: readonly Snapshot[]) =>
 test("a mission played alone stands its garrison at the voyage's seas, as the server's room does", async () => {
   joinedPort();
   const [normal, elite, worker]: Snapshot[][] = [[], [], []];
-  const mission = patrol('mission');
+  const mission = saltmereNode('mission');
   const plain = LocalRoom.openNode(compiled, mission, (snapshot) => normal.push(snapshot));
   const raised = LocalRoom.openNode(compiled, mission, (snapshot) => elite.push(snapshot), false, { seas: 1 });
   const thread = await RoomThread.openNode(compiled, mission, (snapshot) => worker.push(snapshot), false, {

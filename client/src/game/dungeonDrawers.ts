@@ -123,7 +123,7 @@ export class DungeonDrawers {
   /** A patrol's or an Elite Dungeon's node's entrances as a drawer among its land's, set again whenever its room gives
    *  them anew; null anywhere else or before the props' table has come. */
   entrancesOf(foot: Foot): Drawer | null {
-    if ((foot.node.kind !== 'patrol' && foot.node.kind !== 'dungeon') || !this.props) return null;
+    if ((foot.node.kind !== 'field' && foot.node.kind !== 'dungeon') || !this.props) return null;
     const { entrances } = foot.held;
     // Laid again as the entrances change, or as more of their dungeons' looks are known for their facades.
     if (entrances.entrances !== this.shownEntrances || entrances.looked !== this.shownLooks) {

@@ -237,8 +237,8 @@ fn a_mission_lays_a_checkpoint_at_each_post_and_its_fallen_stand_at_the_cleared_
     room.send_foes_away();
     room.garrison[post].cleared_at = Some(room.clock);
     assert_eq!(respawned(&mut room, player), [farthest.at[0], farthest.at[1]], "at the cleared post farthest along");
-    let patrol = Room::garrisoned(Floor::Flat, Vec::new(), section, NodeKind::Patrol, ("downs", None));
-    assert!(patrol.respawning.checkpoints.is_empty(), "a patrol zone keeps none");
+    let outpost = Room::garrisoned(Floor::Flat, Vec::new(), section, NodeKind::Outpost, ("cove", None));
+    assert!(outpost.respawning.checkpoints.is_empty(), "an outpost site keeps none");
 }
 
 #[test]

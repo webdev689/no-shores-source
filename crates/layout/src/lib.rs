@@ -1,8 +1,6 @@
-//! Each patrol area's and instance's layout, planned from its claim on the land by the same rules on the server and
-//! in every browser. A patrol area is a loop of areas round its landing (a hamlet, a farm, a ruin, a keep on the
-//! heights), joined by tracks and footpaths, with a gate at its edge into each instance of its side; an instance runs
-//! from its entrance, by way of its areas, to the arena it ends in. The section a body may walk is traced round what
-//! the layout holds, so it follows the land.
+//! Each node's layout, planned from its claim on the land by the same rules on the server and in every browser. An
+//! instance runs from its entrance, by way of its areas, to the arena it ends in; an outpost site from its landing. The
+//! section a body may walk is traced round what the layout holds, so it follows the land.
 
 pub mod areas;
 pub mod basins;
@@ -58,13 +56,6 @@ use serde::Serialize;
 const MARGIN_M: f64 = 40.0;
 const WIDE_MARGIN_M: f64 = MARGIN_M + 52.0 * CELL_M;
 
-/// Another node a layout leads to or comes from: its id and the middle of its claim.
-#[derive(Debug, Clone, PartialEq)]
-pub struct Link {
-    pub id: String,
-    pub towards: [f64; 2],
-}
-
 /// A node's layout.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Layout {
@@ -118,8 +109,7 @@ pub fn middle_of(node: &Node) -> [f64; 2] {
     [x / count, y / count]
 }
 
-/// Plans a node's layout on the ground from its brief: for a patrol area, `links` are the instances its gates lead
-/// to; for an instance, the patrol area it is entered from. `biome` is its landmass's, which sets how high its massif
+/// Plans a node's layout on the ground from its brief. `biome` is its landmass's, which sets how high its massif
 /// stands and the shape of its outcrops where its brief names none. `avoid` are the other nodes' claims, which its
 /// river past its edge keeps clear of.
 #[must_use]
@@ -127,7 +117,6 @@ pub fn plan(
     node: &Node,
     ground: &Ground,
     brief: &Brief,
-    links: &[Link],
     book: &Book,
     biome: Option<&str>,
     avoid: &[Vec<[f64; 2]>],
@@ -135,10 +124,9 @@ pub fn plan(
     let (rise, shape) = (carve::rise_of(biome), carve::shape_of(brief, biome));
     let seed = seed_of(0x1A70, &node.id);
     let field = Field::read(ground, &claim_of(node), MARGIN_M);
-    let patrol = node.kind == NodeKind::Patrol;
-    let areas = areas::place_areas(node, &field, brief, links, seed);
+    let areas = areas::place_areas(node, &field, brief, seed);
     let moduled = modules::standing(&areas, brief.heights);
-    let joins = paths::links(&areas, patrol);
+    let joins = paths::links(&areas);
     let look = biome.and_then(town::looks::Look::of_biome).unwrap_or(town::looks::Look::Temperate);
     let levels = heights::levels(&areas, brief);
     let heights = brief.heights.then_some((rise, &levels[..], seed));
@@ -156,12 +144,10 @@ pub fn plan(
     let heart = areas.iter().fold([0.0, 0.0], |sum, area| [sum[0] + area.at[0], sum[1] + area.at[1]]);
     let heart = [heart[0] / areas.len().max(1) as f64, heart[1] / areas.len().max(1) as f64];
     for (number, (area, &module)) in areas.iter().zip(&moduled).enumerate() {
-        let linked = area.leads_to.as_ref().and_then(|id| links.iter().find(|link| &link.id == id));
         // A cave's mouth faces the way its first path comes in by.
         let way_in =
             (area.kind == AreaKind::Cave).then(|| compose::neighbours(&areas, &joins, number).first().copied());
-        let toward =
-            unit(linked.map(|link| link.towards).or(way_in.flatten()).unwrap_or(heart), area.at, field.seaward);
+        let toward = unit(way_in.flatten().unwrap_or(heart), area.at, field.seaward);
         if module {
             modules::seat(&mut kit, area, toward);
         } else {
@@ -184,7 +170,6 @@ pub fn plan(
         paths::lay(&field, (&areas, &hubs), &joins, &blocked, &compose::streets_of(&field, &seating, &areas), seed);
     // A way ending at an area's middle stops at what stands there: its set piece, tower or hull; or at a plot's rim,
     // past its square's corners.
-    let mut rims = Vec::new();
     for (area, _) in areas.iter().zip(&hubs).filter(|&(area, &hub)| distance(hub, area.at) < 1e-6) {
         // A plot's rim stays inside its platform's edge, so a way crossing that edge is ramped up to it.
         let rim = if area.kind == AreaKind::Plot {
@@ -193,9 +178,7 @@ pub fn plan(
             clearing::rim_of(&seating, area.at)
         };
         clearing::end_at_rim(&mut paths, area.at, rim);
-        rims.extend((patrol && area.kind != AreaKind::Plot).then_some(rim));
     }
-    let ways = clearing::join_round(&mut paths, &rims, &field, &seating);
     clearing::round_rooms(&mut paths, &seating);
     clearing::keep_off_paths(&mut seating, &paths, &|x, y| ground.height_at(x, y));
     let mut kit = pieces::Kit { ground, book, seed: seed ^ 0xB41D, draws: 0, into: &mut seating };
@@ -208,26 +191,18 @@ pub fn plan(
             }
         }
     }
-    dressing::dress(&mut kit, &areas, (&paths, ways), &moduled);
+    dressing::dress(&mut kit, &areas, &paths, &moduled);
     let sites = sites::mark(&areas);
     let anchor = areas.first().map_or_else(|| middle_of(node), |area| area.at);
     let exits: Vec<([f64; 2], [f64; 2])> = areas
         .iter()
-        .filter_map(|area| {
-            let linked = area.leads_to.as_ref().and_then(|id| links.iter().find(|link| &link.id == id));
-            match (area.kind, linked) {
-                (AreaKind::Gate | AreaKind::Entrance, Some(link)) => {
-                    Some((area.at, unit(link.towards, area.at, field.seaward)))
-                }
-                (AreaKind::Landing, _) if field.seaward != [0.0, 0.0] => Some((area.at, field.seaward)),
-                _ => None,
-            }
-        })
+        .filter(|area| area.kind == AreaKind::Landing && field.seaward != [0.0, 0.0])
+        .map(|area| (area.at, field.seaward))
         .collect();
     // A river the brief names is read on a wider field: its wings carry the claim along its course and its banks are
     // floor; and so is a deck out over the water, the claim carried out along it.
     let claim = claim_of(node);
-    let wider = patrol && brief.river || !seating.decks.is_empty();
+    let wider = brief.river || !seating.decks.is_empty();
     let mut wide = wider.then(|| field.widened(ground, &claim, WIDE_MARGIN_M));
     let river = wide.as_ref().filter(|_| brief.river).and_then(|wide| field::river_wing(wide, &claim, avoid));
     let meadows = river.as_ref().map_or(&[][..], |river| river.floors.as_slice());
@@ -284,13 +259,6 @@ pub fn plan(
     }
     for ledge in &ledges {
         ledges::build(&mut kit, ledge, &carved);
-    }
-    if brief.heights {
-        for area in areas.iter().filter(|area| area.kind == AreaKind::Gate) {
-            if let Some(&(middle, toward)) = exits.iter().find(|(at, _)| *at == area.at) {
-                pieces::gate_to_rock(&mut kit, middle, toward, &carved);
-            }
-        }
     }
     // Each climb is walked as a footpath, and its lookout over the basin is a place of its own.
     for (pair, walk) in carve::lookouts(&sculpt.climbs).zip(carve::climb_ways(&sculpt.climbs)) {

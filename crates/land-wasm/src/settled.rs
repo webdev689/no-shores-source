@@ -29,7 +29,7 @@ thread_local! {
 
 /// What a request gives the layouts to build with, beside the town's plans each machine makes alike
 /// (`town::plans_library`): `forged`, the forged props' tables (`props` and their `parts`); `briefs`, every node's
-/// brief; `regions`, the regions' table that names each brief's region. Each missing part is empty.
+/// brief. Each missing part is empty.
 pub fn book_from(request: &Value) -> Result<(Book, Briefs), String> {
     let mut book = Book::default();
     let measures = |table: &Value| -> Result<BTreeMap<u32, Measure>, String> {
@@ -46,7 +46,7 @@ pub fn book_from(request: &Value) -> Result<(Book, Briefs), String> {
     if !request["forged"]["parts"].is_null() {
         book.parts = Book::parts(&request["forged"]["parts"].to_string())?;
     }
-    let mut briefs = if request["briefs"].is_null() {
+    let briefs = if request["briefs"].is_null() {
         Briefs::default()
     } else {
         Briefs(
@@ -54,9 +54,6 @@ pub fn book_from(request: &Value) -> Result<(Book, Briefs), String> {
                 .map_err(|error| format!("the briefs: {error}"))?,
         )
     };
-    if !request["regions"].is_null() {
-        briefs.regions(&request["regions"].to_string())?;
-    }
     Ok((book, briefs))
 }
 
@@ -210,18 +207,16 @@ mod tests {
         assert_eq!(refused["error"], "a rect needs its north");
     }
 
-    /// The builders as the page joins them (`landTexts.ts`) give continent 2 the layouts the bake gives it: the same
-    /// regions, so each instance's gate leads from the patrol zone the room has.
+    /// The builders as the page joins them (`landTexts.ts`) give continent 2 the layouts the bake gives it.
     #[test]
     fn the_page_s_builders_lay_continent_2_as_the_bake_does() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
         let read = |path: &str| std::fs::read_to_string(root.join(path)).unwrap();
         let members = format!(
-            r#"{{"forged":{{"props":{},"parts":{}}},"briefs":{},"regions":{}}}"#,
+            r#"{{"forged":{{"props":{},"parts":{}}},"briefs":{}}}"#,
             read("content/forged/props.json"),
             read("content/forged/parts.json"),
             read("content/world/briefs.json"),
-            read("content/world/regions.json"),
         );
         let (book, briefs) = book_from(&serde_json::from_str(&members).unwrap()).unwrap();
         let builders = bake::builders(&root).unwrap();

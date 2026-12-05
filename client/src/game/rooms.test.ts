@@ -58,13 +58,13 @@ test('the deployed rooms keep characters on the deployed accounts; a local serve
 });
 
 test('a harder voyage to a patrol is a room of its own; a social space is one for all', () => {
-  assert.equal(nodeRoom({ id: 'saltgrass-downs', kind: 'patrol' }, 'normal'), 'node-saltgrass-downs');
-  assert.equal(nodeRoom({ id: 'saltgrass-downs', kind: 'patrol' }, 'elite'), 'node-saltgrass-downs--elite');
-  assert.equal(nodeRoom({ id: 'saltgrass-downs', kind: 'patrol' }, 'abyss'), 'node-saltgrass-downs--abyss');
+  assert.equal(nodeRoom({ id: 'saltgrass-downs', kind: 'field' }, 'normal'), 'node-saltgrass-downs');
+  assert.equal(nodeRoom({ id: 'saltgrass-downs', kind: 'field' }, 'elite'), 'node-saltgrass-downs--elite');
+  assert.equal(nodeRoom({ id: 'saltgrass-downs', kind: 'field' }, 'abyss'), 'node-saltgrass-downs--abyss');
   assert.equal(nodeRoom({ id: 'overlook-social', kind: 'social' }, 'abyss'), 'node-overlook-social');
   // Alone too: a social space stands at Normal on any voyage, a patrol at the voyage's own.
   assert.equal(roomSeas({ kind: 'social' }, 'abyss'), 'normal');
-  assert.equal(roomSeas({ kind: 'patrol' }, 'elite'), 'elite');
+  assert.equal(roomSeas({ kind: 'field' }, 'elite'), 'elite');
 });
 
 test("an outpost site is its guild's own room for a member, the wild site for anyone else, at any difficulty", () => {
@@ -75,7 +75,7 @@ test("an outpost site is its guild's own room for a member, the wild site for an
   );
   assert.equal(nodeRoom(site, 'abyss', null), 'node-brine-reach-outpost');
   assert.equal(
-    nodeRoom({ id: 'saltgrass-downs', kind: 'patrol' }, 'normal', '0a1b2c3d4e5f60718293a4b5c6d7e8f9'),
+    nodeRoom({ id: 'saltgrass-downs', kind: 'field' }, 'normal', '0a1b2c3d4e5f60718293a4b5c6d7e8f9'),
     'node-saltgrass-downs',
   );
   const kept = {
@@ -101,7 +101,7 @@ test("an outpost site is its guild's own room for a member, the wild site for an
 
 test('a node’s room name reads back as its node and difficulty, the old names as the new tiers', () => {
   for (const seas of ['normal', 'elite', 'abyss'] as const) {
-    const room = nodeRoom({ id: 'saltgrass-downs', kind: 'patrol' }, seas);
+    const room = nodeRoom({ id: 'saltgrass-downs', kind: 'field' }, seas);
     assert.deepEqual(nodeOfRoom(room), {
       id: 'saltgrass-downs',
       seas,

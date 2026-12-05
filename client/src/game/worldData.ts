@@ -3,8 +3,9 @@ import { type MapRegion, regionsOf } from '../overworld/regions.ts';
 import { type Post, type StationInfo, type Ways, socialLocked } from './nodes.ts';
 import type { HomeDoor } from '../city/townsfolk.ts';
 
-/** A node's kind, as the edits files and the plans name it. */
-export type NodeKind = 'social' | 'patrol' | 'mission' | 'dungeon' | 'boss' | 'outpost';
+/** A node's kind, as the edits files and the plans name it; or `field`, a place on foot no edits file names (a forest's
+ *  block, a sea island, a ship's deck, a dwelling). */
+export type NodeKind = 'social' | 'field' | 'mission' | 'dungeon' | 'boss' | 'outpost';
 
 type Point = readonly [number, number];
 
@@ -108,14 +109,14 @@ export function ringMiddle(ring: readonly Point[]): Point {
 }
 
 /** The kinds of node locked until a pass is done on them: each opens once the open list names it. */
-const LOCKABLE: readonly NodeKind[] = ['patrol', 'mission'];
+const LOCKABLE: readonly NodeKind[] = ['mission'];
 
 /** What a locked node says when it is chosen or its gate is tried. */
 export function lockedWords(name: string): string {
   return `${name} is locked`;
 }
 
-/** Reads a continent's city and nodes from its edits file's text; a patrol area or mission is locked unless `open`
+/** Reads a continent's city and nodes from its edits file's text; a mission is locked unless `open`
  *  (the open list, `content/world/open.json`) names it. */
 export function sitesOf(
   continent: string,

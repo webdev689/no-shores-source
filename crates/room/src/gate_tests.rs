@@ -13,8 +13,8 @@ fn node_of(kind: NodeKind, seas: gear::Difficulty) -> (Room, PlayerId) {
 }
 
 #[test]
-fn a_patrol_and_a_story_mission_keep_out_a_character_short_of_the_prologue() {
-    let (mut room, player) = node_of(NodeKind::Patrol, gear::Difficulty::Normal);
+fn an_elite_dungeon_and_a_story_mission_keep_out_a_character_short_of_the_prologue() {
+    let (mut room, player) = node_of(NodeKind::Dungeon, gear::Difficulty::Normal);
     let new = gear::Character::starting();
     assert_eq!(room.shut(&new), Some(gear::gate::Shut::Prologue));
     assert!(!room.restore_character(player, &new.to_json()), "never given");
@@ -41,7 +41,7 @@ fn the_seas_shut_a_node_below_their_level_and_a_social_space_and_a_course_never_
 
 #[test]
 fn a_prologue_finished_in_the_room_before_the_claim_answers_is_kept_and_a_kept_story_never_goes_back() {
-    let (mut room, player) = node_of(NodeKind::Patrol, gear::Difficulty::Normal);
+    let (mut room, player) = node_of(NodeKind::Dungeon, gear::Difficulty::Normal);
     let ask = Some(Asked::Gear(gear::Ask::FinishPrologue));
     room.input(player, Input { sequence: 1, ask, ..Input::default() }).expect("taken");
     room.tick();
@@ -50,7 +50,7 @@ fn a_prologue_finished_in_the_room_before_the_claim_answers_is_kept_and_a_kept_s
     assert!(room.restore_character(player, &claimed.to_json()));
     assert!(room.players[&player].character.story.prologue, "and kept after the restore");
 
-    let (mut room, player) = node_of(NodeKind::Patrol, gear::Difficulty::Normal);
+    let (mut room, player) = node_of(NodeKind::Dungeon, gear::Difficulty::Normal);
     let mut ahead = gear::Character::starting();
     ahead.story.prologue = true;
     assert!(!room.players[&player].character.story.prologue);

@@ -12,7 +12,7 @@ function square(id: string, x: number, y: number): NodeLayout {
   ] as const;
   return {
     id,
-    kind: 'patrol',
+    kind: 'field',
     name: id,
     theme: '',
     ring,

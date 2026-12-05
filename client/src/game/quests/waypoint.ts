@@ -1,11 +1,9 @@
 // Where the compass points for the quest walked, wherever the player stands, step by step: in the zone a goal is in,
-// at the goal (the room's own mark where it gives one); in a patrol whose gate leads to that zone, at the gate; on any
-// other land, across the water at the zone's landing, with a word to return to the ship; at sea, at that landing. A
-// goal with no single place points at the nearest place it can be done, and one done anywhere at nothing, its step
-// saying so. The rules judge every goal; this only points.
+// at the goal (the room's own mark where it gives one); on any other land, across the water at the zone's landing, with
+// a word to return to the ship; at sea, at that landing. A goal with no single place points at the nearest place it can
+// be done, and one done anywhere at nothing, its step saying so. The rules judge every goal; this only points.
 import { PHONE } from '../../player/phone.ts';
 import type { QuestState } from '../../network/questMessages.ts';
-import type { LayoutArea } from '../../layout/layouts.ts';
 import type { NodeInfo } from '../worldData.ts';
 import { type Goal, SMITH_OF, openGoals } from './questBook.ts';
 import { doneAnywhere } from './lessons.ts';
@@ -50,10 +48,9 @@ export type Standing =
       readonly open?: () => Point | null;
     };
 
-/** The world the waypoint reads: every zone, and the laid zones' gates (a layout's areas leading on). */
+/** The world the waypoint reads: every zone. */
 export interface Chart {
   readonly nodes: readonly NodeInfo[];
-  readonly layouts: readonly { readonly id: string; readonly areas: readonly LayoutArea[] }[];
 }
 
 /** Where the compass points, if anywhere, and each goal's word under its step in the tracker, by its place in the
@@ -88,7 +85,6 @@ export const LEGS = {
     return `Hold ${askedKey('leave').replace(/ hold$/, '')} to return to your ship`;
   },
   sail: (name: string) => `Sail to ${name}`,
-  gate: (name: string) => `Through the gate to ${name}`,
   anywhere: 'Anywhere',
   here: 'Anywhere here',
   search: 'None in sight: sail the open sea',
@@ -146,15 +142,6 @@ function zoneOf(goal: Goal, standing: Standing, chart: Chart): NodeInfo | 'sea' 
     // keepers; an explore hub keeps only its own.
     const cities = socials.filter((node) => !isExploreHub(node));
     return nearest(from, keeping.length > 0 ? keeping : cities, landingOf);
-  }
-  return null;
-}
-
-/** The patrol whose gate leads to `zone`, if a laid one does. */
-function gatedFrom(zone: string, chart: Chart): { readonly node: string; readonly gate: Point } | null {
-  for (const layout of chart.layouts) {
-    const gate = layout.areas.find((area) => area.leads_to === zone);
-    if (gate) return { node: layout.id, gate: gate.at };
   }
   return null;
 }
@@ -251,17 +238,8 @@ function legOf(asked: Goal, standing: Standing, chart: Chart): Leg | null {
     const here = zone.kind === 'social' && countersOf(goal).length === 0 && goal.kind === 'talk';
     return here ? { at: null, note: LEGS.here } : { at: within(goal, zone, standing), note: null, here: true };
   }
-  // A dungeon or a boss's zone is reached through its patrol's gate; any other zone is landed at.
-  const gated = zone.kind === 'patrol' || zone.kind === 'social' ? null : gatedFrom(zone.id, chart);
-  const landed = gated ? (chart.nodes.find((node) => node.id === gated.node) ?? zone) : zone;
-  if (standing.on === 'sea') return { at: landingOf(landed), note: LEGS.sail(landed.name) };
-  if (gated && standing.node.id === gated.node) return { at: gated.gate, note: LEGS.gate(zone.name) };
-  // In an instance reached through a gate, back through it to the zone that leads on.
-  const back = chart.layouts
-    .find((layout) => layout.id === standing.node.id)
-    ?.areas.find((area) => area.leads_to === landed.id);
-  if (back) return { at: back.at, note: LEGS.gate(landed.name) };
-  return { at: landingOf(landed), note: LEGS.ship };
+  if (standing.on === 'sea') return { at: landingOf(zone), note: LEGS.sail(zone.name) };
+  return { at: landingOf(zone), note: LEGS.ship };
 }
 
 /** Where the compass points for the task walked, `state` the room's word on it, from where the player stands, over

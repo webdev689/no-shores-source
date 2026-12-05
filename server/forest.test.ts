@@ -141,7 +141,7 @@ test('a reload mid-trip, in a block or its dungeon, this week or the next, logs 
     return { body, week: weekOf(minute * 60_000) };
   };
   // The hub town's node file reads it as a social space, which a kept body comes back to where it last stood.
-  const hub: Reach = { continent: 'continent-1', coast: [], gatedFrom: [], locked: false, ports: [], social: true };
+  const hub: Reach = { continent: 'continent-1', coast: [], locked: false, ports: [], social: true };
   const relog = (from: string, kept: KeptBody) => arrives(HOME, from, null, hub, kept, stoodIn(kept.body));
   const nextWeek = MINUTE + 7 * 24 * 60;
   assert.equal(relog(block(3), kept({})), true, 'from a block');

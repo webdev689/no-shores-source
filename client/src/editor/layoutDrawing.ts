@@ -73,8 +73,7 @@ const circle = (project: Project, [x, y]: readonly [number, number], radius: num
     return project(x + Math.cos(angle) * radius, y + Math.sin(angle) * radius);
   });
 
-const areaName = ({ kind, name, leadsTo }: LayoutMarks['areas'][number]) =>
-  kind === 'gate' ? `Gate to ${leadsTo ?? 'nowhere'}` : name ? `${name} · ${kind}` : kind;
+const areaName = ({ kind, name }: LayoutMarks['areas'][number]) => (name ? `${name} · ${kind}` : kind);
 
 /**
  * What to draw for the nodes' layouts through `project`: each one large enough on screen draws its areas in their

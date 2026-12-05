@@ -6,7 +6,6 @@ import type { Reach } from './arrival.ts';
 const reach = (): Reach => ({
   continent: 'continent-1',
   coast: [],
-  gatedFrom: [],
   locked: false,
   ports: [],
   social: false,

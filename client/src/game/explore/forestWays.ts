@@ -118,7 +118,7 @@ export function blockPlace(
   const back = came === 'back' ? wayOn : null;
   const stand = door ? beforeDoor(door) : back ? inside(back) : arrive;
   const node: NodeInfo = {
-    ...{ id: room, kind: 'patrol', name: tract.stop.name, continent: hub.continent },
+    ...{ id: room, kind: 'field', name: tract.stop.name, continent: hub.continent },
     ...{ ring: tract.ring, spawns: [stand], centre: stand },
   };
   return { node, facing: (door ?? back)?.facing ?? facing };

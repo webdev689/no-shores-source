@@ -6,7 +6,7 @@ import type { NodeLayout } from './layouts.ts';
 test('nothing wild grows on a path: a track and a footpath are cleared as wide as the land paints them', () => {
   const laid = {
     id: 'downs',
-    kind: 'patrol',
+    kind: 'field',
     name: 'Downs',
     theme: '',
     ring: [],
@@ -114,7 +114,7 @@ test("a layout's plantings reach nature as placed instances", () => {
 test("nothing wild grows on a village's ways, to a metre past their edges, nor on its squares", () => {
   const laid = {
     id: 'downs',
-    kind: 'patrol',
+    kind: 'field',
     name: 'Downs',
     theme: '',
     ring: [],

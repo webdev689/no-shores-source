@@ -14,7 +14,7 @@ import {
 
 const layout = (ring: [number, number][]): LayoutMarks => ({
   id: 'downs',
-  kind: 'patrol',
+  kind: 'mission',
   name: 'Downs',
   ring,
   areas: [],

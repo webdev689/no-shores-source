@@ -357,13 +357,8 @@ fn a_layout_s_cave_mouth_opens_toward_its_way() {
     let coast = land.like(land::relief::COAST_REACH_M);
     let edits = land::edits::Edits::default();
     let ground = land::ground::Ground::new(&land, &coast, &vec![0.0; land.data.len()], &[], &edits, 1);
-    let area = layout::areas::Area {
-        kind: layout::brief::AreaKind::Cave,
-        name: String::new(),
-        at: [0.0, 0.0],
-        radius: 30.0,
-        leads_to: None,
-    };
+    let area =
+        layout::areas::Area { kind: layout::brief::AreaKind::Cave, name: String::new(), at: [0.0, 0.0], radius: 30.0 };
     let mut seen = std::collections::BTreeSet::new();
     for seed in 0..40_u32 {
         let (sine, cosine) = land::exact::sin_cos(f64::from(seed) * 0.7);

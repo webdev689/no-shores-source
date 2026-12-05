@@ -1,20 +1,17 @@
-//! A landmass's layouts, planned for every node it draws and laid on its ground: each patrol area with gates to the
-//! instances of its side (the mission, dungeon and boss nodes of its region nearest it) and to every other patrol
-//! area of its island, each instance entered from that patrol area. Their sculpts carve the land, the buildings'
-//! seats become pads and the paths roads, so every later reading of the ground (a node's window, the browser's land,
-//! nature keeping off the paths) stands on them; then what is laid on the land (a village's streets, the paths) takes
-//! its heights from the ground as it now lies.
+//! A landmass's layouts, planned for every node it draws and laid on its ground. Their sculpts carve the land, the
+//! buildings' seats become pads and the paths roads, so every later reading of the ground (a node's window, the
+//! browser's land, nature keeping off the paths) stands on them; then what is laid on the land (a village's streets,
+//! the paths) takes its heights from the ground as it now lies.
 
 use crate::book::Book;
 use crate::brief::Briefs;
 use crate::collide::boxes_of;
 use crate::seat::Seating;
-use crate::{Layout, Link, middle_of, plan};
+use crate::{Layout, plan};
 use land::landmass::Landmass;
 use land::pads::{Pad, Pads};
 use land::sculpts::Sculpts;
 use land::sites::{Node, NodeKind};
-use std::collections::BTreeMap;
 
 /// The longest step between two of a path's points as it is laid on the ground, metres.
 const PATH_STEP_M: f64 = 8.0;
@@ -99,36 +96,6 @@ struct Planned {
     bridges: Vec<f64>,
 }
 
-/// Which nodes each node's layout links to: a patrol area to the instances nearer it than any other patrol area of
-/// their region (`region_of`, none for a node no region lists, which any patrol area may take), an instance to its
-/// patrol area. An instance whose region holds no patrol area links to nothing, and is
-/// landed at from the sea; an outpost site links to nothing.
-#[must_use]
-pub fn links_of(nodes: &[Node], region_of: &dyn Fn(&str) -> Option<String>) -> BTreeMap<String, Vec<Link>> {
-    let patrols: Vec<&Node> = nodes.iter().filter(|node| node.kind == NodeKind::Patrol).collect();
-    let square =
-        |from: [f64; 2], to: [f64; 2]| (to[0] - from[0]) * (to[0] - from[0]) + (to[1] - from[1]) * (to[1] - from[1]);
-    let mut links: BTreeMap<String, Vec<Link>> = BTreeMap::new();
-    for node in
-        nodes.iter().filter(|node| !matches!(node.kind, NodeKind::Patrol | NodeKind::Social | NodeKind::Outpost))
-    {
-        let middle = middle_of(node);
-        let region = region_of(&node.id);
-        let ours = patrols.iter().filter(|patrol| region.is_none() || region_of(&patrol.id) == region);
-        let nearest = ours.min_by(|first, second| {
-            square(middle_of(first), middle)
-                .total_cmp(&square(middle_of(second), middle))
-                .then(first.id.cmp(&second.id))
-        });
-        if let Some(patrol) = nearest {
-            let (id, towards) = (patrol.id.clone(), middle_of(patrol));
-            links.entry(node.id.clone()).or_default().push(Link { id, towards });
-            links.entry(patrol.id.clone()).or_default().push(Link { id: node.id.clone(), towards: middle });
-        }
-    }
-    links
-}
-
 /// A line with a point at least every `step` metres along it.
 fn dense(points: &[[f64; 2]], step: f64) -> Vec<(f64, f64)> {
     let mut out = Vec::new();
@@ -150,7 +117,6 @@ fn dense(points: &[[f64; 2]], step: f64) -> Vec<(f64, f64)> {
 pub fn settle(landmass: &mut Landmass, book: &Book, briefs: &Briefs) -> Vec<Layout> {
     let (hubs, nodes): (Vec<Node>, Vec<Node>) =
         landmass.edits.nodes.iter().cloned().partition(|node| node.kind == NodeKind::Social);
-    let links = links_of(&nodes, &|id| briefs.region_of(id).map(str::to_owned));
     let biome = landmass.biome.map(|biome| biome.key);
     // The hubs' claims follow every other node's, so drawing a hub leaves the others' order as it is.
     let claims: Vec<Vec<[f64; 2]>> = nodes
@@ -162,7 +128,6 @@ pub fn settle(landmass: &mut Landmass, book: &Book, briefs: &Briefs) -> Vec<Layo
         .iter()
         .enumerate()
         .map(|(number, node)| {
-            let linked = links.get(&node.id).map_or(&[][..], Vec::as_slice);
             let avoid: Vec<Vec<[f64; 2]>> = claims
                 .iter()
                 .enumerate()
@@ -170,7 +135,7 @@ pub fn settle(landmass: &mut Landmass, book: &Book, briefs: &Briefs) -> Vec<Layo
                 .map(|(_, claim)| claim.clone())
                 .collect();
             let brief = briefs.of(&node.id, node.kind);
-            plan(node, &landmass.surface, &brief, linked, book, biome, &avoid)
+            plan(node, &landmass.surface, &brief, book, biome, &avoid)
         })
         .collect();
     layouts.extend(hubs.iter().map(|hub| crate::explore_hub::laid(hub, &landmass.surface, biome)));
@@ -259,63 +224,6 @@ pub fn settle(landmass: &mut Landmass, book: &Book, briefs: &Briefs) -> Vec<Layo
 #[cfg(test)]
 mod tests {
     use super::*;
-    use world::geometry::Point;
-
-    fn node(id: &str, kind: NodeKind, x: i64) -> Node {
-        let ring =
-            vec![Point { x, y: 0 }, Point { x: x + 100, y: 0 }, Point { x: x + 100, y: 100 }, Point { x, y: 100 }];
-        Node { id: id.into(), kind, name: id.into(), ring, spawns: vec![Point { x: x + 50, y: 50 }] }
-    }
-
-    #[test]
-    fn instances_link_to_their_nearest_patrol_area_and_it_to_them_alone() {
-        let nodes = [
-            node("west", NodeKind::Patrol, 0),
-            node("east", NodeKind::Patrol, 10_000),
-            node("mill", NodeKind::Mission, 1_000),
-            node("tomb", NodeKind::Dungeon, 9_000),
-        ];
-        let links = links_of(&nodes, &|_| None);
-        assert_eq!(links["mill"][0].id, "west");
-        assert_eq!(links["tomb"][0].id, "east");
-        assert_eq!(links["west"].iter().map(|link| link.id.as_str()).collect::<Vec<_>>(), ["mill"]);
-    }
-
-    #[test]
-    fn an_instance_links_only_to_a_patrol_area_of_its_region() {
-        let nodes = [
-            node("west", NodeKind::Patrol, 0),
-            node("east", NodeKind::Patrol, 10_000),
-            node("north", NodeKind::Patrol, 20_000),
-            node("mill", NodeKind::Mission, 1_000),
-            node("tomb", NodeKind::Dungeon, 2_000),
-            node("cairn", NodeKind::Boss, 30_000),
-        ];
-        // The tomb lies nearest the west but in the east's region; the cairn's region holds no patrol area.
-        let region = |id: &str| {
-            let name = match id {
-                "west" | "mill" => "Shore",
-                "east" | "tomb" => "Reach",
-                "north" => "Heights",
-                _ => "Wastes",
-            };
-            Some(name.to_owned())
-        };
-        let links = links_of(&nodes, &region);
-        let ids = |id: &str| links[id].iter().map(|link| link.id.as_str()).collect::<Vec<_>>();
-        assert_eq!(ids("tomb"), ["east"], "no gate across a region");
-        assert_eq!(ids("west"), ["mill"]);
-        assert_eq!(ids("east"), ["tomb"]);
-        assert!(!links.contains_key("north"), "a patrol area with no instance links to nothing");
-        assert!(!links.contains_key("cairn"), "landed at from the sea");
-    }
-
-    #[test]
-    fn an_outpost_site_links_to_no_patrol_area() {
-        let nodes = [node("west", NodeKind::Patrol, 0), node("cove", NodeKind::Outpost, 1_000)];
-        let links = links_of(&nodes, &|_| None);
-        assert!(!links.contains_key("cove") && !links.contains_key("west"), "{links:?}");
-    }
 
     #[test]
     fn what_stood_on_the_ground_follows_it_and_what_stood_above_it_stays() {

@@ -27,7 +27,7 @@ const node = (id: string, kind: NodeInfo['kind'], locked = false): NodeInfo => (
 });
 const NODES = [
   node('overlook-social', 'social'),
-  node('saltgrass-downs', 'patrol'),
+  node('saltgrass-downs', 'field'),
   node('sunspire-social', 'social', true),
   node('underbough', 'social'),
 ];
@@ -38,7 +38,7 @@ test('a kept place reads back as it was written, and anything else as none', () 
   const social = { kind: 'social', node: 'overlook-social', at: [3, 4], facing: 2 } as const;
   assert.deepEqual(placeOf(JSON.stringify(social)), social);
   assert.deepEqual(placeOf('{"kind":"sea","at":[1]}'), { kind: 'sea' }, 'a spot that is no spot is left out');
-  for (const text of [null, 'not JSON', '{"kind":"patrol"}', '{"kind":"social"}', '5'])
+  for (const text of [null, 'not JSON', '{"kind":"field"}', '{"kind":"social"}', '5'])
     assert.equal(placeOf(text), null, String(text));
   assert.equal(PLACE_KEY, 'noshores.place');
 });
@@ -165,7 +165,7 @@ test('a join asks its room to stand the player before an entrance, or where they
   assert.equal(joinAsk(), '');
   // A node's room is asked at its seas, with nothing more asked of it.
   const context = { rooms: (name: string) => `wss://rooms/room/${name}` } as unknown as FootContext;
-  const grove = { id: 'grove', kind: 'patrol' } as unknown as NodeInfo;
+  const grove = { id: 'grove', kind: 'field' } as unknown as NodeInfo;
   assert.equal(nodeAddress(context, grove, 'elite', undefined, null), 'wss://rooms/room/node-grove--elite');
   assert.equal(
     nodeAddress({ ...context, rooms: null } as unknown as FootContext, grove, 'normal', undefined, null),

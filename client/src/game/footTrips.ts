@@ -265,7 +265,7 @@ export function tripAt(
   if (here.patrol.dwelling) return trips.dwellingUse?.(x, y, here.feet ?? 0) ?? null;
   if (here.patrol.homes) return trips.homeUse?.(here.patrol, x, y) ?? null;
   const props = trips.props();
-  if ((here.patrol.kind !== 'patrol' && here.patrol.kind !== 'dungeon') || !props) return null;
+  if ((here.patrol.kind !== 'field' && here.patrol.kind !== 'dungeon') || !props) return null;
   const number = entranceAt(here.entrances.entrances, props, x, y);
   if (number === null) return null;
   const name = here.entrances.nameOf(here.module, here.patrol, number);

@@ -114,7 +114,7 @@ fn each_kind_stands_its_drawn_groups_idle_on_the_ground_facing_out_and_clear_of_
         }
     }
     assert!(node(NodeKind::Social, "glade").foes_seen().next().is_none(), "a social space holds no garrison");
-    assert!(node(NodeKind::Patrol, "glade").foes_seen().next().is_none(), "nor a patrol");
+    assert!(node(NodeKind::Outpost, "glade").foes_seen().next().is_none(), "nor an outpost site");
 }
 
 #[test]

@@ -24,7 +24,7 @@ import type { NodeInfo } from './worldData.ts';
 
 const patrol: NodeInfo = {
   id: 'saltgrass-downs',
-  kind: 'patrol',
+  kind: 'field',
   name: 'The Saltgrass Downs',
   continent: 'continent-1',
   ring: [],

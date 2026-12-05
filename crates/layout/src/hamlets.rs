@@ -352,13 +352,8 @@ mod tests {
     /// A hamlet round the origin: a spine along x, a lane south off it, and a house of the plan library at each point.
     fn hamlet(houses: &[[f64; 2]], beside: bool) -> (Area, Seating) {
         use town::grown::{Way, WayKind};
-        let area = Area {
-            kind: crate::brief::AreaKind::Hamlet,
-            name: "Saltgrass".to_owned(),
-            at: [0.0, 0.0],
-            radius: 150.0,
-            leads_to: None,
-        };
+        let area =
+            Area { kind: crate::brief::AreaKind::Hamlet, name: "Saltgrass".to_owned(), at: [0.0, 0.0], radius: 150.0 };
         let way = |kind, width, points: &[[f64; 2]]| Way {
             kind,
             width,

@@ -65,12 +65,11 @@ export const PORT_REACH_M = 5_000;
 /** Why the week's run launched from the Playlist turns away one whose ship is not docked at a port. */
 export const DOCK_AT_PORT = 'Dock at a port to enter the dungeon of the week.';
 
-/** What a node's room knows of where its node lies and what leads into it: its island (its continent's id) and that
- *  island's coast, the nodes whose gates lead into it, and where the living port cities stand. */
+/** What a node's room knows of where its node lies: its island (its continent's id) and that island's coast, and where
+ *  the living port cities stand. */
 export interface Reach {
   readonly continent: string;
   readonly coast: readonly Point[];
-  readonly gatedFrom: readonly string[];
   /** Whether its island has no name yet, so its sea is locked: no one comes ashore there from the sea. */
   readonly locked: boolean;
   /** The living port cities' centres (`world::ports::MAIN_PORTS`), not a ruin's. */
@@ -85,7 +84,6 @@ export interface Listed {
   readonly id: string;
   readonly kind: string;
   readonly continent: string;
-  readonly gates?: readonly string[];
 }
 
 /** A node's reach from the bake's index, the world layout's continents and the living port cities' centres; null for a
@@ -100,12 +98,10 @@ export function reachOf(
   if (!node) return null;
   const outline = continents.find((each) => each.id === node.continent)?.outline ?? [];
   const coast = outline.map(([x = 0, y = 0]): Point => [x, y]);
-  const gatedFrom = index.filter((each) => each.gates?.includes(id)).map((each) => each.id);
   const locked = !Object.hasOwn(islands, node.continent);
   return {
     continent: node.continent,
     coast,
-    gatedFrom,
     locked,
     ports,
     social: node.kind === 'social',
@@ -191,8 +187,6 @@ export function arrives(
     if (inside(was)) return was.seas === to.seas && !startedAtSea(from ?? '');
   }
   if (inside(to)) return false;
-  // Through a gate, from a node whose gate leads here, at the same seas.
-  if (was && !inside(was) && was.seas === to.seas && reach?.gatedFrom.includes(was.id)) return true;
   // Ashore from the sea, which sails at Normal whatever tier the voyage set out at, the ship off its island's coast and
   // off the node's region where one lists it.
   if (from === null || seaRoom(from) === null || !reach || !ship || reach.locked) return false;
@@ -220,7 +214,7 @@ export function islandReach(
 ): Reach {
   const outline = continents.find((each) => each.id === island)?.outline ?? [];
   const coast = outline.map(([x = 0, y = 0]): Point => [x, y]);
-  return { continent: island, coast, gatedFrom: [], locked: !Object.hasOwn(islands, island), ports: [], social: false };
+  return { continent: island, coast, locked: !Object.hasOwn(islands, island), ports: [], social: false };
 }
 
 /** How far a point lies from a ring's nearest edge, metres, as the page measures a ship off a coast. */

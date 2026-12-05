@@ -41,7 +41,7 @@ fn a_pack_is_of_one_kind_counted_and_ranked_by_its_kind() {
 
 #[test]
 fn a_tithe_foe_and_an_animal_near_each_other_fight() {
-    let mut room = node(NodeKind::Patrol, "glade");
+    let mut room = node(NodeKind::Outpost, "glade");
     let runner = room.stand_foe_at(RUNNER, 2, (-120.0, -120.0), 0.0, 0).unwrap();
     let rat = room.stand_foe_at(GIANT_RAT, 1, (-117.0, -120.0), 0.0, 0).unwrap();
     assert_ne!(room.foes[&runner].fighter.side, room.foes[&rat].fighter.side);

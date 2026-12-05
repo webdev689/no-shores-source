@@ -228,8 +228,8 @@ test('a place the quest names is ringed round its mark, and a node the quest nam
     });
     return calls.filter((call) => call.name === 'arc').map((call) => call.args[2] as number);
   };
-  assert.deepEqual(arcs('patrol', false), [], 'no node is marked at sea');
-  assert.equal(arcs('patrol', true).length, 1, 'but for the ring the quest gives it');
+  assert.deepEqual(arcs('field', false), [], 'no node is marked at sea');
+  assert.equal(arcs('field', true).length, 1, 'but for the ring the quest gives it');
   const anchor = arcs('port', false);
   assert.equal(arcs('port', true).length, anchor.length + 1, 'its anchor and the ring');
   assert.ok((arcs('port', true).at(-1) ?? 0) > 4.7, 'the ring round the anchor');

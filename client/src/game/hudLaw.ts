@@ -105,7 +105,7 @@ export function vignette(standing: Standing, warningSeconds: number): number {
 /** The words over a node's kind, as its mark and its banner show them. */
 export const KIND_WORDS = {
   social: 'Social space',
-  patrol: 'Patrol',
+  field: 'Patrol',
   mission: 'Mission',
   dungeon: 'Dungeon',
   boss: 'World boss',

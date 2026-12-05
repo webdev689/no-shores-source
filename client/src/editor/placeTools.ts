@@ -32,7 +32,7 @@ export class PlaceTools {
   readonly width = { river: 40, road: 8 };
   depth = 4;
   /** The kind and name of the next node drawn; `chosen` is the node the panel's fields change as well. */
-  nodeKind: NodeKind = 'patrol';
+  nodeKind: NodeKind = 'mission';
   nodeName = '';
   chosen: string | null = null;
   private readonly host: PlaceHost;

@@ -22,7 +22,7 @@ import {
   seaSongFor,
 } from './directorLaw.ts';
 
-const ISLAND: Hearing['place'] = { kind: 'island', climate: 'swamp', node: 'patrol' };
+const ISLAND: Hearing['place'] = { kind: 'island', climate: 'swamp', node: 'field' };
 const calm: Hearing = {
   place: ISLAND,
   dead: false,

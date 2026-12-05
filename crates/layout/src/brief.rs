@@ -1,5 +1,5 @@
-//! A node's brief: the areas its layout holds, by kind and name, in the order they are placed, so each patrol area and
-//! instance has a character of its own while the land decides where each part stands. Kept for every node in
+//! A node's brief: the areas its layout holds, by kind and name, in the order they are placed, so each node has a
+//! character of its own while the land decides where each part stands. Kept for every node in
 //! `content/world/briefs.json`, read by the bake and the browser alike.
 
 use serde::Deserialize;
@@ -11,7 +11,7 @@ use std::collections::BTreeMap;
 pub enum AreaKind {
     /// Where players arrive: open ground by the shore, a jetty if the shore is near.
     Landing,
-    /// Where an instance is entered from its patrol area's gate.
+    /// Where an instance is entered.
     Entrance,
     /// A village grown along its ground: its street, its green and its lanes, its houses, tavern, shop and temple.
     Hamlet,
@@ -51,7 +51,7 @@ pub enum AreaKind {
     Cave,
     /// The arena an instance ends in.
     Arena,
-    /// A way from a patrol area into an instance, at the patrol area's edge.
+    /// A gate across a way: an arch at the claim's edge.
     Gate,
     /// A graveyard of ships: hulls driven up and left to rot, and the wreckage strewn between them.
     Hulks,
@@ -104,10 +104,6 @@ pub struct Brief {
     /// Whether its places stand at heights by their kind, its ways graded between them (`heights`).
     #[serde(default)]
     pub heights: bool,
-    /// The region of its island it lies in (`content/world/regions.json`, read by `Briefs::regions`): an instance
-    /// links only to a patrol area of its own region.
-    #[serde(default)]
-    pub region: Option<String>,
 }
 
 /// Every node's brief, by node id.
@@ -118,34 +114,6 @@ impl Briefs {
     /// Reads `content/world/briefs.json`.
     pub fn parse(text: &str) -> Result<Self, String> {
         serde_json::from_str(text).map(Self).map_err(|error| format!("the briefs: {error}"))
-    }
-
-    /// Reads `content/world/regions.json` into the briefs: each briefed node's region, by the region's name.
-    pub fn regions(&mut self, text: &str) -> Result<(), String> {
-        #[derive(Deserialize)]
-        struct Island {
-            regions: Vec<Region>,
-        }
-        #[derive(Deserialize)]
-        struct Region {
-            name: String,
-            nodes: Vec<String>,
-        }
-        let islands: Vec<Island> = serde_json::from_str(text).map_err(|error| format!("the regions: {error}"))?;
-        for region in islands.iter().flat_map(|island| &island.regions) {
-            for id in &region.nodes {
-                if let Some(brief) = self.0.get_mut(id) {
-                    brief.region = Some(region.name.clone());
-                }
-            }
-        }
-        Ok(())
-    }
-
-    /// The region a node lies in, where the regions name it.
-    #[must_use]
-    pub fn region_of(&self, id: &str) -> Option<&str> {
-        self.0.get(id).and_then(|brief| brief.region.as_deref())
     }
 
     /// A node's brief, or the plainest one for its kind when it has none.
@@ -160,7 +128,6 @@ fn plain(kind: land::sites::NodeKind) -> Brief {
     use land::sites::NodeKind;
     let area = |kind: AreaKind, name: &str| AreaBrief { kind, name: name.to_owned(), blocks: None, level: None };
     let areas = match kind {
-        NodeKind::Patrol => vec![area(AreaKind::Landing, "The Landing"), area(AreaKind::Wilds, "The Wilds")],
         NodeKind::Outpost => vec![
             area(AreaKind::Landing, "The Landing"),
             area(AreaKind::Plot, "The Plot"),
@@ -168,7 +135,7 @@ fn plain(kind: land::sites::NodeKind) -> Brief {
         ],
         _ => vec![area(AreaKind::Entrance, "The Way In"), area(AreaKind::Arena, "The Heart")],
     };
-    Brief { theme: String::new(), areas, rock: None, stone: None, river: false, heights: false, region: None }
+    Brief { theme: String::new(), areas, rock: None, stone: None, river: false, heights: false }
 }
 
 #[cfg(test)]
@@ -183,7 +150,7 @@ mod tests {
                 { "kind": "landing", "name": "Gull Cove" }, { "kind": "hamlet", "name": "Saltgrass", "blocks": 3 } ] } }"#,
         )
         .unwrap();
-        let downs = briefs.of("downs", NodeKind::Patrol);
+        let downs = briefs.of("downs", NodeKind::Mission);
         assert_eq!(downs.areas[1].kind, AreaKind::Hamlet);
         assert_eq!(downs.areas[1].blocks, Some(3));
         assert_eq!(briefs.of("elsewhere", NodeKind::Mission).areas[0].kind, AreaKind::Entrance);

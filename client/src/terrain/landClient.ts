@@ -89,7 +89,7 @@ export interface LandAnswer {
 /** The land, worked in a worker so the page stays responsive while a continent takes seconds. */
 export interface LandWorker {
   /** Opens a landmass; kept, its city is settled on it, and its nodes' layouts with `buildersText` (the open request's
-   *  `forged`, `briefs` and `regions` members) if given. */
+   *  `forged` and `briefs` members) if given. */
   open(
     layoutText: string,
     id: string,

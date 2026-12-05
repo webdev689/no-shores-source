@@ -32,7 +32,7 @@ test('only the listed cities’ social spaces open: Overlook’s; the rest of ev
 test('a locked social space says "Opens later" in the island’s panel and cannot be landed at', () => {
   const side: Mark[] = [
     { id: 'sunspire-social', kind: 'social', name: 'Sunspire', at: [0, -100, 5], edge: true, locked: true },
-    { id: 'sunspire-patrol', kind: 'patrol', name: 'Dunes', at: [40, -100, 5], edge: true },
+    { id: 'sunspire-patrol', kind: 'field', name: 'Dunes', at: [40, -100, 5], edge: true },
   ];
   const panel = islandPanelOf(cityIsland('sunspire', 'Sunspire', false), true, NO_FACTS);
   assert.deepEqual([panel.port?.shut, panel.port?.line], [LOCKED_WORDS, `Port city · ${LOCKED_WORDS}`]);
@@ -61,8 +61,8 @@ test('a page asked to start in a locked patrol, played alone, is refused it as t
   const world = {
     cities: [],
     nodes: [
-      { id: 'tidewall-patrol', kind: 'patrol', name: 'Tidewall', continent: 'continent-2', locked: true },
-      { id: 'saltgrass-downs', kind: 'patrol', name: 'Saltgrass Downs', continent: 'continent-1', locked: false },
+      { id: 'tidewall-patrol', kind: 'field', name: 'Tidewall', continent: 'continent-2', locked: true },
+      { id: 'saltgrass-downs', kind: 'field', name: 'Saltgrass Downs', continent: 'continent-1', locked: false },
     ],
   } as unknown as WorldData;
   assert.equal(arrivalAt(world, 'tidewall-patrol'), null, 'its pass is not done');
@@ -86,7 +86,7 @@ test('a social space still locked is a locked mark, never landed at', () => {
   const where = { continent: 'continent-4', ring: [], spawns: [], centre: [0, 0] as const };
   const nodes = [
     { id: 'sunspire-social', kind: 'social', name: 'Sunspire', ...where },
-    { id: 'sunspire-patrol', kind: 'patrol', name: 'Dunes', ...where },
+    { id: 'sunspire-patrol', kind: 'field', name: 'Dunes', ...where },
   ] as const;
   const marks = islandMarksOf({ nodes, plan: null, heightAt: () => 0 });
   assert.deepEqual(

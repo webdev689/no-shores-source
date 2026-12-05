@@ -335,8 +335,8 @@ test('the introduction alone, from the Test Room: its reel at once wherever the 
   beginWalk('ab12cd34', 0, true);
   const { call, said, frame, voice } = staged();
   // Arrived where the character last stood, a patrol zone: nothing travels to Overlook first.
-  frame({ node: { kind: 'patrol', id: 'saltgrass-downs' } });
-  frame({ node: { kind: 'patrol', id: 'saltgrass-downs' } });
+  frame({ node: { kind: 'field', id: 'saltgrass-downs' } });
+  frame({ node: { kind: 'field', id: 'saltgrass-downs' } });
   assert.deepEqual(voice.played, [INTRODUCTION], 'the introduction played once, at once');
   assert.deepEqual(said, [], 'she says nothing');
   assert.equal(call.holding, false, 'and never sets out: the reel holds the view itself');

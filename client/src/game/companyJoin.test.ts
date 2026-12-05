@@ -7,7 +7,7 @@ import type { NodeInfo } from './worldData.ts';
 /** A node of `continent`, as the world lists it or, `laid`, as its landmass lays it with its spawns. */
 const node = (id: string, continent: string, laid = false): NodeInfo => ({
   id,
-  kind: 'patrol',
+  kind: 'field',
   name: id,
   continent,
   ring: [],
