@@ -26,6 +26,11 @@ test("the Fish tab lists every kind under its waters, dark until caught, the gea
       ['Every water', 1],
     ],
   );
+  assert.deepEqual(
+    sections.map((section) => section.beside),
+    [true, true, true, false, false],
+    "the shores side by side; the deck's six and every water's one across the page",
+  );
   const entries = sections.flatMap((section) => section.entries);
   assert.equal(entries.length, FISH.length, 'every kind once');
   assert.equal(FISH_PICTURES.length, FISH.length, 'every kind has its picture');
