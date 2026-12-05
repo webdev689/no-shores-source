@@ -228,7 +228,7 @@ fn weekly(hour: Hour) -> Hour {
 
 /// What a node of `skill` gives on average, by its own yield (`Worked::yields`, each as likely, through
 /// `skills::yielded`) at skill level 0, as no skill's level follows a player's; clean only for a fish landed, which is
-/// always paid as a clean act (`room::gather::fishing`). Forager's and a Rich Seam's one more are not counted.
+/// always paid as a clean act (`room::gather::fishing`). Forager's one more is not counted.
 fn node_yield(skill: Skill) -> f64 {
     let [least, most] = skill.works().yields();
     let each = (least..=most).map(|base| {

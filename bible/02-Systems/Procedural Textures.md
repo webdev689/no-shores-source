@@ -30,8 +30,8 @@ code:
 
 DFO Online's procedural textures, brought over whole ([[Pick - Procedural Textures]],
 [[Every Island Is Seen Whole and Reached by Nodes]]). They paint every picture the town's buildings, the props and the
-room kit wear, and the ground's twelve tile sets, in code; the land, the islands at sea and the passages' hollows wear
-the ground's tiles, and the islands' rock the caverns' layered wall ([[Island Drawing]],
+room kit wear, and the ground's twelve tile sets, in code; the land and the islands at sea wear the ground's tiles, and
+the islands' rock the caverns' layered wall ([[Island Drawing]],
 [[The Islands and the Passages' Hollows Wear the Procedural Textures]]). The pictures are filed as Daggerfall files its
 textures, by archive and record, at Daggerfall's sizes and in its palette, so every model's mapping holds. No texture
 file is read. Props wear them, not flat colour ([[Props Wear the Procedural Textures, Not Flat Colour]]).

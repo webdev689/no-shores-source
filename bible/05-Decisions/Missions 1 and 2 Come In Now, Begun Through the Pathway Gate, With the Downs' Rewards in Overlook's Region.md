@@ -56,3 +56,9 @@ It replaces in part [[Every Patrol Zone Goes With All It Holds, and the Passages
 after the merges) and settles two of the houses' quests' open questions
 ([[The Houses' Quests as Claude Shapes Them]]). It builds on
 [[Explore Sets Out From Each Region's Hub Town, Its Wilderness Changing Each Week]] (the pathway's choice).
+
+## Claude's calls
+
+| Call | Chosen | Why |
+|---|---|---|
+| A save holding a dive | A character kept mid-dive loads with its haul paid to it once, as a dive's haul is paid on going home lit (its items found as themselves kept, its Vestiges kept, its materials added), and holds no dive after; a cold lantern in the haul holds nothing (`gear/src/old_dive.rs`) | Nothing ends or pays a dive once the passages are gone, so what the player found is theirs; Lanternfall's lantern is found in Underbough's forest |

@@ -703,11 +703,6 @@ below).
   the loading veil or a dungeon's map is given back, so its 10 s are seen. The lessons' task and next step in the menu's
   foot do not fade
   ([[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]).
-- **In a passage zone** ([[Passages]], "Played"): the zone's deal stands in the task tracker, a public event's steps
-  before it; an onward mouth's sign stands high in the view on coming near it; the haul is framed on the right while
-  anything is carried; and the leave held adds "What you carry is lost" under its place. At a run's sealed door the
-  mouths' card is drawn as an entrance's card is. Each says only what a choice or an act needs, in short words
-  ([[The Passages' New Interface Says Less and Reads Better]]).
 - **A sea fight's task**: the fight's task in the tracker says to defeat their crews, counts the ships fighting the
   player still afloat and their men, and says they need not be sunk, as the rules strike a ship whose men are gone
   or whose hull is beaten low. The ship's own state is the fight's readout ([[The Sea's Screens Wear Enhanced Plus]]).

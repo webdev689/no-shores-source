@@ -302,10 +302,9 @@ never while a press is held. Each press is an ask the room answers.
   no count, over the Aurem and the resource it gave (`gainsOf`;
   [[Chests and Searchable Containers as Claude Builds Them]]): told once the room names it as the last find it paid the
   player for (the gear's `opened`), so a chest that moved on is no gain. A bounty taken at the board shows its name
-  under its poster, an Atheric quest newly held its Atheric's name in the Atheric colour under the passages' lamp, an
-  Atheric quest's find (all but the cold lantern, told in its passages) and each piece of one newly held its name the
-  same way, with its words in a notice at the foot ("Storm-Split Stave", "Bowwood split by lightning...";
-  `athericFinds`, [[Quests]], "Atheric quests"), and
+  under its poster, an Atheric quest newly held its Atheric's name in the Atheric colour under the lamp's icon, an
+  Atheric quest's find and each piece of one newly held its name the same way, with its words in a notice at the foot
+  ("Storm-Split Stave", "Bowwood split by lightning..."; `athericFinds`, [[Quests]], "Atheric quests"), and
   a quest acquired from its keeper its name under its road's banner, each with no count, as the Journal shows them
   ([[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]); a quest's
   notice at the foot stands too. Currency, XP, each faction's reputation ("Reputation") and an Art's XP
@@ -351,19 +350,18 @@ never while a press is held. Each press is an ask the room answers.
     for its card is cut short there and read whole to a screen reader with the rest of its card. With
     none to show (before any room's word, or a word not on the player's own character), it says why, the two banners
     resting over the line.
-  - **The bounties**: a slot for each bounty the board shows the player (the town's eight, the passages' two among
-    them, the pledged faction's three and any other faction's held that day), three to a row under "Bounties", with
-    how many are taken; each taken the board's tile with no press ([[Counters]], "The bounty board"), a slot not taken
-    an empty frame. The tile pointed at or holding the keys is ringed white just outside its edge and its card floats
-    beside it, as the menu floats every card: its name, cut short where too long, its kind, its words, its count, what
-    it pays, for a faction's whether it counts now, and along its foot its state once done or turned in. Bounties are
-    taken and turned in at the board alone. The column stands at the right wherever it fits beside the quests, as wide
-    as its head; on a phone (under 600 px) it stands under them. Under the board's, each Atheric quest held or
-    finished is a card of its own, as Destiny 1's exotic bounties stood apart (`athericCards`): its Atheric's name in
-    the Atheric colour, "ATHERIC QUEST", what started it ("Found: Storm-Split Stave", "From the Armorsmith"), and its
-    steps, each done with a tick, the one under way with its gauge and count, those to come dimmed; a step of pieces
-    lists each piece under it, ticked once held, with no gauge; a finished one says "<Atheric> is yours"
-    ([[Quests]], "Atheric quests"; [[Passages]], "The Journal and the board").
+  - **The bounties**: a slot for each bounty the board shows the player (the town's six, the pledged faction's three and
+    any other faction's held that day), three to a row under "Bounties", with how many are taken; each taken the board's
+    tile with no press ([[Counters]], "The bounty board"), a slot not taken an empty frame. The tile pointed at or
+    holding the keys is ringed white just outside its edge and its card floats beside it, as the menu floats every card:
+    its name, cut short where too long, its kind, its words, its count, what it pays, for a faction's whether it counts
+    now, and along its foot its state once done or turned in. Bounties are taken and turned in at the board alone. The
+    column stands at the right wherever it fits beside the quests, as wide as its head; on a phone (under 600 px) it
+    stands under them. Under the board's, each Atheric quest held or finished is a card of its own, as Destiny 1's
+    exotic bounties stood apart (`athericCards`): its Atheric's name in the Atheric colour, "ATHERIC QUEST", what
+    started it ("Found: Storm-Split Stave", "From the Armorsmith"), and its steps, each done with a tick, the one under
+    way with its gauge and count, those to come dimmed; a step of pieces lists each piece under it, ticked once held,
+    with no gauge; a finished one says "<Atheric> is yours" ([[Quests]], "Atheric quests").
   - **The timers** lead with icons, drawn in the gear glyphs' style (`journalIcons.ts`), and write nothing twice.
     Today's head carries the rising sun and the one countdown to the daily reset, with its moment in the player's own
     time; This week's, a page of the week and the countdown to the weekly reset; Later's, its name alone. Each row
@@ -371,8 +369,7 @@ never while a press is held. Each press is an ask the room answers.
     tier's seas (calm water, a rearing wave, a maelstrom) with this character's tick or padlock, the day's modifier's
     icon on the Elite and the Abyss seas it is on, what it pays (the Vestige glyph and a chest), and each island's
     dungeon with its levels, read down its columns, the band this character's level falls in lit; and the bounties (a
-    sealed notice), "Posted each day on the board in Overlook’s plaza." said at the foot; and each island's lamp of
-    the day (the passages' lamp, gold once it has paid today, grey until then).
+    sealed notice), "Posted each day on the board in Overlook’s plaza." said at the foot.
     Under This week: the Elite and the Abyss Dungeon of the week (their doors under a brass chevron and with a
     burning eye), each its level, its tick or padlock, a "Playlist" mark whose words say it is queued from the
     Playlist beside any port, the Abyss's five revives (a heart) and its wipe (the word, as one skull is a Normal
@@ -381,13 +378,12 @@ never while a press is held. Each press is an ask the room answers.
     Brawler's fist, Marksman's target, Lightswitch's claws, Ironclad's shield, Trickle's drop, Juggler's three balls on
     an arc, Exposure's broken heart) and its pay (the Vestige
     in its rarity, Essence, the boon's star); the Abyss boon while held, by XP's glyph; Breaches (a rift), each
-    encounter paying once a week at each tier, launched from the Playlist; and each island's four lamps in its
-    passages, each gold once lit this week and grey while cold. The panel's foot says in words whatever the pointer or
-    the focus rests on, and each mark's words are read to a screen reader with its row as the focus takes it; the arrows
-    step between the rows. Each countdown is drawn afresh each frame. The panel drops from under the hourglass, or with
-    T, on its own ground, edged and ruled in brass, the focus going to its Close; Escape, Close, T or the hourglass
-    takes it up, the focus going back to the hourglass, and it goes up as the Journal is left; the page under it rests,
-    dimmed and out of the keys' and the pointer's reach.
+    encounter paying once a week at each tier, launched from the Playlist. The panel's foot says in words whatever the
+    pointer or the focus rests on, and each mark's words are read to a screen reader with its row as the focus takes it;
+    the arrows step between the rows. Each countdown is drawn afresh each frame. The panel drops from under the
+    hourglass, or with T, on its own ground, edged and ruled in brass, the focus going to its Close; Escape, Close, T or
+    the hourglass takes it up, the focus going back to the hourglass, and it goes up as the Journal is left; the page
+    under it rests, dimmed and out of the keys' and the pointer's reach.
   - It reads the rules and the last word of the character a room sent, so it reads the same at sea.
 - **Compendium** ([[The Compendium Becomes Destiny 2's Collections and Triumphs]],
   [[The Compendium, Triumphs and Titles as Claude Builds Them]], [[Lore]], [[Titles]],
@@ -595,7 +591,7 @@ never while a press is held. Each press is an ask the room answers.
 - Another player's details show their pieces' initials, not their pictures, and not their figure: the page draws
   pictures on the player's own figure, which is not theirs.
 - A join reaches a company member on foot, in a dungeon or in a run on any landmass, and online one at sea aboard
-  their ship; one at sea offline, in a sea island's dungeon or in the passages is not reached, and the Roster says so.
+  their ship; one at sea offline or in a sea island's dungeon is not reached, and the Roster says so.
 - An item is drawn from the front only, and a piece the forge has no layer for (plain arms) shows its initials.
 - The Acquired feed shows no level of the player's own gained, only an Art's.
 - The Art's, Appearance and keepers' screens draw no soft glow: the Art's emblem opens without the glow that swelled
