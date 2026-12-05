@@ -68,7 +68,6 @@ Claude's choices are in [[Life Skills and Explore as Claude Builds Them]].
 | A sea island | Two or three of its own trees, one or two rocks and one or two shrubs, chosen from its dressing | For that character in any room of the island until the day turns (09:00 UTC), and for every character of its account while that room stays open |
 | A block of Explore's forest | Two or three of its own trees and one or two ferns, chosen as an island's are, and its pond where it holds one | For that character in every copy of the block until the day turns; a new week's forest starts afresh |
 | A dungeon | One to three veins of ore, pictured as Cairn Iron, and a water at each water landmark a body reaches, or none or one pool where it has none | For the run |
-| A patrol | A resource's piles where the layout stands them | Until the node returns |
 | The Test Ground | A tree, a rock, a patch of plants and a pond on its course ([[Test Ground]]) | Until its panel's "Stand the nodes again" |
 | The sea | Cast off a node's land or a sea island's ground, or off the player's own deck with the ship stopped ([[Fishing]]) | Never |
 

@@ -1,6 +1,6 @@
 //! A full bag, as the owner's decision has it (A Full Bag Still Gathers While Something Asks for It, and What It
 //! Cannot Hold Is Lost): a material whose stock is at its most is left out of a node's draw unless something asks
-//! for a gather of it, a quest's goal, a bounty, a guild bounty or a patrol task, each while the gather would count.
+//! for a gather of it, a quest's goal, a bounty or a guild bounty, each while the gather would count.
 //! One asked for stays in the draw, counts, and what the stock cannot hold is lost. A node left nothing to draw is
 //! refused, and the page is told so it offers none.
 
